@@ -195,3 +195,33 @@ export interface StilleZeitEintrag {
   handeln: string;
   erstellt_am: string;
 }
+
+// ---------- Freunde-Space ----------
+// Bewusst getrennt von StilleZeitEintrag: hier gibt es NUR osis/kapitel/text,
+// keines der privaten Felder (betenUm, suenden, sorgen usw.) landet je im
+// Freunde-Space oder auf dem Server.
+
+export interface MeinFreundeKonto {
+  id: string;
+  name: string;
+  einladungscode: string;
+}
+
+export interface FreundesListeEintrag {
+  id: string;
+  name: string;
+  gelesenAnzahl: number;
+}
+
+export interface FreundGelesenesKapitel {
+  osis: string;
+  kapitel: number;
+  gelesen_am: string;
+}
+
+export interface FreundNotiz {
+  osis: string;
+  kapitel: number;
+  text: string;
+  erstellt_am: string;
+}
