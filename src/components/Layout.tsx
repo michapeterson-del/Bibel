@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { to: "/", label: "Start", icon: "start" as const },
   { to: "/lesen", label: "Lesen", icon: "lesen" as const },
   { to: "/suche", label: "Suche", icon: "suche" as const },
+  { to: "/freunde", label: "Freunde", icon: "freunde" as const },
   { to: "/chat", label: "Chat", icon: "chat" as const },
   { to: "/einstellungen", label: "Mehr", icon: "mehr" as const },
 ];

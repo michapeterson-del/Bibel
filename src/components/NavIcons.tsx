@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-type NavIconName = "start" | "lesen" | "suche" | "chat" | "mehr";
+type NavIconName = "start" | "lesen" | "suche" | "freunde" | "chat" | "mehr";
 
 const PFADE: Record<NavIconName, ReactElement> = {
   start: (
@@ -20,6 +20,14 @@ const PFADE: Record<NavIconName, ReactElement> = {
     <>
       <circle cx="10.5" cy="10.5" r="6.5" />
       <path d="m20 20-4.3-4.3" />
+    </>
+  ),
+  freunde: (
+    <>
+      <circle cx="8.5" cy="8" r="3" />
+      <path d="M2.5 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
+      <circle cx="17" cy="8.5" r="2.4" />
+      <path d="M15.3 14.2c2.6.4 4.7 2.6 4.7 5.3" />
     </>
   ),
   chat: <path d="M4 5h16v10H9l-4 4v-4H4z" />,
