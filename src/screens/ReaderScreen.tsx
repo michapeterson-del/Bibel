@@ -22,8 +22,10 @@ import { useVerseDetail } from "../lib/VerseDetailContext";
 import { decryptSecret } from "../lib/crypto";
 import { chunkText, synthesize } from "../lib/tts/elevenlabs";
 import { flipPage, hauptbereichRef } from "../lib/pageFlip";
+import { getMeinFreundeKonto, kapitelGelesenMelden } from "../lib/db/freundeApi";
 import TranslationSwitch from "../components/TranslationSwitch";
 import BookPickerModal from "../components/BookPickerModal";
+import FreundeNotizModal from "../components/FreundeNotizModal";
 
 type VorlesenStatus = "aus" | "laedt" | "spielt" | "pausiert";
 
@@ -49,6 +51,8 @@ export default function ReaderScreen() {
   const [marks, setMarks] = useState<LesezeichenEintrag[]>([]);
   const [fertigMsg, setFertigMsg] = useState(false);
   const [farbLabels, setFarbLabels] = useState<FarbLabels | null>(null);
+  const [hatFreundeKonto, setHatFreundeKonto] = useState(false);
+  const [zeigeFreundeNotiz, setZeigeFreundeNotiz] = useState(false);
 
   const [vorlesenStatus, setVorlesenStatus] = useState<VorlesenStatus>("aus");
   const [vorlesenFehler, setVorlesenFehler] = useState("");
@@ -69,6 +73,7 @@ export default function ReaderScreen() {
 
   useEffect(() => {
     getFarbLabels().then(setFarbLabels);
+    getMeinFreundeKonto().then((k) => setHatFreundeKonto(!!k));
   }, []);
 
   useEffect(() => {
@@ -360,6 +365,7 @@ export default function ReaderScreen() {
   async function kapitelFertig() {
     const neuerStatus = !fertigMsg;
     await setKapitelGelesen(book!.osis, chapter, neuerStatus);
+    kapitelGelesenMelden(book!.osis, chapter, neuerStatus);
     if (neuerStatus) {
       await addAktivMinuten(5);
       setFertigMsg(neuerStatus);
@@ -408,6 +414,11 @@ export default function ReaderScreen() {
         </button>
         {vorlesenStatus !== "aus" && (
           <button className="icon-btn" onClick={vorlesenStoppen} aria-label="Vorlesen stoppen">⏹</button>
+        )}
+        {hatFreundeKonto && (
+          <button className="chip" onClick={() => setZeigeFreundeNotiz(true)}>
+            📣 Mit Freunden teilen
+          </button>
         )}
       </div>
       {vorlesenFehler && (
@@ -536,6 +547,15 @@ export default function ReaderScreen() {
             flipPage(cardRef.current, richtung);
             navigate(`/lesen/${osis}/${ch}`);
           }}
+        />
+      )}
+
+      {zeigeFreundeNotiz && (
+        <FreundeNotizModal
+          bookName={book.name_de}
+          chapter={chapter}
+          osis={book.osis}
+          onClose={() => setZeigeFreundeNotiz(false)}
         />
       )}
     </div>

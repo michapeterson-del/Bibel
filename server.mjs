@@ -10,9 +10,12 @@
 //    Eigener Schluessel des Nutzers hat Vorrang; ohne eigenen Schluessel wird
 //    auf den hier als Umgebungsvariable hinterlegten ELEVENLABS_API_KEY
 //    zurueckgegriffen (gemeinsamer Zugang fuer alle Besucher).
+// 3. /api/freunde/* - Freunde-Space (Postgres, DATABASE_URL): Konto per
+//    Name+Einladungscode, Lesefortschritt und bewusst geteilte Notizen unter
+//    Freunden. Siehe Kommentar vor stelleSchemaSicher() weiter unten.
 //
-// Beide Schluessel kommen ausschliesslich aus Umgebungsvariablen (in Coolify
-// gepflegt), niemals aus dem Code oder einer .env-Datei im Repo.
+// Schluessel/Verbindungsdaten kommen ausschliesslich aus Umgebungsvariablen
+// (in Coolify gepflegt), niemals aus dem Code oder einer .env-Datei im Repo.
 //
 // Läuft hinter einem Reverse-Proxy (Traefik) mit HTTPS - dieser Server selbst
 // spricht nur HTTP auf process.env.PORT.
@@ -22,6 +25,8 @@ import { createReadStream } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { randomUUID } from "node:crypto";
+import pg from "pg";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.join(__dirname, "dist");
@@ -41,16 +46,319 @@ const MAX_TOKENS = 2400;
 const MAX_NACHRICHTEN = 40;
 const MAX_ZEICHEN = 60000;
 
-// Einfaches Tempolimit pro IP (pro Serverprozess).
+// Einfaches Tempolimit pro IP (pro Serverprozess). Eigene "Eimer" pro Bereich,
+// damit das enge Limit fuer die teuren KI/Vorlese-Aufrufe nicht auch die
+// guenstigen Freunde-Space-Datenbankabfragen ausbremst (z.B. zwei Freunde im
+// selben WLAN, die beide gleichzeitig die App nutzen).
 const LIMIT_PRO_MINUTE = 10;
+const LIMIT_FREUNDE_PRO_MINUTE = 60;
 const anfragen = new Map();
-function zuVieleAnfragen(ip) {
+function zuVieleAnfragen(ip, eimer = "ki", limit = LIMIT_PRO_MINUTE) {
+  const schluessel = `${eimer}:${ip}`;
   const jetzt = Date.now();
-  const liste = (anfragen.get(ip) || []).filter((t) => jetzt - t < 60000);
+  const liste = (anfragen.get(schluessel) || []).filter((t) => jetzt - t < 60000);
   liste.push(jetzt);
-  anfragen.set(ip, liste);
+  anfragen.set(schluessel, liste);
   if (anfragen.size > 5000) anfragen.clear();
-  return liste.length > LIMIT_PRO_MINUTE;
+  return liste.length > limit;
+}
+
+// ---------- Freunde-Space: eigene Postgres-Datenbank (Coolify) ----------
+// Konten ohne Passwort: wer sich ein Konto anlegt, bekommt eine (lokal auf
+// dem Geraet gespeicherte) Nutzer-ID und einen kurzen Einladungscode zum
+// Teilen. Wer diesen Code eingibt, wird Freund - sieht dann NUR, welche
+// Kapitel dieser Freund gelesen hat und die Notizen, die er bewusst dafuer
+// geschrieben hat (eigene Tabelle). Die privaten Stille-Zeit-Eintraege
+// (Gebet, Suenden, Sorgen usw.) bleiben komplett lokal auf dem Geraet und
+// beruehren diese Datenbank nie.
+const { Pool } = pg;
+const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL }) : null;
+
+let schemaBereit = null;
+function stelleSchemaSicher() {
+  if (!pool) return Promise.reject(new Error("Keine Datenbank verbunden (DATABASE_URL fehlt)."));
+  if (!schemaBereit) {
+    schemaBereit = pool
+      .query(`
+        CREATE TABLE IF NOT EXISTS freunde_nutzer (
+          id UUID PRIMARY KEY,
+          name TEXT NOT NULL,
+          einladungscode TEXT UNIQUE NOT NULL,
+          erstellt_am TIMESTAMPTZ NOT NULL DEFAULT now()
+        );
+        CREATE TABLE IF NOT EXISTS freunde_freundschaften (
+          nutzer_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
+          freund_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
+          erstellt_am TIMESTAMPTZ NOT NULL DEFAULT now(),
+          PRIMARY KEY (nutzer_id, freund_id)
+        );
+        CREATE TABLE IF NOT EXISTS freunde_gelesen (
+          nutzer_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
+          osis TEXT NOT NULL,
+          kapitel INTEGER NOT NULL,
+          gelesen_am TIMESTAMPTZ NOT NULL DEFAULT now(),
+          PRIMARY KEY (nutzer_id, osis, kapitel)
+        );
+        CREATE TABLE IF NOT EXISTS freunde_notizen (
+          id UUID PRIMARY KEY,
+          nutzer_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
+          osis TEXT NOT NULL,
+          kapitel INTEGER NOT NULL,
+          text TEXT NOT NULL,
+          erstellt_am TIMESTAMPTZ NOT NULL DEFAULT now()
+        );
+      `)
+      .catch((err) => {
+        schemaBereit = null;
+        throw err;
+      });
+  }
+  return schemaBereit;
+}
+
+// Ohne 0/O/1/I/L - weniger Verwechslungen beim Abtippen eines Einladungscodes.
+const CODE_ZEICHEN = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function erzeugeEinladungscode() {
+  let code = "";
+  for (let i = 0; i < 6; i++) code += CODE_ZEICHEN[Math.floor(Math.random() * CODE_ZEICHEN.length)];
+  return code;
+}
+
+async function pruefeNutzerExistiert(nutzerId) {
+  const r = await pool.query("SELECT 1 FROM freunde_nutzer WHERE id = $1", [nutzerId]);
+  return r.rowCount > 0;
+}
+
+async function pruefeFreundschaft(nutzerId, freundId) {
+  const r = await pool.query(
+    "SELECT 1 FROM freunde_freundschaften WHERE nutzer_id = $1 AND freund_id = $2",
+    [nutzerId, freundId]
+  );
+  return r.rowCount > 0;
+}
+
+async function kontoErstellen(req, res, origin) {
+  let eingang;
+  try {
+    eingang = await leseJson(req);
+  } catch {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("Ungueltiges JSON");
+    return;
+  }
+  const name = String(eingang?.name ?? "").trim();
+  if (!name || name.length > 40) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("Name fehlt oder ist zu lang (max. 40 Zeichen).");
+    return;
+  }
+  await stelleSchemaSicher();
+  for (let versuch = 0; versuch < 5; versuch++) {
+    const id = randomUUID();
+    const code = erzeugeEinladungscode();
+    try {
+      await pool.query("INSERT INTO freunde_nutzer (id, name, einladungscode) VALUES ($1, $2, $3)", [id, name, code]);
+      sendeJson(res, 200, corsHeaders(origin), { id, name, einladungscode: code });
+      return;
+    } catch (err) {
+      if (err?.code === "23505") continue; // Code-Kollision (sehr selten) - nochmal versuchen
+      throw err;
+    }
+  }
+  sendeJson(res, 500, corsHeaders(origin), { error: "Konnte keinen eindeutigen Einladungscode erzeugen - bitte nochmal versuchen." });
+}
+
+async function mitFreundVerbinden(req, res, origin) {
+  let eingang;
+  try {
+    eingang = await leseJson(req);
+  } catch {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("Ungueltiges JSON");
+    return;
+  }
+  const nutzerId = String(eingang?.nutzerId ?? "").trim();
+  const code = String(eingang?.code ?? "").trim().toUpperCase();
+  if (!nutzerId || !code) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("nutzerId und code sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  if (!(await pruefeNutzerExistiert(nutzerId))) {
+    res.writeHead(404, corsHeaders(origin));
+    res.end("Unbekannter Nutzer - bitte zuerst ein Konto erstellen.");
+    return;
+  }
+  const freundResult = await pool.query("SELECT id, name FROM freunde_nutzer WHERE einladungscode = $1", [code]);
+  if (freundResult.rowCount === 0) {
+    res.writeHead(404, corsHeaders(origin));
+    res.end("Einladungscode nicht gefunden.");
+    return;
+  }
+  const freund = freundResult.rows[0];
+  if (freund.id === nutzerId) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("Das ist dein eigener Code.");
+    return;
+  }
+  await pool.query(
+    "INSERT INTO freunde_freundschaften (nutzer_id, freund_id) VALUES ($1, $2), ($2, $1) ON CONFLICT DO NOTHING",
+    [nutzerId, freund.id]
+  );
+  sendeJson(res, 200, corsHeaders(origin), { id: freund.id, name: freund.name });
+}
+
+async function freundeListe(res, origin, query) {
+  const nutzerId = query.get("nutzerId");
+  if (!nutzerId) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("nutzerId fehlt");
+    return;
+  }
+  await stelleSchemaSicher();
+  const r = await pool.query(
+    `SELECT n.id, n.name, COUNT(g.osis) AS gelesen_anzahl
+     FROM freunde_freundschaften f
+     JOIN freunde_nutzer n ON n.id = f.freund_id
+     LEFT JOIN freunde_gelesen g ON g.nutzer_id = n.id
+     WHERE f.nutzer_id = $1
+     GROUP BY n.id, n.name
+     ORDER BY n.name`,
+    [nutzerId]
+  );
+  sendeJson(res, 200, corsHeaders(origin), {
+    freunde: r.rows.map((row) => ({ id: row.id, name: row.name, gelesenAnzahl: Number(row.gelesen_anzahl) })),
+  });
+}
+
+async function freundFortschritt(res, origin, query) {
+  const nutzerId = query.get("nutzerId");
+  const freundId = query.get("freundId");
+  if (!nutzerId || !freundId) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("nutzerId und freundId sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  if (!(await pruefeFreundschaft(nutzerId, freundId))) {
+    res.writeHead(403, corsHeaders(origin));
+    res.end("Keine Freundschaft - kein Zugriff.");
+    return;
+  }
+  const r = await pool.query(
+    "SELECT osis, kapitel, gelesen_am FROM freunde_gelesen WHERE nutzer_id = $1 ORDER BY gelesen_am DESC",
+    [freundId]
+  );
+  sendeJson(res, 200, corsHeaders(origin), { gelesen: r.rows });
+}
+
+async function freundNotizen(res, origin, query) {
+  const nutzerId = query.get("nutzerId");
+  const freundId = query.get("freundId");
+  if (!nutzerId || !freundId) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("nutzerId und freundId sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  if (!(await pruefeFreundschaft(nutzerId, freundId))) {
+    res.writeHead(403, corsHeaders(origin));
+    res.end("Keine Freundschaft - kein Zugriff.");
+    return;
+  }
+  const r = await pool.query(
+    "SELECT osis, kapitel, text, erstellt_am FROM freunde_notizen WHERE nutzer_id = $1 ORDER BY erstellt_am DESC LIMIT 200",
+    [freundId]
+  );
+  sendeJson(res, 200, corsHeaders(origin), { notizen: r.rows });
+}
+
+async function kapitelGelesenSetzen(req, res, origin) {
+  let eingang;
+  try {
+    eingang = await leseJson(req);
+  } catch {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("Ungueltiges JSON");
+    return;
+  }
+  const nutzerId = String(eingang?.nutzerId ?? "").trim();
+  const osis = String(eingang?.osis ?? "").trim();
+  const kapitel = Number(eingang?.kapitel);
+  const gelesen = Boolean(eingang?.gelesen);
+  if (!nutzerId || !osis || !Number.isInteger(kapitel) || kapitel < 1) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("nutzerId, osis und kapitel sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  if (!(await pruefeNutzerExistiert(nutzerId))) {
+    res.writeHead(404, corsHeaders(origin));
+    res.end("Unbekannter Nutzer");
+    return;
+  }
+  if (gelesen) {
+    await pool.query(
+      "INSERT INTO freunde_gelesen (nutzer_id, osis, kapitel) VALUES ($1, $2, $3) ON CONFLICT (nutzer_id, osis, kapitel) DO NOTHING",
+      [nutzerId, osis, kapitel]
+    );
+  } else {
+    await pool.query("DELETE FROM freunde_gelesen WHERE nutzer_id = $1 AND osis = $2 AND kapitel = $3", [nutzerId, osis, kapitel]);
+  }
+  sendeJson(res, 200, corsHeaders(origin), { ok: true });
+}
+
+async function notizErstellen(req, res, origin) {
+  let eingang;
+  try {
+    eingang = await leseJson(req);
+  } catch {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("Ungueltiges JSON");
+    return;
+  }
+  const nutzerId = String(eingang?.nutzerId ?? "").trim();
+  const osis = String(eingang?.osis ?? "").trim();
+  const kapitel = Number(eingang?.kapitel);
+  const text = String(eingang?.text ?? "").trim();
+  if (!nutzerId || !osis || !Number.isInteger(kapitel) || kapitel < 1 || !text || text.length > 2000) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("nutzerId, osis, kapitel und text (max. 2000 Zeichen) sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  if (!(await pruefeNutzerExistiert(nutzerId))) {
+    res.writeHead(404, corsHeaders(origin));
+    res.end("Unbekannter Nutzer");
+    return;
+  }
+  const id = randomUUID();
+  await pool.query("INSERT INTO freunde_notizen (id, nutzer_id, osis, kapitel, text) VALUES ($1, $2, $3, $4, $5)", [
+    id,
+    nutzerId,
+    osis,
+    kapitel,
+    text,
+  ]);
+  sendeJson(res, 200, corsHeaders(origin), { id });
+}
+
+async function freundeRouten(req, res, origin, pathname, query) {
+  if (!pool) {
+    sendeJson(res, 500, corsHeaders(origin), { error: "Keine Datenbank verbunden (DATABASE_URL-Umgebungsvariable fehlt in Coolify)." });
+    return;
+  }
+  const unterpfad = pathname.slice("/api/freunde".length);
+  if (unterpfad === "/konto" && req.method === "POST") return kontoErstellen(req, res, origin);
+  if (unterpfad === "/verbinden" && req.method === "POST") return mitFreundVerbinden(req, res, origin);
+  if (unterpfad === "/liste" && req.method === "GET") return freundeListe(res, origin, query);
+  if (unterpfad === "/fortschritt" && req.method === "GET") return freundFortschritt(res, origin, query);
+  if (unterpfad === "/notizen" && req.method === "GET") return freundNotizen(res, origin, query);
+  if (unterpfad === "/kapitel-gelesen" && req.method === "POST") return kapitelGelesenSetzen(req, res, origin);
+  if (unterpfad === "/notiz" && req.method === "POST") return notizErstellen(req, res, origin);
+  res.writeHead(404, corsHeaders(origin));
+  res.end("Nicht gefunden");
 }
 
 function clientIp(req) {
@@ -242,20 +550,36 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "OPTIONS") {
         res.writeHead(204, {
           ...corsHeaders(origin),
-          "Access-Control-Allow-Methods": "POST, OPTIONS",
+          "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
           "Access-Control-Allow-Headers": "Content-Type",
         });
         res.end();
         return;
       }
-      if (req.method !== "POST") {
-        res.writeHead(405, corsHeaders(origin));
-        res.end("Nur POST erlaubt");
-        return;
+      if (pathname.startsWith("/api/freunde/")) {
+        if (zuVieleAnfragen(clientIp(req), "freunde", LIMIT_FREUNDE_PRO_MINUTE)) {
+          res.writeHead(429, corsHeaders(origin));
+          res.end("Zu viele Anfragen - bitte kurz warten");
+          return;
+        }
+        try {
+          return await freundeRouten(req, res, origin, pathname, url.searchParams);
+        } catch (err) {
+          console.error("Freunde-API-Fehler:", err);
+          if (!res.headersSent) sendeJson(res, 500, corsHeaders(origin), { error: "Serverfehler bei der Freunde-Funktion." });
+          return;
+        }
       }
+
       if (zuVieleAnfragen(clientIp(req))) {
         res.writeHead(429, corsHeaders(origin));
         res.end("Zu viele Anfragen - bitte kurz warten");
+        return;
+      }
+
+      if (req.method !== "POST") {
+        res.writeHead(405, corsHeaders(origin));
+        res.end("Nur POST erlaubt");
         return;
       }
       if (pathname === "/api/elevenlabs-tts") return await elevenlabsProxy(req, res, origin);
