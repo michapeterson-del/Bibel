@@ -18,6 +18,7 @@ const TILES = [
   { to: "/spiele", titel: "BibelSpiele", sub: "Quiz, Tabu, Spion", bg: "var(--creme-bg)", fg: "var(--creme-fg)" },
   { to: "/lernen", titel: "Bibelverse lernen", sub: "Merkverse üben", bg: "var(--apricot-bg)", fg: "var(--apricot-fg)" },
   { to: "/erforschen", titel: "Erforschen", sub: "Themen-Aufsätze", bg: "var(--creme-bg)", fg: "var(--creme-fg)" },
+  { to: "/freunde", titel: "Freunde", sub: "Gemeinsam lesen", bg: "var(--apricot-bg)", fg: "var(--apricot-fg)" },
 ];
 
 export default function HomeScreen() {
