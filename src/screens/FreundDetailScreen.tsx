@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useFlipNavigate } from "../lib/pageFlip";
-import { freundeListe, freundFortschritt, freundNotizen } from "../lib/db/freundeApi";
+import { freundeListe, freundFortschritt, freundNotizen, getMeinFreundeKonto } from "../lib/db/freundeApi";
 import { getAllBooks } from "../lib/db/bibleDb";
 import type { BookMeta, FreundGelesenesKapitel, FreundNotiz } from "../types";
 
@@ -12,6 +12,7 @@ export default function FreundDetailScreen() {
   const [gelesen, setGelesen] = useState<FreundGelesenesKapitel[]>([]);
   const [notizen, setNotizen] = useState<FreundNotiz[]>([]);
   const [buecher, setBuecher] = useState<BookMeta[]>([]);
+  const [meinId, setMeinId] = useState<string | null>(null);
   const [fehler, setFehler] = useState("");
   const [geladen, setGeladen] = useState(false);
 
@@ -19,16 +20,18 @@ export default function FreundDetailScreen() {
     if (!id) return;
     async function laden() {
       try {
-        const [liste, fortschritt, meineNotizen, alleBuecher] = await Promise.all([
+        const [liste, fortschritt, meineNotizen, alleBuecher, meinKonto] = await Promise.all([
           freundeListe(),
           freundFortschritt(id!),
           freundNotizen(id!),
           getAllBooks(),
+          getMeinFreundeKonto(),
         ]);
         setName(liste.find((f) => f.id === id)?.name ?? "Freund");
         setGelesen(fortschritt);
         setNotizen(meineNotizen);
         setBuecher(alleBuecher);
+        setMeinId(meinKonto?.id ?? null);
       } catch (e) {
         setFehler(e instanceof Error ? e.message : "Konnte nicht geladen werden.");
       } finally {
@@ -51,7 +54,13 @@ export default function FreundDetailScreen() {
     return buecher.find((b) => b.osis === osis)?.name_de ?? osis;
   }
 
+  function fotoUrl(fotoId: string): string {
+    return `/api/freunde/foto?nutzerId=${encodeURIComponent(meinId ?? "")}&freundId=${encodeURIComponent(id ?? "")}&fotoId=${encodeURIComponent(fotoId)}`;
+  }
+
   if (!geladen) return <p>Lädt…</p>;
+
+  const fotos = gelesen.filter((g): g is FreundGelesenesKapitel & { foto_id: string } => !!g.foto_id);
 
   return (
     <div>
@@ -71,6 +80,26 @@ export default function FreundDetailScreen() {
           </span>
         ))}
       </div>
+
+      {fotos.length > 0 && (
+        <>
+          <h3>📸 Fotos</h3>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 16 }}>
+            {fotos.map((g) => (
+              <div key={`${g.osis}-${g.kapitel}`}>
+                <img
+                  src={fotoUrl(g.foto_id)}
+                  alt={`${buchName(g.osis)} ${g.kapitel}`}
+                  style={{ width: "100%", aspectRatio: "1", objectFit: "cover", borderRadius: 10 }}
+                />
+                <p style={{ fontSize: "0.7rem", margin: "4px 0 0", color: "var(--text-muted)", textAlign: "center" }}>
+                  {buchName(g.osis)} {g.kapitel}
+                </p>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
 
       <h3>Geteilte Notizen</h3>
       {notizen.length === 0 && <p style={{ color: "var(--text-muted)" }}>Noch keine Notizen geteilt.</p>}
