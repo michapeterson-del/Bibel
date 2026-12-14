@@ -217,6 +217,7 @@ export interface FreundGelesenesKapitel {
   osis: string;
   kapitel: number;
   gelesen_am: string;
+  foto_id: string | null;
 }
 
 export interface FreundNotiz {

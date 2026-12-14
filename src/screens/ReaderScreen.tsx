@@ -22,10 +22,11 @@ import { useVerseDetail } from "../lib/VerseDetailContext";
 import { decryptSecret } from "../lib/crypto";
 import { chunkText, synthesize } from "../lib/tts/elevenlabs";
 import { flipPage, hauptbereichRef } from "../lib/pageFlip";
-import { getMeinFreundeKonto, kapitelGelesenMelden } from "../lib/db/freundeApi";
+import { fotoHochladen, getMeinFreundeKonto, kapitelGelesenMelden } from "../lib/db/freundeApi";
 import TranslationSwitch from "../components/TranslationSwitch";
 import BookPickerModal from "../components/BookPickerModal";
 import FreundeNotizModal from "../components/FreundeNotizModal";
+import StreakFotoModal from "../components/StreakFotoModal";
 
 type VorlesenStatus = "aus" | "laedt" | "spielt" | "pausiert";
 
@@ -53,6 +54,7 @@ export default function ReaderScreen() {
   const [farbLabels, setFarbLabels] = useState<FarbLabels | null>(null);
   const [hatFreundeKonto, setHatFreundeKonto] = useState(false);
   const [zeigeFreundeNotiz, setZeigeFreundeNotiz] = useState(false);
+  const [zeigeStreakFoto, setZeigeStreakFoto] = useState(false);
 
   const [vorlesenStatus, setVorlesenStatus] = useState<VorlesenStatus>("aus");
   const [vorlesenFehler, setVorlesenFehler] = useState("");
@@ -364,8 +366,19 @@ export default function ReaderScreen() {
 
   async function kapitelFertig() {
     const neuerStatus = !fertigMsg;
+    // Wer einen Freunde-Space hat, muss beim Markieren als gelesen ein Foto
+    // als Beweis machen - sonst zaehlt das Kapitel nicht fuer die Streak (wie
+    // bei BeReal/Snapchat-Streak). Entfernen des Status braucht kein Foto.
+    if (neuerStatus && hatFreundeKonto) {
+      setZeigeStreakFoto(true);
+      return;
+    }
+    await vollziehKapitelFertig(neuerStatus);
+  }
+
+  async function vollziehKapitelFertig(neuerStatus: boolean, fotoId?: string) {
     await setKapitelGelesen(book!.osis, chapter, neuerStatus);
-    kapitelGelesenMelden(book!.osis, chapter, neuerStatus);
+    kapitelGelesenMelden(book!.osis, chapter, neuerStatus, fotoId);
     if (neuerStatus) {
       await addAktivMinuten(5);
       setFertigMsg(neuerStatus);
@@ -380,6 +393,12 @@ export default function ReaderScreen() {
       return;
     }
     setFertigMsg(neuerStatus);
+  }
+
+  async function streakFotoBestaetigt(bildBase64: string) {
+    const fotoId = await fotoHochladen(book!.osis, chapter, bildBase64);
+    setZeigeStreakFoto(false);
+    await vollziehKapitelFertig(true, fotoId);
   }
 
   return (
@@ -556,6 +575,14 @@ export default function ReaderScreen() {
           chapter={chapter}
           osis={book.osis}
           onClose={() => setZeigeFreundeNotiz(false)}
+        />
+      )}
+      {zeigeStreakFoto && (
+        <StreakFotoModal
+          bookName={book.name_de}
+          chapter={chapter}
+          onBestaetigt={streakFotoBestaetigt}
+          onClose={() => setZeigeStreakFoto(false)}
         />
       )}
     </div>
