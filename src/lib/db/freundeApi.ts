@@ -88,19 +88,40 @@ export async function freundNotizen(freundId: string): Promise<FreundNotiz[]> {
 
 /** Fire-and-forget: wird z.B. beim "Als gelesen markieren" im Lese-Bildschirm
  * aufgerufen. Ohne Freunde-Konto passiert einfach nichts (kein Fehler). */
-export async function kapitelGelesenMelden(osis: string, kapitel: number, gelesen: boolean): Promise<void> {
+export async function kapitelGelesenMelden(
+  osis: string,
+  kapitel: number,
+  gelesen: boolean,
+  fotoId?: string
+): Promise<void> {
   const mein = await getMeinFreundeKonto();
   if (!mein) return;
   try {
     await fetch("/api/freunde/kapitel-gelesen", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nutzerId: mein.id, osis, kapitel, gelesen }),
+      body: JSON.stringify({ nutzerId: mein.id, osis, kapitel, gelesen, fotoId }),
     });
   } catch {
     // Melden an den Freunde-Space ist nur eine Zusatzfunktion - bei Fehler
     // (z.B. kein Netz) bleibt das lokale "gelesen" trotzdem gesetzt.
   }
+}
+
+/** Laedt ein (bereits clientseitig komprimiertes) Foto als Beweis fuer die
+ * Streak hoch. Wirft bei Fehler - anders als kapitelGelesenMelden ist das
+ * Foto hier Pflicht, ein stiller Fehlschlag waere irritierend. */
+export async function fotoHochladen(osis: string, kapitel: number, bildBase64: string): Promise<string> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) throw new Error("Erst ein eigenes Freunde-Konto anlegen.");
+  const res = await fetch("/api/freunde/foto", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nutzerId: mein.id, osis, kapitel, bildBase64 }),
+  });
+  if (!res.ok) throw new Error(await leseFehler(res));
+  const data = (await res.json()) as { id: string };
+  return data.id;
 }
 
 export async function notizTeilen(osis: string, kapitel: number, text: string): Promise<void> {

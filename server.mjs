@@ -111,10 +111,19 @@ function stelleSchemaSicher() {
           erstellt_am TIMESTAMPTZ NOT NULL DEFAULT now(),
           PRIMARY KEY (nutzer_id, freund_id)
         );
+        CREATE TABLE IF NOT EXISTS freunde_fotos (
+          id UUID PRIMARY KEY,
+          nutzer_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
+          osis TEXT NOT NULL,
+          kapitel INTEGER NOT NULL,
+          bild BYTEA NOT NULL,
+          erstellt_am TIMESTAMPTZ NOT NULL DEFAULT now()
+        );
         CREATE TABLE IF NOT EXISTS freunde_gelesen (
           nutzer_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
           osis TEXT NOT NULL,
           kapitel INTEGER NOT NULL,
+          foto_id UUID REFERENCES freunde_fotos(id) ON DELETE SET NULL,
           gelesen_am TIMESTAMPTZ NOT NULL DEFAULT now(),
           PRIMARY KEY (nutzer_id, osis, kapitel)
         );
@@ -126,6 +135,7 @@ function stelleSchemaSicher() {
           text TEXT NOT NULL,
           erstellt_am TIMESTAMPTZ NOT NULL DEFAULT now()
         );
+        ALTER TABLE freunde_gelesen ADD COLUMN IF NOT EXISTS foto_id UUID REFERENCES freunde_fotos(id) ON DELETE SET NULL;
       `)
       .catch((err) => {
         schemaBereit = null;
@@ -266,10 +276,96 @@ async function freundFortschritt(res, origin, query) {
     return;
   }
   const r = await pool.query(
-    "SELECT osis, kapitel, gelesen_am FROM freunde_gelesen WHERE nutzer_id = $1 ORDER BY gelesen_am DESC",
+    "SELECT osis, kapitel, gelesen_am, foto_id FROM freunde_gelesen WHERE nutzer_id = $1 ORDER BY gelesen_am DESC",
     [freundId]
   );
   sendeJson(res, 200, corsHeadersFreunde(origin), { gelesen: r.rows });
+}
+
+async function freundFoto(res, origin, query) {
+  const nutzerId = query.get("nutzerId");
+  const freundId = query.get("freundId");
+  const fotoId = query.get("fotoId");
+  if (!nutzerId || !freundId || !fotoId) {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("nutzerId, freundId und fotoId sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  if (!(await pruefeFreundschaft(nutzerId, freundId))) {
+    res.writeHead(403, corsHeadersFreunde(origin));
+    res.end("Keine Freundschaft - kein Zugriff.");
+    return;
+  }
+  const r = await pool.query("SELECT bild FROM freunde_fotos WHERE id = $1 AND nutzer_id = $2", [fotoId, freundId]);
+  if (r.rowCount === 0) {
+    res.writeHead(404, corsHeadersFreunde(origin));
+    res.end("Foto nicht gefunden.");
+    return;
+  }
+  res.writeHead(200, {
+    ...corsHeadersFreunde(origin),
+    "Content-Type": "image/jpeg",
+    "Cache-Control": "private, max-age=86400",
+  });
+  res.end(r.rows[0].bild);
+}
+
+async function fotoHochladen(req, res, origin) {
+  const contentLength = Number(req.headers["content-length"] || 0);
+  if (contentLength > 6_000_000) {
+    res.writeHead(413, corsHeadersFreunde(origin));
+    res.end("Foto zu gross (max. ca. 4 MB).");
+    return;
+  }
+  let eingang;
+  try {
+    eingang = await leseJson(req);
+  } catch {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("Ungueltiges JSON");
+    return;
+  }
+  const nutzerId = String(eingang?.nutzerId ?? "").trim();
+  const osis = String(eingang?.osis ?? "").trim();
+  const kapitel = Number(eingang?.kapitel);
+  const bildBase64 = String(eingang?.bildBase64 ?? "");
+  if (!nutzerId || !osis || !Number.isInteger(kapitel) || kapitel < 1 || !bildBase64) {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("nutzerId, osis, kapitel und bildBase64 sind erforderlich");
+    return;
+  }
+  if (bildBase64.length > 6_000_000) {
+    res.writeHead(413, corsHeadersFreunde(origin));
+    res.end("Foto zu gross (max. ca. 4 MB).");
+    return;
+  }
+  let bild;
+  try {
+    bild = Buffer.from(bildBase64, "base64");
+  } catch {
+    bild = Buffer.alloc(0);
+  }
+  if (!bild.length) {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("Ungueltiges Bild");
+    return;
+  }
+  await stelleSchemaSicher();
+  if (!(await pruefeNutzerExistiert(nutzerId))) {
+    res.writeHead(404, corsHeadersFreunde(origin));
+    res.end("Unbekannter Nutzer");
+    return;
+  }
+  const id = randomUUID();
+  await pool.query("INSERT INTO freunde_fotos (id, nutzer_id, osis, kapitel, bild) VALUES ($1, $2, $3, $4, $5)", [
+    id,
+    nutzerId,
+    osis,
+    kapitel,
+    bild,
+  ]);
+  sendeJson(res, 200, corsHeadersFreunde(origin), { id });
 }
 
 async function freundNotizen(res, origin, query) {
@@ -306,6 +402,7 @@ async function kapitelGelesenSetzen(req, res, origin) {
   const osis = String(eingang?.osis ?? "").trim();
   const kapitel = Number(eingang?.kapitel);
   const gelesen = Boolean(eingang?.gelesen);
+  const fotoId = eingang?.fotoId ? String(eingang.fotoId).trim() : null;
   if (!nutzerId || !osis || !Number.isInteger(kapitel) || kapitel < 1) {
     res.writeHead(400, corsHeadersFreunde(origin));
     res.end("nutzerId, osis und kapitel sind erforderlich");
@@ -319,8 +416,9 @@ async function kapitelGelesenSetzen(req, res, origin) {
   }
   if (gelesen) {
     await pool.query(
-      "INSERT INTO freunde_gelesen (nutzer_id, osis, kapitel) VALUES ($1, $2, $3) ON CONFLICT (nutzer_id, osis, kapitel) DO NOTHING",
-      [nutzerId, osis, kapitel]
+      `INSERT INTO freunde_gelesen (nutzer_id, osis, kapitel, foto_id) VALUES ($1, $2, $3, $4)
+       ON CONFLICT (nutzer_id, osis, kapitel) DO UPDATE SET foto_id = EXCLUDED.foto_id`,
+      [nutzerId, osis, kapitel, fotoId]
     );
   } else {
     await pool.query("DELETE FROM freunde_gelesen WHERE nutzer_id = $1 AND osis = $2 AND kapitel = $3", [nutzerId, osis, kapitel]);
@@ -376,6 +474,8 @@ async function freundeRouten(req, res, origin, pathname, query) {
   if (unterpfad === "/notizen" && req.method === "GET") return freundNotizen(res, origin, query);
   if (unterpfad === "/kapitel-gelesen" && req.method === "POST") return kapitelGelesenSetzen(req, res, origin);
   if (unterpfad === "/notiz" && req.method === "POST") return notizErstellen(req, res, origin);
+  if (unterpfad === "/foto" && req.method === "POST") return fotoHochladen(req, res, origin);
+  if (unterpfad === "/foto" && req.method === "GET") return freundFoto(res, origin, query);
   res.writeHead(404, corsHeadersFreunde(origin));
   res.end("Nicht gefunden");
 }
