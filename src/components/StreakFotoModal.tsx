@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { komprimiereBild } from "../lib/bildKompression";
+import Glyph from "./Glyphs";
 
 export default function StreakFotoModal({
   bookName,
@@ -48,7 +49,9 @@ export default function StreakFotoModal({
     <div className="modal-overlay" onClick={laedt ? undefined : onClose}>
       <div className="modal-sheet card" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <h3 style={{ margin: 0 }}>📸 Foto für deine Serie</h3>
+          <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: 8 }}>
+            <Glyph name="camera" size={20} /> Foto für deine Serie
+          </h3>
           {!laedt && (
             <button className="icon-btn" onClick={onClose} aria-label="Abbrechen">
               ✕

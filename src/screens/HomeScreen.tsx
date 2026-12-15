@@ -13,12 +13,12 @@ function greeting(name: string): string {
 }
 
 const TILES = [
-  { to: "/lesen", titel: "Bibel lesen", sub: "Weiterlesen", bg: "var(--creme-bg)", fg: "var(--creme-fg)" },
-  { to: "/suche", titel: "Eine Stelle finden", sub: "Volltextsuche", bg: "var(--apricot-bg)", fg: "var(--apricot-fg)" },
-  { to: "/spiele", titel: "BibelSpiele", sub: "Quiz, Tabu, Spion", bg: "var(--creme-bg)", fg: "var(--creme-fg)" },
-  { to: "/lernen", titel: "Bibelverse lernen", sub: "Merkverse üben", bg: "var(--apricot-bg)", fg: "var(--apricot-fg)" },
-  { to: "/erforschen", titel: "Erforschen", sub: "Themen-Aufsätze", bg: "var(--creme-bg)", fg: "var(--creme-fg)" },
-  { to: "/freunde", titel: "Freunde", sub: "Gemeinsam lesen", bg: "var(--apricot-bg)", fg: "var(--apricot-fg)" },
+  { to: "/lesen", titel: "Bibel lesen", sub: "Weiterlesen", bg: "var(--petrol)", fg: "var(--gold-hell)" },
+  { to: "/suche", titel: "Eine Stelle finden", sub: "Volltextsuche", bg: "var(--gold)", fg: "var(--petrol)" },
+  { to: "/spiele", titel: "BibelSpiele", sub: "Quiz, Tabu, Spion", bg: "var(--petrol)", fg: "var(--gold-hell)" },
+  { to: "/lernen", titel: "Bibelverse lernen", sub: "Merkverse üben", bg: "var(--gold)", fg: "var(--petrol)" },
+  { to: "/erforschen", titel: "Erforschen", sub: "Themen-Aufsätze", bg: "var(--petrol)", fg: "var(--gold-hell)" },
+  { to: "/freunde", titel: "Freunde", sub: "Gemeinsam lesen", bg: "var(--gold)", fg: "var(--petrol)" },
 ];
 
 export default function HomeScreen() {
@@ -61,8 +61,8 @@ export default function HomeScreen() {
       <button
         className="tile"
         style={{
-          background: "linear-gradient(135deg, var(--creme-bg), var(--apricot-bg) 130%)",
-          color: "var(--creme-fg)",
+          background: "linear-gradient(135deg, var(--gold-hell), var(--gold) 130%)",
+          color: "var(--petrol)",
           marginBottom: 14,
         }}
         onClick={() => startChat("alltag", "Etwas beschäftigt mich")}
@@ -74,7 +74,7 @@ export default function HomeScreen() {
       <div className="tile-grid">
         <button
           className="tile"
-          style={{ background: "var(--apricot-bg)", color: "var(--apricot-fg)" }}
+          style={{ background: "var(--gold)", color: "var(--petrol)" }}
           onClick={() => startChat("bibel", "Einen Vers verstehen")}
         >
           <span className="tile-title">Einen Vers verstehen</span>
@@ -94,10 +94,10 @@ export default function HomeScreen() {
       </div>
 
       {daily && (
-        <div className="card" style={{ marginTop: 16, background: "var(--creme-bg)", borderColor: "transparent" }}>
-          <p style={{ margin: "0 0 6px", fontWeight: 700, color: "var(--creme-fg)" }}>Vers des Tages</p>
+        <div className="card" style={{ marginTop: 16, background: "var(--gold-hell)", borderColor: "transparent" }}>
+          <p style={{ margin: "0 0 6px", fontWeight: 700, color: "var(--petrol)" }}>Vers des Tages</p>
           <p
-            style={{ margin: "0 0 8px", color: "var(--creme-fg)", cursor: "pointer" }}
+            style={{ margin: "0 0 8px", color: "var(--petrol)", cursor: "pointer" }}
             onClick={() =>
               openVerseDetail({
                 osis: daily.osis,
@@ -110,25 +110,33 @@ export default function HomeScreen() {
           >
             „{daily.text}"
           </p>
-          <p style={{ margin: 0, color: "var(--creme-fg)", fontWeight: 600 }}>
+          <p style={{ margin: 0, color: "var(--petrol)", fontWeight: 600 }}>
             {daily.bookName} {daily.chapter},{daily.verse}
           </p>
         </div>
       )}
 
-      <div className="card" style={{ marginTop: 16 }}>
-        <p style={{ margin: 0 }}>🔥 Serie: {streak} {streak === 1 ? "Tag" : "Tage"}</p>
+      <div className="card" style={{ marginTop: 16, display: "flex", alignItems: "center", gap: 10 }}>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--gold)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 2.5c1 3 .5 4.5-1 6-2 2-3 3.5-3 5.8a4.5 4.5 0 0 0 9 0c0-1.2-.4-2-1-2.8.1 1.8-.6 2.8-1.5 3.3.6-2.3-.2-3.8-1.5-5-1 2-2 2.6-2.3 3.8-.6-.9-.8-1.9-.5-3 .6-2.2 2.3-3.4 1.8-8.1Z" />
+        </svg>
+        <p style={{ margin: 0 }}>Serie: {streak} {streak === 1 ? "Tag" : "Tage"}</p>
       </div>
 
       {fortschritt && (
         <div
           className="card"
-          style={{ marginTop: 10, cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center" }}
+          style={{ marginTop: 10, cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}
           onClick={() => navigate("/fortschritt")}
         >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--petrol)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+            <path d="M12 6c-1.8-1.3-4.2-2-7-2v13c2.8 0 5.2.7 7 2" />
+            <path d="M12 6c1.8-1.3 4.2-2 7-2v13c-2.8 0-5.2.7-7 2" />
+            <path d="M12 6v13" />
+          </svg>
           <div style={{ flex: 1 }}>
             <p style={{ margin: 0 }}>
-              📖 Lesefortschritt: {fortschritt.gelesen}/{fortschritt.gesamt} Kapitel
+              Lesefortschritt: {fortschritt.gelesen}/{fortschritt.gesamt} Kapitel
               {fortschritt.gesamt > 0 && ` (${Math.round((fortschritt.gelesen / fortschritt.gesamt) * 100)}%)`}
             </p>
             <div style={{ height: 6, background: "var(--border)", borderRadius: 3, marginTop: 6, overflow: "hidden" }}>
@@ -136,7 +144,7 @@ export default function HomeScreen() {
                 style={{
                   height: "100%",
                   width: `${fortschritt.gesamt > 0 ? (fortschritt.gelesen / fortschritt.gesamt) * 100 : 0}%`,
-                  background: "var(--salbei-fg)",
+                  background: "var(--gold)",
                 }}
               />
             </div>

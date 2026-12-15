@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { useFlipNavigate } from "../lib/pageFlip";
 import { freundeListe, freundFortschritt, freundNotizen, getMeinFreundeKonto } from "../lib/db/freundeApi";
 import { getAllBooks } from "../lib/db/bibleDb";
+import Glyph from "../components/Glyphs";
 import type { BookMeta, FreundGelesenesKapitel, FreundNotiz } from "../types";
 
 export default function FreundDetailScreen() {
@@ -83,7 +84,9 @@ export default function FreundDetailScreen() {
 
       {fotos.length > 0 && (
         <>
-          <h3>📸 Fotos</h3>
+          <h3 style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <Glyph name="camera" size={20} /> Fotos
+          </h3>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 16 }}>
             {fotos.map((g) => (
               <div key={`${g.osis}-${g.kapitel}`}>
