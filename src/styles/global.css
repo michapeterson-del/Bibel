@@ -61,6 +61,19 @@ input[type="checkbox"], input[type="radio"] {
   outline-offset: 2px;
 }
 
+/* Reduce Motion (Apple HIG: Bewegung/Skalierung reduzieren, Fade statt
+   Bewegung) - gilt global fuer alle Press-/Feedback-Transitions; die
+   bildschirmfuellenden Effekte (Buchdeckel, Umblaettern) haben eigene,
+   spezifischere Overrides weiter unten. */
+@media (prefers-reduced-motion: reduce) {
+  .tile, .chip, .btn, .icon-btn, .bottom-nav a {
+    transition-duration: 0.01ms !important;
+  }
+  .tile:active, .chip:active, .btn:active, .icon-btn:active, .bottom-nav a:active {
+    transform: none !important;
+  }
+}
+
 .app-shell {
   max-width: 640px;
   margin: 0 auto;
@@ -94,8 +107,9 @@ input[type="checkbox"], input[type="radio"] {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  transition: transform 0.12s ease;
+  min-height: var(--tap-min);
   width: 100%;
+  transition: transform var(--dur-feedback) var(--ease-out), box-shadow var(--dur-feedback) var(--ease-out);
 }
 .tile:active { transform: scale(0.98); }
 .tile-title { font-family: var(--font-serif); font-weight: 700; font-size: 1.05rem; }
@@ -110,8 +124,10 @@ input[type="checkbox"], input[type="radio"] {
 .chip {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
-  padding: 6px 14px;
+  padding: 10px 16px;
+  min-height: var(--tap-min);
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--card);
@@ -119,6 +135,12 @@ input[type="checkbox"], input[type="radio"] {
   font-size: 0.85rem;
   cursor: pointer;
   white-space: nowrap;
+  box-shadow: var(--shadow-btn);
+  transition: transform var(--dur-feedback) var(--ease-out), box-shadow var(--dur-feedback) var(--ease-out);
+}
+.chip:active {
+  transform: scale(0.96);
+  box-shadow: var(--shadow-btn-active);
 }
 .chip.active {
   background: var(--chip-active-bg);
@@ -148,10 +170,17 @@ input[type="checkbox"], input[type="radio"] {
   border: none;
   border-radius: var(--radius-sm);
   padding: 12px 18px;
+  min-height: var(--tap-min);
   font-weight: 600;
   cursor: pointer;
   background: var(--salbei-bg);
   color: var(--salbei-fg);
+  box-shadow: var(--shadow-btn);
+  transition: transform var(--dur-feedback) var(--ease-out), box-shadow var(--dur-feedback) var(--ease-out), opacity var(--dur-ease) var(--ease-in-out);
+}
+.btn:active {
+  transform: scale(0.97);
+  box-shadow: var(--shadow-btn-active);
 }
 .btn.secondary {
   background: var(--card);
@@ -163,6 +192,7 @@ input[type="checkbox"], input[type="radio"] {
   color: var(--send-fg);
 }
 .btn:disabled { opacity: 0.5; cursor: default; }
+.btn:disabled:active { transform: none; box-shadow: var(--shadow-btn); }
 
 .icon-btn {
   background: var(--card);
@@ -170,13 +200,22 @@ input[type="checkbox"], input[type="radio"] {
   cursor: pointer;
   color: var(--text-2);
   padding: 8px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  box-shadow: var(--shadow-btn);
+  transition: transform var(--dur-feedback) var(--ease-out), background var(--dur-feedback) var(--ease-out), box-shadow var(--dur-feedback) var(--ease-out);
 }
-.icon-btn:active { background: var(--border); }
+.icon-btn:active {
+  background: var(--border);
+  transform: scale(0.94);
+  box-shadow: var(--shadow-btn-active);
+}
 .icon-btn:disabled { opacity: 0.4; cursor: default; }
+.icon-btn:disabled:active { transform: none; background: var(--card); }
 
 .header-bar {
   position: sticky;
@@ -206,13 +245,17 @@ input[type="checkbox"], input[type="radio"] {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 2px;
   font-size: 0.68rem;
   text-decoration: none;
   color: var(--nav-fg);
   padding: 4px 8px;
+  min-height: var(--tap-min);
   border-radius: 10px;
+  transition: color var(--dur-feedback) var(--ease-out), background var(--dur-ease) var(--ease-in-out), transform var(--dur-feedback) var(--ease-out);
 }
+.bottom-nav a:active { transform: scale(0.94); }
 .bottom-nav a svg { display: block; }
 .bottom-nav a.active {
   color: var(--nav-active-fg);
