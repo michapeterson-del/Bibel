@@ -157,6 +157,12 @@ function stelleSchemaSicher() {
           erstellt_am TIMESTAMPTZ NOT NULL DEFAULT now(),
           PRIMARY KEY (nutzer_id, endpoint)
         );
+        CREATE TABLE IF NOT EXISTS freunde_anfragen (
+          von_nutzer_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
+          an_nutzer_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
+          erstellt_am TIMESTAMPTZ NOT NULL DEFAULT now(),
+          PRIMARY KEY (von_nutzer_id, an_nutzer_id)
+        );
       `)
       .catch((err) => {
         schemaBereit = null;
@@ -257,6 +263,127 @@ async function mitFreundVerbinden(req, res, origin) {
     [nutzerId, freund.id]
   );
   sendeJson(res, 200, corsHeadersFreunde(origin), { id: freund.id, name: freund.name });
+}
+
+// ---------- Freunde finden ueber Namenssuche + Anfragen ----------
+// Zusaetzlich zum Einladungscode: man kann auch nach Namen suchen und eine
+// Anfrage schicken, die die Gegenseite erst annehmen muss (sonst koennte
+// jeder, der deinen Namen kennt, sich sofort als Freund eintragen und deine
+// geteilten Fotos/Notizen sehen).
+async function freundeSuchen(res, origin, query) {
+  const nutzerId = query.get("nutzerId");
+  const suche = String(query.get("q") ?? "").trim();
+  if (!nutzerId || !suche) {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("nutzerId und q sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  const r = await pool.query(
+    `SELECT n.id, n.name
+     FROM freunde_nutzer n
+     WHERE n.name ILIKE $2
+       AND n.id != $1
+       AND NOT EXISTS (SELECT 1 FROM freunde_freundschaften f WHERE f.nutzer_id = $1 AND f.freund_id = n.id)
+       AND NOT EXISTS (SELECT 1 FROM freunde_anfragen a WHERE a.von_nutzer_id = $1 AND a.an_nutzer_id = n.id)
+     ORDER BY n.name
+     LIMIT 20`,
+    [nutzerId, `%${suche}%`]
+  );
+  sendeJson(res, 200, corsHeadersFreunde(origin), { ergebnisse: r.rows });
+}
+
+async function anfrageSenden(req, res, origin) {
+  let eingang;
+  try {
+    eingang = await leseJson(req);
+  } catch {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("Ungueltiges JSON");
+    return;
+  }
+  const nutzerId = String(eingang?.nutzerId ?? "").trim();
+  const zielId = String(eingang?.zielId ?? "").trim();
+  if (!nutzerId || !zielId) {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("nutzerId und zielId sind erforderlich");
+    return;
+  }
+  if (zielId === nutzerId) {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("Du kannst dir nicht selbst eine Anfrage schicken.");
+    return;
+  }
+  await stelleSchemaSicher();
+  if (!(await pruefeNutzerExistiert(nutzerId)) || !(await pruefeNutzerExistiert(zielId))) {
+    res.writeHead(404, corsHeadersFreunde(origin));
+    res.end("Unbekannter Nutzer");
+    return;
+  }
+  await pool.query(
+    "INSERT INTO freunde_anfragen (von_nutzer_id, an_nutzer_id) VALUES ($1, $2) ON CONFLICT DO NOTHING",
+    [nutzerId, zielId]
+  );
+  const nameRow = await pool.query("SELECT name FROM freunde_nutzer WHERE id = $1", [nutzerId]);
+  const name = nameRow.rows[0]?.name || "Jemand";
+  benachrichtigeEinzelnenNutzer(zielId, "👋 Neue Freundschaftsanfrage", `${name} möchte mit dir gemeinsam lesen.`, "/#/freunde").catch(
+    (err) => console.error("Benachrichtigung fehlgeschlagen:", err)
+  );
+  sendeJson(res, 200, corsHeadersFreunde(origin), { ok: true });
+}
+
+async function anfrageListe(res, origin, query) {
+  const nutzerId = query.get("nutzerId");
+  if (!nutzerId) {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("nutzerId fehlt");
+    return;
+  }
+  await stelleSchemaSicher();
+  const r = await pool.query(
+    `SELECT n.id, n.name
+     FROM freunde_anfragen a
+     JOIN freunde_nutzer n ON n.id = a.von_nutzer_id
+     WHERE a.an_nutzer_id = $1
+     ORDER BY a.erstellt_am DESC`,
+    [nutzerId]
+  );
+  sendeJson(res, 200, corsHeadersFreunde(origin), { anfragen: r.rows });
+}
+
+async function anfrageEntscheiden(req, res, origin, annehmen) {
+  let eingang;
+  try {
+    eingang = await leseJson(req);
+  } catch {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("Ungueltiges JSON");
+    return;
+  }
+  const nutzerId = String(eingang?.nutzerId ?? "").trim();
+  const vonId = String(eingang?.vonId ?? "").trim();
+  if (!nutzerId || !vonId) {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("nutzerId und vonId sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  const geloescht = await pool.query(
+    "DELETE FROM freunde_anfragen WHERE von_nutzer_id = $1 AND an_nutzer_id = $2",
+    [vonId, nutzerId]
+  );
+  if (geloescht.rowCount === 0) {
+    res.writeHead(404, corsHeadersFreunde(origin));
+    res.end("Keine offene Anfrage gefunden.");
+    return;
+  }
+  if (annehmen) {
+    await pool.query(
+      "INSERT INTO freunde_freundschaften (nutzer_id, freund_id) VALUES ($1, $2), ($2, $1) ON CONFLICT DO NOTHING",
+      [nutzerId, vonId]
+    );
+  }
+  sendeJson(res, 200, corsHeadersFreunde(origin), { ok: true });
 }
 
 async function freundeListe(res, origin, query) {
@@ -422,6 +549,25 @@ async function benachrichtigeFreunde(nutzerId, titel, text, url) {
   );
 }
 
+async function benachrichtigeEinzelnenNutzer(empfaengerId, titel, text, url) {
+  if (!pushAktiv) return;
+  const r = await pool.query("SELECT endpoint, p256dh, auth FROM freunde_push_abos WHERE nutzer_id = $1", [empfaengerId]);
+  const payload = JSON.stringify({ title: titel, body: text, url });
+  await Promise.all(
+    r.rows.map(async (row) => {
+      try {
+        await webpush.sendNotification({ endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } }, payload);
+      } catch (err) {
+        if (err?.statusCode === 404 || err?.statusCode === 410) {
+          await pool.query("DELETE FROM freunde_push_abos WHERE nutzer_id = $1 AND endpoint = $2", [empfaengerId, row.endpoint]);
+        } else {
+          console.error("Push-Fehler:", err?.message || err);
+        }
+      }
+    })
+  );
+}
+
 async function vapidPublicKeyAbrufen(res, origin) {
   sendeJson(res, 200, corsHeadersFreunde(origin), { key: VAPID_OEFFENTLICH, aktiv: pushAktiv });
 }
@@ -569,6 +715,11 @@ async function freundeRouten(req, res, origin, pathname, query) {
   if (unterpfad === "/foto" && req.method === "GET") return freundFoto(res, origin, query);
   if (unterpfad === "/vapid-public-key" && req.method === "GET") return vapidPublicKeyAbrufen(res, origin);
   if (unterpfad === "/push-abo" && req.method === "POST") return pushAboSpeichern(req, res, origin);
+  if (unterpfad === "/suche" && req.method === "GET") return freundeSuchen(res, origin, query);
+  if (unterpfad === "/anfrage" && req.method === "POST") return anfrageSenden(req, res, origin);
+  if (unterpfad === "/anfragen" && req.method === "GET") return anfrageListe(res, origin, query);
+  if (unterpfad === "/anfrage-annehmen" && req.method === "POST") return anfrageEntscheiden(req, res, origin, true);
+  if (unterpfad === "/anfrage-ablehnen" && req.method === "POST") return anfrageEntscheiden(req, res, origin, false);
   res.writeHead(404, corsHeadersFreunde(origin));
   res.end("Nicht gefunden");
 }

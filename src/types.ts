@@ -213,6 +213,11 @@ export interface FreundesListeEintrag {
   gelesenAnzahl: number;
 }
 
+export interface FreundesSucheEintrag {
+  id: string;
+  name: string;
+}
+
 export interface FreundGelesenesKapitel {
   osis: string;
   kapitel: number;

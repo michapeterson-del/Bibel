@@ -5,6 +5,7 @@
 // niemals die privaten Stille-Zeit-Felder.
 import type {
   FreundesListeEintrag,
+  FreundesSucheEintrag,
   FreundGelesenesKapitel,
   FreundNotiz,
   MeinFreundeKonto,
@@ -53,6 +54,59 @@ export async function mitFreundVerbinden(code: string): Promise<{ id: string; na
   });
   if (!res.ok) throw new Error(await leseFehler(res));
   return res.json();
+}
+
+export async function freundeSuchen(name: string): Promise<FreundesSucheEintrag[]> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein || !name.trim()) return [];
+  const res = await fetch(
+    `/api/freunde/suche?nutzerId=${encodeURIComponent(mein.id)}&q=${encodeURIComponent(name.trim())}`
+  );
+  if (!res.ok) throw new Error(await leseFehler(res));
+  const data = (await res.json()) as { ergebnisse: FreundesSucheEintrag[] };
+  return data.ergebnisse;
+}
+
+export async function anfrageSenden(zielId: string): Promise<void> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) throw new Error("Erst ein eigenes Freunde-Konto anlegen.");
+  const res = await fetch("/api/freunde/anfrage", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nutzerId: mein.id, zielId }),
+  });
+  if (!res.ok) throw new Error(await leseFehler(res));
+}
+
+export async function anfrageListe(): Promise<FreundesSucheEintrag[]> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) return [];
+  const res = await fetch(`/api/freunde/anfragen?nutzerId=${encodeURIComponent(mein.id)}`);
+  if (!res.ok) throw new Error(await leseFehler(res));
+  const data = (await res.json()) as { anfragen: FreundesSucheEintrag[] };
+  return data.anfragen;
+}
+
+export async function anfrageAnnehmen(vonId: string): Promise<void> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) throw new Error("Erst ein eigenes Freunde-Konto anlegen.");
+  const res = await fetch("/api/freunde/anfrage-annehmen", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nutzerId: mein.id, vonId }),
+  });
+  if (!res.ok) throw new Error(await leseFehler(res));
+}
+
+export async function anfrageAblehnen(vonId: string): Promise<void> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) throw new Error("Erst ein eigenes Freunde-Konto anlegen.");
+  const res = await fetch("/api/freunde/anfrage-ablehnen", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nutzerId: mein.id, vonId }),
+  });
+  if (!res.ok) throw new Error(await leseFehler(res));
 }
 
 export async function freundeListe(): Promise<FreundesListeEintrag[]> {

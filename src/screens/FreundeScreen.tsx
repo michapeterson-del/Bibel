@@ -1,18 +1,27 @@
 import { useEffect, useState } from "react";
 import { useFlipNavigate } from "../lib/pageFlip";
 import {
+  anfrageAblehnen,
+  anfrageAnnehmen,
+  anfrageListe,
+  anfrageSenden,
   benachrichtigungenAktivieren,
   freundeListe,
+  freundeSuchen,
   getMeinFreundeKonto,
   kontoErstellen,
   mitFreundVerbinden,
 } from "../lib/db/freundeApi";
-import type { FreundesListeEintrag, MeinFreundeKonto } from "../types";
+import { getBookByOsis } from "../lib/db/bibleDb";
+import { getLeseFortschritt } from "../lib/db/userDb";
+import FotoTeilenModal from "../components/FotoTeilenModal";
+import type { FreundesListeEintrag, FreundesSucheEintrag, MeinFreundeKonto } from "../types";
 
 export default function FreundeScreen() {
   const navigate = useFlipNavigate();
   const [konto, setKonto] = useState<MeinFreundeKonto | null | undefined>(undefined);
   const [freunde, setFreunde] = useState<FreundesListeEintrag[]>([]);
+  const [anfragen, setAnfragen] = useState<FreundesSucheEintrag[]>([]);
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [fehler, setFehler] = useState("");
@@ -21,11 +30,25 @@ export default function FreundeScreen() {
   const [pushStatus, setPushStatus] = useState<"unbekannt" | "aus" | "an">("unbekannt");
   const [pushFehler, setPushFehler] = useState("");
   const [pushLaedt, setPushLaedt] = useState(false);
+  const [sucheText, setSucheText] = useState("");
+  const [sucheErgebnisse, setSucheErgebnisse] = useState<FreundesSucheEintrag[]>([]);
+  const [sucheLaedt, setSucheLaedt] = useState(false);
+  const [angefragt, setAngefragt] = useState<Set<string>>(new Set());
+  const [leseKontext, setLeseKontext] = useState<{ osis: string; kapitel: number; bookName: string } | null>(null);
+  const [zeigeFotoTeilen, setZeigeFotoTeilen] = useState(false);
 
   async function ladeAlles() {
     const k = await getMeinFreundeKonto();
     setKonto(k ?? null);
-    if (k) setFreunde(await freundeListe());
+    if (k) {
+      setFreunde(await freundeListe());
+      setAnfragen(await anfrageListe());
+    }
+    const fortschritt = await getLeseFortschritt();
+    if (fortschritt) {
+      const buch = await getBookByOsis(fortschritt.osis);
+      if (buch) setLeseKontext({ osis: fortschritt.osis, kapitel: fortschritt.kapitel, bookName: buch.name_de });
+    }
   }
 
   useEffect(() => {
@@ -62,6 +85,31 @@ export default function FreundeScreen() {
     }
     if (konto) pushStatusPruefen();
   }, [konto]);
+
+  // Namenssuche mit kurzer Verzoegerung, damit nicht bei jedem Tastenanschlag
+  // eine eigene Anfrage rausgeht.
+  useEffect(() => {
+    if (!konto || sucheText.trim().length < 2) {
+      setSucheErgebnisse([]);
+      return;
+    }
+    let abgebrochen = false;
+    setSucheLaedt(true);
+    const timer = setTimeout(async () => {
+      try {
+        const ergebnisse = await freundeSuchen(sucheText);
+        if (!abgebrochen) setSucheErgebnisse(ergebnisse);
+      } catch {
+        if (!abgebrochen) setSucheErgebnisse([]);
+      } finally {
+        if (!abgebrochen) setSucheLaedt(false);
+      }
+    }, 400);
+    return () => {
+      abgebrochen = true;
+      clearTimeout(timer);
+    };
+  }, [sucheText, konto]);
 
   async function pushAktivieren() {
     setPushFehler("");
@@ -128,6 +176,34 @@ export default function FreundeScreen() {
     setTimeout(() => setCodeKopiert(false), 2000);
   }
 
+  async function anfrageSchicken(zielId: string) {
+    try {
+      await anfrageSenden(zielId);
+      setAngefragt((prev) => new Set(prev).add(zielId));
+    } catch (e) {
+      setFehler(e instanceof Error ? e.message : "Anfrage konnte nicht gesendet werden.");
+    }
+  }
+
+  async function anfrageAnnehmenKlick(vonId: string) {
+    try {
+      await anfrageAnnehmen(vonId);
+      setAnfragen((prev) => prev.filter((a) => a.id !== vonId));
+      setFreunde(await freundeListe());
+    } catch (e) {
+      setFehler(e instanceof Error ? e.message : "Konnte nicht angenommen werden.");
+    }
+  }
+
+  async function anfrageAblehnenKlick(vonId: string) {
+    try {
+      await anfrageAblehnen(vonId);
+      setAnfragen((prev) => prev.filter((a) => a.id !== vonId));
+    } catch (e) {
+      setFehler(e instanceof Error ? e.message : "Konnte nicht abgelehnt werden.");
+    }
+  }
+
   if (konto === undefined) return <p>Lädt…</p>;
 
   return (
@@ -141,9 +217,9 @@ export default function FreundeScreen() {
         <div className="card">
           <p style={{ marginTop: 0, fontWeight: 700 }}>Mit Freunden gemeinsam lesen</p>
           <p style={{ color: "var(--text-muted)" }}>
-            Leg dir ein Konto mit Namen an. Du bekommst einen Einladungscode, den du an Freunde
-            schickst – damit seht ihr gegenseitig, welche Kapitel ihr gelesen habt, und könnt
-            Notizen dazu teilen.
+            Leg dir ein Konto mit Namen an. Dann kannst du Freunde per Namenssuche finden oder
+            über deinen Einladungscode verbinden – damit seht ihr gegenseitig, welche Kapitel ihr
+            gelesen habt, und könnt Fotos/Notizen dazu teilen.
           </p>
           <input
             type="text"
@@ -175,18 +251,70 @@ export default function FreundeScreen() {
             </div>
           )}
 
+          {anfragen.length > 0 && (
+            <div className="card" style={{ marginBottom: 14 }}>
+              <p style={{ marginTop: 0, fontWeight: 700 }}>👋 Freundschaftsanfragen</p>
+              {anfragen.map((a) => (
+                <div
+                  key={a.id}
+                  style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, gap: 8 }}
+                >
+                  <p style={{ margin: 0, fontWeight: 600 }}>{a.name}</p>
+                  <div style={{ display: "flex", gap: 6 }}>
+                    <button className="chip" onClick={() => anfrageAblehnenKlick(a.id)}>Ablehnen</button>
+                    <button className="chip active" onClick={() => anfrageAnnehmenKlick(a.id)}>Annehmen</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="card" style={{ marginBottom: 14 }}>
+            <p style={{ marginTop: 0, fontWeight: 700 }}>🔍 Freunde finden</p>
+            <input
+              type="text"
+              placeholder="Name eingeben…"
+              value={sucheText}
+              onChange={(e) => setSucheText(e.target.value)}
+              style={{ marginBottom: sucheErgebnisse.length > 0 || sucheLaedt ? 10 : 0 }}
+            />
+            {sucheLaedt && <p style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>Suche…</p>}
+            {!sucheLaedt && sucheText.trim().length >= 2 && sucheErgebnisse.length === 0 && (
+              <p style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>Niemand gefunden.</p>
+            )}
+            {sucheErgebnisse.map((s) => (
+              <div
+                key={s.id}
+                style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}
+              >
+                <p style={{ margin: 0 }}>{s.name}</p>
+                <button className="chip" onClick={() => anfrageSchicken(s.id)} disabled={angefragt.has(s.id)}>
+                  {angefragt.has(s.id) ? "✓ Angefragt" : "+ Anfragen"}
+                </button>
+              </div>
+            ))}
+            {fehler && <p style={{ color: "var(--lila-fg)", marginTop: 8 }}>{fehler}</p>}
+          </div>
+
           <div className="card" style={{ marginBottom: 14, background: "var(--creme-bg)", borderColor: "transparent" }}>
             <p style={{ margin: 0, color: "var(--creme-fg)" }}>Dein Einladungscode</p>
             <p style={{ margin: "4px 0 10px", fontSize: "1.6rem", fontWeight: 700, letterSpacing: "0.08em", color: "var(--creme-fg)" }}>
               {konto.einladungscode}
             </p>
-            <button className="chip" onClick={codeTeilen}>
-              {codeKopiert ? "✓ Kopiert" : "↗ Code teilen"}
-            </button>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button className="chip" onClick={codeTeilen}>
+                {codeKopiert ? "✓ Kopiert" : "↗ Code teilen"}
+              </button>
+              {leseKontext && (
+                <button className="chip" onClick={() => setZeigeFotoTeilen(true)}>
+                  📷 Foto teilen
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="card" style={{ marginBottom: 14 }}>
-            <p style={{ marginTop: 0, fontWeight: 700 }}>Freund hinzufügen</p>
+            <p style={{ marginTop: 0, fontWeight: 700 }}>Oder per Einladungscode</p>
             <div style={{ display: "flex", gap: 8 }}>
               <input
                 type="text"
@@ -199,7 +327,6 @@ export default function FreundeScreen() {
                 {laedt ? "…" : "Hinzufügen"}
               </button>
             </div>
-            {fehler && <p style={{ color: "var(--lila-fg)", marginTop: 8 }}>{fehler}</p>}
           </div>
 
           <h3>Deine Freunde</h3>
@@ -229,6 +356,15 @@ export default function FreundeScreen() {
             nur auf deinem Gerät.
           </p>
         </>
+      )}
+
+      {zeigeFotoTeilen && leseKontext && (
+        <FotoTeilenModal
+          bookName={leseKontext.bookName}
+          chapter={leseKontext.kapitel}
+          osis={leseKontext.osis}
+          onClose={() => setZeigeFotoTeilen(false)}
+        />
       )}
     </div>
   );
