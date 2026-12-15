@@ -1,16 +1,26 @@
-/* Amibel Design-System: Pastell-Palette, Farbe = Bedeutung.
-   Jedes Token-Paar hat eine Hell- und eine Dunkel-Variante. */
+/* Amibel Design-System: Petrol/Gold als Markenfarben fuer Flaechen,
+   Navigation und Bedienelemente; die bestehenden Bedeutungsfarben
+   (Markierungen, Belegstufen, Chat-Bubbles) bleiben bewusst unveraendert,
+   da dort Farbe = Bedeutung gilt und eine Reduktion auf zwei Farben
+   Unterscheidbarkeit kosten wuerde. Jedes Token-Paar hat eine Hell- und
+   eine Dunkel-Variante. */
 
 :root {
   color-scheme: light;
 
+  /* Markenfarben */
+  --petrol: #0F4C4C;
+  --petrol-hell: #1A6363;
+  --gold: #C9A227;
+  --gold-hell: #E8D8B0;
+
   /* Grundflaechen */
-  --bg: #FCF9F3;
+  --bg: #FAF6EE;
   --card: #FFFFFF;
-  --border: #EBE2D3;
-  --text: #3E3629;
-  --text-2: #5E5443;
-  --text-muted: #827968;
+  --border: rgba(15, 76, 76, 0.16);
+  --text: #0F4C4C;
+  --text-2: #1A6363;
+  --text-muted: #5C7A78;
 
   /* Bedeutungsfarben (bg/fg-Paare) */
   --creme-bg: #F0D7B5; --creme-fg: #6C420A;
@@ -26,28 +36,26 @@
   --salbei-bg: #B2D2C2; --salbei-fg: #254836;
   --lila-bg: #D3B4CC; --lila-fg: #532A4A;
 
-  /* Gold/Bordeaux-Akzente des Bibel-Looks - theme-unabhaengig nutzbar
-     (Fokus-Ringe, Checkbox-Haken usw.), in Dunkel zusaetzlich fuer die
-     Bedienelemente/Tableiste eingesetzt */
-  --gold: #a67c2e;
-  --gold-hell: #c9a14a;
-  --bordeaux: #7a1f1f;
-
-  --chip-active-bg: var(--salbei-bg);
-  --chip-active-fg: var(--salbei-fg);
+  --chip-active-bg: var(--gold);
+  --chip-active-fg: var(--petrol);
   --chip-active-border: transparent;
   --nav-bg: var(--card);
   --nav-border: var(--border);
   --nav-fg: var(--text-muted);
-  --nav-active-bg: var(--salbei-bg);
-  --nav-active-fg: var(--salbei-fg);
+  --nav-active-bg: transparent;
+  --nav-active-fg: var(--petrol);
+
+  /* Milchglas fuer Navigationsflaechen (Header/Tab-Leiste) - nie im
+     Content-Layer, siehe apple-design-Skill Regel 9 */
+  --glass-bg: rgba(250, 246, 238, 0.72);
+  --glass-blur: blur(20px) saturate(180%);
 
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 20px;
-  --shadow-card: 0 1px 3px rgba(62, 54, 41, 0.08), 0 1px 2px rgba(62, 54, 41, 0.06);
-  --shadow-btn: 0 1px 2px rgba(62, 54, 41, 0.1), 0 2px 6px rgba(62, 54, 41, 0.08);
-  --shadow-btn-active: 0 1px 1px rgba(62, 54, 41, 0.08);
+  --shadow-card: 0 1px 3px rgba(15, 76, 76, 0.1), 0 1px 2px rgba(15, 76, 76, 0.07);
+  --shadow-btn: 0 1px 2px rgba(15, 76, 76, 0.12), 0 2px 6px rgba(15, 76, 76, 0.1);
+  --shadow-btn-active: 0 1px 1px rgba(15, 76, 76, 0.1);
 
   /* Motion (Apple HIG / SwiftUI-Core-Animation-Defaults, siehe apple-design-Skill) */
   --ease-default: cubic-bezier(0.25, 0.1, 0.25, 1);
@@ -74,12 +82,17 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: linear-gradient(180deg, #1A130D 0%, #241A12 100%);
-    --card: #2A1F15;
-    --border: rgba(166, 124, 46, 0.4);
-    --text: #E8DCC0;
-    --text-2: #E8DCC0;
-    --text-muted: #C7B596;
+    --petrol: #0F4C4C;
+    --petrol-hell: #1A6363;
+    --gold: #C9A227;
+    --gold-hell: #E8D8B0;
+
+    --bg: linear-gradient(180deg, #0A2626 0%, #123B3B 100%);
+    --card: #123B3B;
+    --border: rgba(201, 162, 39, 0.3);
+    --text: #E8D8B0;
+    --text-2: #E8D8B0;
+    --text-muted: #A9C4C0;
 
     --creme-bg: #3A3123; --creme-fg: #E8C795;
     --bibel-bg: #3A3820; --bibel-fg: #E4E2AE;
@@ -97,14 +110,15 @@
     --salbei-bg: #1F2D26; --salbei-fg: #A6CDB6;
     --lila-bg: #2E1F2C; --lila-fg: #D3A6CA;
 
-    --chip-active-bg: var(--bordeaux);
-    --chip-active-fg: #F0DFC0;
-    --chip-active-border: var(--gold);
-    --nav-bg: #140E09;
-    --nav-border: rgba(166, 124, 46, 0.5);
-    --nav-fg: #E8DCC0;
+    --chip-active-bg: var(--gold);
+    --chip-active-fg: var(--petrol);
+    --chip-active-border: transparent;
+    --nav-bg: #0A2626;
+    --nav-border: rgba(201, 162, 39, 0.35);
+    --nav-fg: #CFE0DD;
     --nav-active-bg: transparent;
-    --nav-active-fg: var(--gold-hell);
+    --nav-active-fg: var(--gold);
+    --glass-bg: rgba(10, 38, 38, 0.72);
 
     --papier-bg-1: #2B2213;
     --papier-bg-2: #1E160B;
@@ -116,12 +130,17 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: linear-gradient(180deg, #1A130D 0%, #241A12 100%);
-  --card: #2A1F15;
-  --border: rgba(166, 124, 46, 0.4);
-  --text: #E8DCC0;
-  --text-2: #E8DCC0;
-  --text-muted: #C7B596;
+  --petrol: #0F4C4C;
+  --petrol-hell: #1A6363;
+  --gold: #C9A227;
+  --gold-hell: #E8D8B0;
+
+  --bg: linear-gradient(180deg, #0A2626 0%, #123B3B 100%);
+  --card: #123B3B;
+  --border: rgba(201, 162, 39, 0.3);
+  --text: #E8D8B0;
+  --text-2: #E8D8B0;
+  --text-muted: #A9C4C0;
 
   --creme-bg: #3A3123; --creme-fg: #E8C795;
   --bibel-bg: #3A3820; --bibel-fg: #E4E2AE;
@@ -136,14 +155,15 @@
   --salbei-bg: #1F2D26; --salbei-fg: #A6CDB6;
   --lila-bg: #2E1F2C; --lila-fg: #D3A6CA;
 
-  --chip-active-bg: var(--bordeaux);
-  --chip-active-fg: #F0DFC0;
-  --chip-active-border: var(--gold);
-  --nav-bg: #140E09;
-  --nav-border: rgba(166, 124, 46, 0.5);
-  --nav-fg: #E8DCC0;
+  --chip-active-bg: var(--gold);
+  --chip-active-fg: var(--petrol);
+  --chip-active-border: transparent;
+  --nav-bg: #0A2626;
+  --nav-border: rgba(201, 162, 39, 0.35);
+  --nav-fg: #CFE0DD;
   --nav-active-bg: transparent;
-  --nav-active-fg: var(--gold-hell);
+  --nav-active-fg: var(--gold);
+  --glass-bg: rgba(10, 38, 38, 0.72);
 
   --papier-bg-1: #2B2213;
   --papier-bg-2: #1E160B;
