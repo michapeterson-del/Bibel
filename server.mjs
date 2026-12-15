@@ -472,7 +472,7 @@ async function freundFoto(res, origin, query) {
       [fotoId, nutzerId]
     );
     if (erlaubt.rowCount === 0) {
-      res.writeHead(403, corsHeaders(origin));
+      res.writeHead(403, corsHeadersFreunde(origin));
       res.end("Dieses Foto ist nicht fuer dich freigegeben.");
       return;
     }
