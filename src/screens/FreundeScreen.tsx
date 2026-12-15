@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useFlipNavigate } from "../lib/pageFlip";
 import {
+  benachrichtigungenAktivieren,
   freundeListe,
   getMeinFreundeKonto,
   kontoErstellen,
@@ -17,6 +18,7 @@ export default function FreundeScreen() {
   const [fehler, setFehler] = useState("");
   const [laedt, setLaedt] = useState(false);
   const [codeKopiert, setCodeKopiert] = useState(false);
+  const [pushStatus, setPushStatus] = useState<"unbekannt" | "aus" | "an">("unbekannt");
 
   async function ladeAlles() {
     const k = await getMeinFreundeKonto();
@@ -41,6 +43,37 @@ export default function FreundeScreen() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    async function pushStatusPruefen() {
+      if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+        setPushStatus("aus");
+        return;
+      }
+      try {
+        const registration = await navigator.serviceWorker.ready;
+        const sub = await registration.pushManager.getSubscription();
+        setPushStatus(sub ? "an" : "aus");
+      } catch {
+        setPushStatus("aus");
+      }
+    }
+    if (konto) pushStatusPruefen();
+  }, [konto]);
+
+  async function pushAktivieren() {
+    setFehler("");
+    setLaedt(true);
+    try {
+      const aktiviert = await benachrichtigungenAktivieren();
+      setPushStatus(aktiviert ? "an" : "aus");
+      if (!aktiviert) setFehler("Benachrichtigungen wurden nicht erlaubt.");
+    } catch (e) {
+      setFehler(e instanceof Error ? e.message : "Konnte nicht aktiviert werden.");
+    } finally {
+      setLaedt(false);
+    }
+  }
 
   async function kontoAnlegen() {
     setFehler("");
@@ -150,6 +183,18 @@ export default function FreundeScreen() {
                 {laedt ? "…" : "Hinzufügen"}
               </button>
             </div>
+            {fehler && <p style={{ color: "var(--lila-fg)", marginTop: 8 }}>{fehler}</p>}
+          </div>
+
+          <div className="card" style={{ marginBottom: 14 }}>
+            <p style={{ marginTop: 0, fontWeight: 700 }}>Benachrichtigungen</p>
+            <p style={{ color: "var(--text-muted)", fontSize: "0.88rem" }}>
+              Bekomme eine Benachrichtigung aufs Handy, wenn ein Freund ein Foto teilt und dabei
+              benachrichtigen möchte.
+            </p>
+            <button className="chip" onClick={pushAktivieren} disabled={laedt || pushStatus === "an"}>
+              {pushStatus === "an" ? "✓ Aktiviert" : laedt ? "…" : "🔔 Aktivieren"}
+            </button>
             {fehler && <p style={{ color: "var(--lila-fg)", marginTop: 8 }}>{fehler}</p>}
           </div>
 

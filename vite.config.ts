@@ -26,6 +26,9 @@ export default defineConfig({
       workbox: {
         maximumFileSizeToCacheInBytes: 30 * 1024 * 1024,
         globPatterns: ["**/*.{js,css,html,svg,wasm}"],
+        // Push-Benachrichtigungen (Freunde-Space): eigene, schlanke Datei statt
+        // generateSW aufzugeben - siehe public/push-sw.js.
+        importScripts: ["push-sw.js"],
         runtimeCaching: [
           {
             urlPattern: /\/bible-data\/bible\.db$/,
