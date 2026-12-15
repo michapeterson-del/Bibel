@@ -171,14 +171,15 @@ export async function fotoHochladen(
   osis: string,
   kapitel: number,
   bildBase64: string,
-  benachrichtigen = false
+  benachrichtigen = false,
+  empfaengerIds?: string[]
 ): Promise<string> {
   const mein = await getMeinFreundeKonto();
   if (!mein) throw new Error("Erst ein eigenes Freunde-Konto anlegen.");
   const res = await fetch("/api/freunde/foto", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ nutzerId: mein.id, osis, kapitel, bildBase64, benachrichtigen }),
+    body: JSON.stringify({ nutzerId: mein.id, osis, kapitel, bildBase64, benachrichtigen, empfaengerIds }),
   });
   if (!res.ok) throw new Error(await leseFehler(res));
   const data = (await res.json()) as { id: string };
@@ -236,4 +237,26 @@ export async function notizTeilen(osis: string, kapitel: number, text: string): 
     body: JSON.stringify({ nutzerId: mein.id, osis, kapitel, text }),
   });
   if (!res.ok) throw new Error(await leseFehler(res));
+}
+
+// ---------- Gruppen beim Teilen (nur lokal, keine Serverdaten) ----------
+// Eine "Gruppe" ist nur eine bequeme, auf diesem Geraet gespeicherte
+// Vorauswahl von Freunde-IDs fuer "An wen teilen?" - keine eigene Serverseite
+// noetig, da nur die ausgewaehlten IDs beim Teilen selbst mitgeschickt werden.
+const GRUPPEN_SCHLUESSEL = "freunde_gruppen";
+
+export async function gruppenListe(): Promise<Record<string, string[]>> {
+  return (await kvGet<Record<string, string[]>>(GRUPPEN_SCHLUESSEL)) ?? {};
+}
+
+export async function gruppeSpeichern(name: string, freundIds: string[]): Promise<void> {
+  const gruppen = await gruppenListe();
+  gruppen[name] = freundIds;
+  await kvSet(GRUPPEN_SCHLUESSEL, gruppen);
+}
+
+export async function gruppeLoeschen(name: string): Promise<void> {
+  const gruppen = await gruppenListe();
+  delete gruppen[name];
+  await kvSet(GRUPPEN_SCHLUESSEL, gruppen);
 }
