@@ -27,6 +27,7 @@ import TranslationSwitch from "../components/TranslationSwitch";
 import BookPickerModal from "../components/BookPickerModal";
 import FreundeNotizModal from "../components/FreundeNotizModal";
 import StreakFotoModal from "../components/StreakFotoModal";
+import FotoTeilenModal from "../components/FotoTeilenModal";
 
 type VorlesenStatus = "aus" | "laedt" | "spielt" | "pausiert";
 
@@ -55,6 +56,7 @@ export default function ReaderScreen() {
   const [hatFreundeKonto, setHatFreundeKonto] = useState(false);
   const [zeigeFreundeNotiz, setZeigeFreundeNotiz] = useState(false);
   const [zeigeStreakFoto, setZeigeStreakFoto] = useState(false);
+  const [zeigeFotoTeilen, setZeigeFotoTeilen] = useState(false);
 
   const [vorlesenStatus, setVorlesenStatus] = useState<VorlesenStatus>("aus");
   const [vorlesenFehler, setVorlesenFehler] = useState("");
@@ -439,6 +441,11 @@ export default function ReaderScreen() {
             📣 Mit Freunden teilen
           </button>
         )}
+        {hatFreundeKonto && (
+          <button className="chip" onClick={() => setZeigeFotoTeilen(true)}>
+            📷 Foto teilen
+          </button>
+        )}
       </div>
       {vorlesenFehler && (
         <p style={{ color: "var(--lila-fg)", fontSize: "0.82rem", marginTop: 4 }}>
@@ -583,6 +590,14 @@ export default function ReaderScreen() {
           chapter={chapter}
           onBestaetigt={streakFotoBestaetigt}
           onClose={() => setZeigeStreakFoto(false)}
+        />
+      )}
+      {zeigeFotoTeilen && (
+        <FotoTeilenModal
+          bookName={book.name_de}
+          chapter={chapter}
+          osis={book.osis}
+          onClose={() => setZeigeFotoTeilen(false)}
         />
       )}
     </div>

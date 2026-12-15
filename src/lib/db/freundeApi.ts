@@ -109,19 +109,68 @@ export async function kapitelGelesenMelden(
 }
 
 /** Laedt ein (bereits clientseitig komprimiertes) Foto als Beweis fuer die
- * Streak hoch. Wirft bei Fehler - anders als kapitelGelesenMelden ist das
- * Foto hier Pflicht, ein stiller Fehlschlag waere irritierend. */
-export async function fotoHochladen(osis: string, kapitel: number, bildBase64: string): Promise<string> {
+ * Streak hoch, oder ein frei geteiltes Foto. Wirft bei Fehler - anders als
+ * kapitelGelesenMelden ist das Foto hier Pflicht, ein stiller Fehlschlag
+ * waere irritierend. `benachrichtigen` loest (falls der Nutzer Push erlaubt
+ * hat) eine Benachrichtigung bei allen Freunden aus. */
+export async function fotoHochladen(
+  osis: string,
+  kapitel: number,
+  bildBase64: string,
+  benachrichtigen = false
+): Promise<string> {
   const mein = await getMeinFreundeKonto();
   if (!mein) throw new Error("Erst ein eigenes Freunde-Konto anlegen.");
   const res = await fetch("/api/freunde/foto", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ nutzerId: mein.id, osis, kapitel, bildBase64 }),
+    body: JSON.stringify({ nutzerId: mein.id, osis, kapitel, bildBase64, benachrichtigen }),
   });
   if (!res.ok) throw new Error(await leseFehler(res));
   const data = (await res.json()) as { id: string };
   return data.id;
+}
+
+function urlBase64ZuUint8Array(base64String: string): Uint8Array {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rohdaten = window.atob(base64);
+  const ausgabe = new Uint8Array(rohdaten.length);
+  for (let i = 0; i < rohdaten.length; ++i) ausgabe[i] = rohdaten.charCodeAt(i);
+  return ausgabe;
+}
+
+/** Fragt die Benachrichtigungs-Erlaubnis ab und abonniert Web-Push fuer
+ * dieses Geraet. Gibt true zurueck, wenn danach aktiv benachrichtigt wird. */
+export async function benachrichtigungenAktivieren(): Promise<boolean> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) throw new Error("Erst ein eigenes Freunde-Konto anlegen.");
+  if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+    throw new Error("Push-Benachrichtigungen werden auf diesem Geraet/Browser nicht unterstuetzt.");
+  }
+  const keyRes = await fetch("/api/freunde/vapid-public-key");
+  if (!keyRes.ok) throw new Error(await leseFehler(keyRes));
+  const { key, aktiv } = (await keyRes.json()) as { key: string; aktiv: boolean };
+  if (!aktiv || !key) throw new Error("Push ist serverseitig noch nicht eingerichtet.");
+
+  const erlaubnis = await Notification.requestPermission();
+  if (erlaubnis !== "granted") return false;
+
+  const registration = await navigator.serviceWorker.ready;
+  let subscription = await registration.pushManager.getSubscription();
+  if (!subscription) {
+    subscription = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ZuUint8Array(key) as BufferSource,
+    });
+  }
+  const res = await fetch("/api/freunde/push-abo", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nutzerId: mein.id, subscription: subscription.toJSON() }),
+  });
+  if (!res.ok) throw new Error(await leseFehler(res));
+  return true;
 }
 
 export async function notizTeilen(osis: string, kapitel: number, text: string): Promise<void> {
