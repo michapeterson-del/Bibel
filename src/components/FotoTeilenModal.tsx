@@ -7,6 +7,7 @@ import {
   gruppenListe,
   kapitelGelesenMelden,
 } from "../lib/db/freundeApi";
+import Glyph from "./Glyphs";
 import type { FreundesListeEintrag } from "../types";
 
 export default function FotoTeilenModal({
@@ -97,7 +98,9 @@ export default function FotoTeilenModal({
     <div className="modal-overlay" onClick={laedt ? undefined : onClose}>
       <div className="modal-sheet card" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <h3 style={{ margin: 0 }}>📷 Foto teilen</h3>
+          <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: 8 }}>
+            <Glyph name="camera" size={20} /> Foto teilen
+          </h3>
           {!laedt && (
             <button className="icon-btn" onClick={onClose} aria-label="Abbrechen">
               ✕
@@ -153,7 +156,7 @@ export default function FotoTeilenModal({
                       <div className="chip-row" style={{ marginBottom: 8 }}>
                         {Object.entries(gruppen).map(([gname, ids]) => (
                           <button key={gname} className="chip" onClick={() => gruppeAnwenden(ids)} disabled={laedt}>
-                            👥 {gname}
+                            <Glyph name="people" size={15} /> {gname}
                           </button>
                         ))}
                       </div>
@@ -199,7 +202,7 @@ export default function FotoTeilenModal({
                     onChange={(e) => setBenachrichtigen(e.target.checked)}
                     disabled={laedt}
                   />
-                  🔔 Benachrichtigen
+                  <Glyph name="bell" size={16} /> Benachrichtigen
                 </label>
                 {fehler && <p style={{ color: "var(--lila-fg)", marginBottom: 8 }}>{fehler}</p>}
                 <div style={{ display: "flex", gap: 8 }}>

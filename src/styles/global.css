@@ -173,8 +173,8 @@ input[type="checkbox"], input[type="radio"] {
   min-height: var(--tap-min);
   font-weight: 600;
   cursor: pointer;
-  background: var(--salbei-bg);
-  color: var(--salbei-fg);
+  background: var(--gold);
+  color: var(--petrol);
   box-shadow: var(--shadow-btn);
   transition: transform var(--dur-feedback) var(--ease-out), box-shadow var(--dur-feedback) var(--ease-out), opacity var(--dur-ease) var(--ease-in-out);
 }
@@ -221,13 +221,15 @@ input[type="checkbox"], input[type="radio"] {
   position: sticky;
   top: 0;
   z-index: 5;
-  background: var(--bg);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   padding: max(env(safe-area-inset-top, 0px), 8px) 16px 8px;
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  border-bottom: 1px solid transparent;
+  border-bottom: 1px solid var(--nav-border);
 }
 .header-bar h1, .header-bar h2 { margin: 0; }
 
@@ -236,10 +238,17 @@ input[type="checkbox"], input[type="radio"] {
   bottom: 0;
   display: flex;
   justify-content: space-around;
-  background: var(--nav-bg);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border-top: 1px solid var(--nav-border);
   padding: 8px 4px calc(8px + env(safe-area-inset-bottom, 0));
   z-index: 10;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .header-bar, .bottom-nav { background: var(--nav-bg); }
+  .modal-sheet { background: var(--card); }
 }
 .bottom-nav a {
   display: flex;
@@ -371,6 +380,9 @@ input[type="text"], input[type="search"], input[type="password"], input[type="nu
   max-width: 640px;
   max-height: 85vh;
   overflow-y: auto;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
@@ -402,8 +414,8 @@ input[type="text"], input[type="search"], input[type="password"], input[type="nu
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background: linear-gradient(160deg, var(--creme-bg), var(--apricot-bg) 75%);
-  border: 2px solid var(--creme-fg);
+  background: linear-gradient(160deg, var(--petrol-hell), var(--petrol) 75%);
+  border: 2px solid var(--gold);
   border-radius: 6px 16px 16px 6px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), inset 0 0 36px rgba(0, 0, 0, 0.18);
   transform-origin: left center;
@@ -424,13 +436,13 @@ input[type="text"], input[type="search"], input[type="password"], input[type="nu
   font-family: var(--font-serif);
   font-size: 2.3rem;
   font-weight: 700;
-  color: var(--creme-fg);
+  color: var(--gold-hell);
   letter-spacing: 0.02em;
 }
 .book-intro-subtitle {
   font-family: var(--font-serif);
   font-size: 0.95rem;
-  color: var(--apricot-fg);
+  color: var(--gold);
   letter-spacing: 0.32em;
   text-transform: uppercase;
 }
@@ -438,7 +450,7 @@ input[type="text"], input[type="search"], input[type="password"], input[type="nu
   margin-top: 18px;
   font-family: var(--font-sans);
   font-size: 0.8rem;
-  color: var(--creme-fg);
+  color: var(--gold-hell);
   opacity: 0.75;
   animation: amibel-hint-pulse 1.8s ease-in-out infinite;
 }
@@ -573,19 +585,19 @@ input[type="text"], input[type="search"], input[type="password"], input[type="nu
 /* Start-Bildschirm: warmer, "bibel-farbiger" Banner statt neutralem Header,
    greift die Farben/Schrift vom Buchdeckel-Intro wieder auf */
 .home-bible-header {
-  background: linear-gradient(135deg, var(--creme-bg), var(--apricot-bg) 130%);
+  background: linear-gradient(135deg, var(--petrol), var(--petrol-hell) 130%);
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   margin: 0 -16px 16px;
   padding: calc(env(safe-area-inset-top, 0) + 18px) 16px 20px;
-  box-shadow: 0 4px 16px rgba(62, 54, 41, 0.14);
+  box-shadow: 0 4px 16px rgba(15, 76, 76, 0.25);
 }
 .home-bible-header h1 {
   font-family: var(--font-serif);
   font-size: 1.7rem;
-  color: var(--creme-fg);
+  color: var(--gold-hell);
   letter-spacing: 0.01em;
 }
 .home-bible-header p {
   margin: 0;
-  color: var(--apricot-fg);
+  color: var(--gold);
 }

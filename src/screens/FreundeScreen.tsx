@@ -15,6 +15,7 @@ import {
 import { getBookByOsis } from "../lib/db/bibleDb";
 import { getLeseFortschritt } from "../lib/db/userDb";
 import FotoTeilenModal from "../components/FotoTeilenModal";
+import Glyph from "../components/Glyphs";
 import type { FreundesListeEintrag, FreundesSucheEintrag, MeinFreundeKonto } from "../types";
 
 export default function FreundeScreen() {
@@ -238,9 +239,11 @@ export default function FreundeScreen() {
       {konto && (
         <>
           {pushStatus === "aus" && (
-            <div className="card" style={{ marginBottom: 14, background: "var(--apricot-bg)", borderColor: "transparent" }}>
-              <p style={{ marginTop: 0, fontWeight: 700, color: "var(--apricot-fg)" }}>🔔 Nichts verpassen</p>
-              <p style={{ color: "var(--apricot-fg)", fontSize: "0.88rem" }}>
+            <div className="card" style={{ marginBottom: 14, background: "var(--gold-hell)", borderColor: "transparent" }}>
+              <p style={{ marginTop: 0, fontWeight: 700, color: "var(--petrol)", display: "flex", alignItems: "center", gap: 6 }}>
+                <Glyph name="bell" /> Nichts verpassen
+              </p>
+              <p style={{ color: "var(--petrol)", fontSize: "0.88rem" }}>
                 Aktiviere Benachrichtigungen, damit du sofort mitbekommst, wenn ein Freund ein Foto
                 teilt.
               </p>
@@ -253,7 +256,9 @@ export default function FreundeScreen() {
 
           {anfragen.length > 0 && (
             <div className="card" style={{ marginBottom: 14 }}>
-              <p style={{ marginTop: 0, fontWeight: 700 }}>👋 Freundschaftsanfragen</p>
+              <p style={{ marginTop: 0, fontWeight: 700, display: "flex", alignItems: "center", gap: 6 }}>
+                <Glyph name="wave" /> Freundschaftsanfragen
+              </p>
               {anfragen.map((a) => (
                 <div
                   key={a.id}
@@ -270,7 +275,9 @@ export default function FreundeScreen() {
           )}
 
           <div className="card" style={{ marginBottom: 14 }}>
-            <p style={{ marginTop: 0, fontWeight: 700 }}>🔍 Freunde finden</p>
+            <p style={{ marginTop: 0, fontWeight: 700, display: "flex", alignItems: "center", gap: 6 }}>
+              <Glyph name="search" /> Freunde finden
+            </p>
             <input
               type="text"
               placeholder="Name eingeben…"
@@ -296,18 +303,22 @@ export default function FreundeScreen() {
             {fehler && <p style={{ color: "var(--lila-fg)", marginTop: 8 }}>{fehler}</p>}
           </div>
 
-          <div className="card" style={{ marginBottom: 14, background: "var(--creme-bg)", borderColor: "transparent" }}>
-            <p style={{ margin: 0, color: "var(--creme-fg)" }}>Dein Einladungscode</p>
-            <p style={{ margin: "4px 0 10px", fontSize: "1.6rem", fontWeight: 700, letterSpacing: "0.08em", color: "var(--creme-fg)" }}>
+          <div className="card" style={{ marginBottom: 14, background: "var(--petrol)", borderColor: "transparent" }}>
+            <p style={{ margin: 0, color: "var(--gold-hell)" }}>Dein Einladungscode</p>
+            <p style={{ margin: "4px 0 10px", fontSize: "1.6rem", fontWeight: 700, letterSpacing: "0.08em", color: "var(--gold-hell)" }}>
               {konto.einladungscode}
             </p>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <button className="chip" onClick={codeTeilen}>
-                {codeKopiert ? "✓ Kopiert" : "↗ Code teilen"}
+                {codeKopiert ? "✓ Kopiert" : (
+                  <>
+                    <Glyph name="share" /> Code teilen
+                  </>
+                )}
               </button>
               {leseKontext && (
                 <button className="chip" onClick={() => setZeigeFotoTeilen(true)}>
-                  📷 Foto teilen
+                  <Glyph name="camera" /> Foto teilen
                 </button>
               )}
             </div>

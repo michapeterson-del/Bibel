@@ -28,6 +28,7 @@ import BookPickerModal from "../components/BookPickerModal";
 import FreundeNotizModal from "../components/FreundeNotizModal";
 import StreakFotoModal from "../components/StreakFotoModal";
 import FotoTeilenModal from "../components/FotoTeilenModal";
+import Glyph from "../components/Glyphs";
 
 type VorlesenStatus = "aus" | "laedt" | "spielt" | "pausiert";
 
@@ -431,19 +432,23 @@ export default function ReaderScreen() {
           {vorlesenStatus === "laedt" && "⏳ Bereite Vorlesen vor…"}
           {vorlesenStatus === "spielt" && "⏸ Pause"}
           {vorlesenStatus === "pausiert" && "▶︎ Weiter"}
-          {vorlesenStatus === "aus" && "🔊 Vorlesen"}
+          {vorlesenStatus === "aus" && (
+            <>
+              <Glyph name="speaker" /> Vorlesen
+            </>
+          )}
         </button>
         {vorlesenStatus !== "aus" && (
           <button className="icon-btn" onClick={vorlesenStoppen} aria-label="Vorlesen stoppen">⏹</button>
         )}
         {hatFreundeKonto && (
           <button className="chip" onClick={() => setZeigeFreundeNotiz(true)}>
-            📣 Mit Freunden teilen
+            <Glyph name="share" /> Mit Freunden teilen
           </button>
         )}
         {hatFreundeKonto && (
           <button className="chip" onClick={() => setZeigeFotoTeilen(true)}>
-            📷 Foto teilen
+            <Glyph name="camera" /> Foto teilen
           </button>
         )}
       </div>
