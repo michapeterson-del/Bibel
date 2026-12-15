@@ -1,6 +1,13 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { komprimiereBild } from "../lib/bildKompression";
-import { fotoHochladen, kapitelGelesenMelden } from "../lib/db/freundeApi";
+import {
+  fotoHochladen,
+  freundeListe,
+  gruppeSpeichern,
+  gruppenListe,
+  kapitelGelesenMelden,
+} from "../lib/db/freundeApi";
+import type { FreundesListeEintrag } from "../types";
 
 export default function FotoTeilenModal({
   bookName,
@@ -21,6 +28,17 @@ export default function FotoTeilenModal({
   const [fehler, setFehler] = useState("");
   const [fertig, setFertig] = useState(false);
 
+  const [freunde, setFreunde] = useState<FreundesListeEintrag[]>([]);
+  const [modus, setModus] = useState<"alle" | "ausgewaehlt">("alle");
+  const [ausgewaehlt, setAusgewaehlt] = useState<Set<string>>(new Set());
+  const [gruppen, setGruppen] = useState<Record<string, string[]>>({});
+  const [neueGruppeName, setNeueGruppeName] = useState("");
+
+  useEffect(() => {
+    freundeListe().then(setFreunde).catch(() => setFreunde([]));
+    gruppenListe().then(setGruppen).catch(() => setGruppen({}));
+  }, []);
+
   async function dateiGewaehlt(e: React.ChangeEvent<HTMLInputElement>) {
     const datei = e.target.files?.[0];
     e.target.value = "";
@@ -35,12 +53,37 @@ export default function FotoTeilenModal({
     }
   }
 
+  function umschalten(id: string) {
+    setAusgewaehlt((prev) => {
+      const naechste = new Set(prev);
+      if (naechste.has(id)) naechste.delete(id);
+      else naechste.add(id);
+      return naechste;
+    });
+  }
+
+  function gruppeAnwenden(ids: string[]) {
+    setAusgewaehlt(new Set(ids.filter((id) => freunde.some((f) => f.id === id))));
+  }
+
+  async function alsGruppeSpeichern() {
+    if (!neueGruppeName.trim() || ausgewaehlt.size === 0) return;
+    await gruppeSpeichern(neueGruppeName.trim(), [...ausgewaehlt]);
+    setGruppen(await gruppenListe());
+    setNeueGruppeName("");
+  }
+
   async function teilen() {
     if (!bildBase64) return;
+    if (modus === "ausgewaehlt" && ausgewaehlt.size === 0) {
+      setFehler("Bitte mindestens einen Freund auswählen.");
+      return;
+    }
     setLaedt(true);
     setFehler("");
     try {
-      const fotoId = await fotoHochladen(osis, chapter, bildBase64, benachrichtigen);
+      const empfaengerIds = modus === "ausgewaehlt" ? [...ausgewaehlt] : undefined;
+      const fotoId = await fotoHochladen(osis, chapter, bildBase64, benachrichtigen, empfaengerIds);
       await kapitelGelesenMelden(osis, chapter, true, fotoId);
       setFertig(true);
       setTimeout(onClose, 1200);
@@ -62,7 +105,7 @@ export default function FotoTeilenModal({
           )}
         </div>
         <p style={{ color: "var(--text-muted)", fontSize: "0.88rem" }}>
-          {bookName} {chapter} – dieses Foto sehen nur deine Freunde.
+          {bookName} {chapter} – wähle, wer dieses Foto sehen darf.
         </p>
 
         {fertig ? (
@@ -85,6 +128,70 @@ export default function FotoTeilenModal({
                   alt="Vorschau"
                   style={{ width: "100%", borderRadius: 12, marginBottom: 10, maxHeight: 320, objectFit: "cover" }}
                 />
+
+                <p style={{ fontWeight: 600, marginBottom: 6, fontSize: "0.88rem" }}>An wen?</p>
+                <div className="chip-row" style={{ marginBottom: 10 }}>
+                  <button
+                    className={`chip ${modus === "alle" ? "active" : ""}`}
+                    onClick={() => setModus("alle")}
+                    disabled={laedt}
+                  >
+                    Alle Freunde
+                  </button>
+                  <button
+                    className={`chip ${modus === "ausgewaehlt" ? "active" : ""}`}
+                    onClick={() => setModus("ausgewaehlt")}
+                    disabled={laedt}
+                  >
+                    Nur bestimmte
+                  </button>
+                </div>
+
+                {modus === "ausgewaehlt" && (
+                  <div style={{ marginBottom: 10 }}>
+                    {Object.keys(gruppen).length > 0 && (
+                      <div className="chip-row" style={{ marginBottom: 8 }}>
+                        {Object.entries(gruppen).map(([gname, ids]) => (
+                          <button key={gname} className="chip" onClick={() => gruppeAnwenden(ids)} disabled={laedt}>
+                            👥 {gname}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {freunde.length === 0 && (
+                      <p style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>Noch keine Freunde verbunden.</p>
+                    )}
+                    {freunde.map((f) => (
+                      <label
+                        key={f.id}
+                        style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6, fontSize: "0.9rem" }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={ausgewaehlt.has(f.id)}
+                          onChange={() => umschalten(f.id)}
+                          disabled={laedt}
+                        />
+                        {f.name}
+                      </label>
+                    ))}
+                    {ausgewaehlt.size > 0 && (
+                      <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                        <input
+                          type="text"
+                          placeholder="Gruppenname (z.B. Familie)"
+                          value={neueGruppeName}
+                          onChange={(e) => setNeueGruppeName(e.target.value)}
+                          style={{ flex: 1 }}
+                        />
+                        <button className="chip" onClick={alsGruppeSpeichern} disabled={laedt || !neueGruppeName.trim()}>
+                          Als Gruppe speichern
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, fontSize: "0.88rem" }}>
                   <input
                     type="checkbox"
@@ -92,7 +199,7 @@ export default function FotoTeilenModal({
                     onChange={(e) => setBenachrichtigen(e.target.checked)}
                     disabled={laedt}
                   />
-                  🔔 Freunde benachrichtigen
+                  🔔 Benachrichtigen
                 </label>
                 {fehler && <p style={{ color: "var(--lila-fg)", marginBottom: 8 }}>{fehler}</p>}
                 <div style={{ display: "flex", gap: 8 }}>

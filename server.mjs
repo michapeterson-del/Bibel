@@ -144,6 +144,11 @@ function stelleSchemaSicher() {
           erstellt_am TIMESTAMPTZ NOT NULL DEFAULT now(),
           PRIMARY KEY (von_nutzer_id, an_nutzer_id)
         );
+        CREATE TABLE IF NOT EXISTS freunde_foto_empfaenger (
+          foto_id UUID NOT NULL REFERENCES freunde_fotos(id) ON DELETE CASCADE,
+          empfaenger_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
+          PRIMARY KEY (foto_id, empfaenger_id)
+        );
       `)
       .catch((err) => {
         schemaBereit = null;
@@ -405,8 +410,17 @@ async function freundFortschritt(res, origin, query) {
     return;
   }
   const r = await pool.query(
-    "SELECT osis, kapitel, gelesen_am, foto_id FROM freunde_gelesen WHERE nutzer_id = $1 ORDER BY gelesen_am DESC",
-    [freundId]
+    `SELECT g.osis, g.kapitel, g.gelesen_am,
+       CASE
+         WHEN g.foto_id IS NULL THEN NULL
+         WHEN NOT EXISTS (SELECT 1 FROM freunde_foto_empfaenger e WHERE e.foto_id = g.foto_id) THEN g.foto_id
+         WHEN EXISTS (SELECT 1 FROM freunde_foto_empfaenger e WHERE e.foto_id = g.foto_id AND e.empfaenger_id = $2) THEN g.foto_id
+         ELSE NULL
+       END AS foto_id
+     FROM freunde_gelesen g
+     WHERE g.nutzer_id = $1
+     ORDER BY g.gelesen_am DESC`,
+    [freundId, nutzerId]
   );
   sendeJson(res, 200, corsHeaders(origin), { gelesen: r.rows });
 }
@@ -431,6 +445,18 @@ async function freundFoto(res, origin, query) {
     res.writeHead(404, corsHeaders(origin));
     res.end("Foto nicht gefunden.");
     return;
+  }
+  const empfaenger = await pool.query("SELECT 1 FROM freunde_foto_empfaenger WHERE foto_id = $1", [fotoId]);
+  if (empfaenger.rowCount > 0) {
+    const erlaubt = await pool.query(
+      "SELECT 1 FROM freunde_foto_empfaenger WHERE foto_id = $1 AND empfaenger_id = $2",
+      [fotoId, nutzerId]
+    );
+    if (erlaubt.rowCount === 0) {
+      res.writeHead(403, corsHeaders(origin));
+      res.end("Dieses Foto ist nicht fuer dich freigegeben.");
+      return;
+    }
   }
   res.writeHead(200, {
     ...corsHeaders(origin),
@@ -460,6 +486,9 @@ async function fotoHochladen(req, res, origin) {
   const kapitel = Number(eingang?.kapitel);
   const bildBase64 = String(eingang?.bildBase64 ?? "");
   const benachrichtigen = Boolean(eingang?.benachrichtigen);
+  const empfaengerIdsEingang = Array.isArray(eingang?.empfaengerIds)
+    ? eingang.empfaengerIds.map((x) => String(x).trim()).filter(Boolean)
+    : [];
   if (!nutzerId || !osis || !Number.isInteger(kapitel) || kapitel < 1 || !bildBase64) {
     res.writeHead(400, corsHeaders(origin));
     res.end("nutzerId, osis, kapitel und bildBase64 sind erforderlich");
@@ -495,12 +524,38 @@ async function fotoHochladen(req, res, origin) {
     kapitel,
     bild,
   ]);
+  // Nur an eine Auswahl von Freunden teilen? Nur tatsaechliche Freunde
+  // duerfen als Empfaenger eingetragen werden (verhindert Garbage-IDs).
+  let empfaengerIds = [];
+  if (empfaengerIdsEingang.length > 0) {
+    const gueltig = await pool.query(
+      "SELECT freund_id FROM freunde_freundschaften WHERE nutzer_id = $1 AND freund_id = ANY($2::uuid[])",
+      [nutzerId, empfaengerIdsEingang]
+    );
+    empfaengerIds = gueltig.rows.map((r) => r.freund_id);
+    for (const empfaengerId of empfaengerIds) {
+      await pool.query(
+        "INSERT INTO freunde_foto_empfaenger (foto_id, empfaenger_id) VALUES ($1, $2) ON CONFLICT DO NOTHING",
+        [id, empfaengerId]
+      );
+    }
+  }
   if (benachrichtigen) {
     const nameRow = await pool.query("SELECT name FROM freunde_nutzer WHERE id = $1", [nutzerId]);
     const name = nameRow.rows[0]?.name || "Jemand";
-    benachrichtigeFreunde(nutzerId, "📸 Neues Foto", `${name} hat ein Foto zu ${osis} ${kapitel} geteilt.`, "/#/freunde").catch((err) =>
-      console.error("Benachrichtigung fehlgeschlagen:", err)
-    );
+    const titel = "📸 Neues Foto";
+    const text = `${name} hat ein Foto zu ${osis} ${kapitel} geteilt.`;
+    if (empfaengerIds.length > 0) {
+      for (const empfaengerId of empfaengerIds) {
+        benachrichtigeEinzelnenNutzer(empfaengerId, titel, text, "/#/freunde").catch((err) =>
+          console.error("Benachrichtigung fehlgeschlagen:", err)
+        );
+      }
+    } else {
+      benachrichtigeFreunde(nutzerId, titel, text, "/#/freunde").catch((err) =>
+        console.error("Benachrichtigung fehlgeschlagen:", err)
+      );
+    }
   }
   sendeJson(res, 200, corsHeaders(origin), { id });
 }
