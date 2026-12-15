@@ -11,7 +11,8 @@
 //    auf den hier als Umgebungsvariable hinterlegten ELEVENLABS_API_KEY
 //    zurueckgegriffen (gemeinsamer Zugang fuer alle Besucher).
 // 3. /api/freunde/* - Freunde-Space (Postgres, DATABASE_URL): Konto per
-//    Name+Einladungscode, Lesefortschritt und bewusst geteilte Notizen unter
+//    Name+Einladungscode, Lesefortschritt, bewusst geteilte Fotos/Notizen und
+//    Web-Push-Benachrichtigungen (VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY) unter
 //    Freunden. Siehe Kommentar vor stelleSchemaSicher() weiter unten.
 //
 // Schluessel/Verbindungsdaten kommen ausschliesslich aus Umgebungsvariablen
@@ -27,6 +28,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
 import pg from "pg";
+import webpush from "web-push";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.join(__dirname, "dist");
@@ -74,6 +76,17 @@ function zuVieleAnfragen(ip, eimer = "ki", limit = LIMIT_PRO_MINUTE) {
 const { Pool } = pg;
 const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL }) : null;
 
+// Web-Push (VAPID): fuer "Freund hat ein Foto geteilt"-Benachrichtigungen.
+// Schluessel einmalig per `node -e "console.log(require('web-push').generateVAPIDKeys())"`
+// erzeugen und als Coolify-Umgebungsvariablen hinterlegen - ohne sie bleibt
+// das Abonnieren/Senden einfach deaktiviert (kein Fehler fuer den Rest der App).
+const VAPID_OEFFENTLICH = process.env.VAPID_PUBLIC_KEY || "";
+const VAPID_PRIVAT = process.env.VAPID_PRIVATE_KEY || "";
+const pushAktiv = Boolean(VAPID_OEFFENTLICH && VAPID_PRIVAT);
+if (pushAktiv) {
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT || "https://bibel.micha-apps.de", VAPID_OEFFENTLICH, VAPID_PRIVAT);
+}
+
 let schemaBereit = null;
 function stelleSchemaSicher() {
   if (!pool) return Promise.reject(new Error("Keine Datenbank verbunden (DATABASE_URL fehlt)."));
@@ -117,6 +130,14 @@ function stelleSchemaSicher() {
           erstellt_am TIMESTAMPTZ NOT NULL DEFAULT now()
         );
         ALTER TABLE freunde_gelesen ADD COLUMN IF NOT EXISTS foto_id UUID REFERENCES freunde_fotos(id) ON DELETE SET NULL;
+        CREATE TABLE IF NOT EXISTS freunde_push_abos (
+          nutzer_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
+          endpoint TEXT NOT NULL,
+          p256dh TEXT NOT NULL,
+          auth TEXT NOT NULL,
+          erstellt_am TIMESTAMPTZ NOT NULL DEFAULT now(),
+          PRIMARY KEY (nutzer_id, endpoint)
+        );
       `)
       .catch((err) => {
         schemaBereit = null;
@@ -311,6 +332,7 @@ async function fotoHochladen(req, res, origin) {
   const osis = String(eingang?.osis ?? "").trim();
   const kapitel = Number(eingang?.kapitel);
   const bildBase64 = String(eingang?.bildBase64 ?? "");
+  const benachrichtigen = Boolean(eingang?.benachrichtigen);
   if (!nutzerId || !osis || !Number.isInteger(kapitel) || kapitel < 1 || !bildBase64) {
     res.writeHead(400, corsHeaders(origin));
     res.end("nutzerId, osis, kapitel und bildBase64 sind erforderlich");
@@ -346,7 +368,76 @@ async function fotoHochladen(req, res, origin) {
     kapitel,
     bild,
   ]);
+  if (benachrichtigen) {
+    const nameRow = await pool.query("SELECT name FROM freunde_nutzer WHERE id = $1", [nutzerId]);
+    const name = nameRow.rows[0]?.name || "Jemand";
+    benachrichtigeFreunde(nutzerId, "📸 Neues Foto", `${name} hat ein Foto zu ${osis} ${kapitel} geteilt.`, "/#/freunde").catch((err) =>
+      console.error("Benachrichtigung fehlgeschlagen:", err)
+    );
+  }
   sendeJson(res, 200, corsHeaders(origin), { id });
+}
+
+async function benachrichtigeFreunde(nutzerId, titel, text, url) {
+  if (!pushAktiv) return;
+  const r = await pool.query(
+    `SELECT a.nutzer_id, a.endpoint, a.p256dh, a.auth
+     FROM freunde_freundschaften f
+     JOIN freunde_push_abos a ON a.nutzer_id = f.freund_id
+     WHERE f.nutzer_id = $1`,
+    [nutzerId]
+  );
+  const payload = JSON.stringify({ title: titel, body: text, url });
+  await Promise.all(
+    r.rows.map(async (row) => {
+      try {
+        await webpush.sendNotification({ endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } }, payload);
+      } catch (err) {
+        if (err?.statusCode === 404 || err?.statusCode === 410) {
+          await pool.query("DELETE FROM freunde_push_abos WHERE nutzer_id = $1 AND endpoint = $2", [row.nutzer_id, row.endpoint]);
+        } else {
+          console.error("Push-Fehler:", err?.message || err);
+        }
+      }
+    })
+  );
+}
+
+async function vapidPublicKeyAbrufen(res, origin) {
+  sendeJson(res, 200, corsHeaders(origin), { key: VAPID_OEFFENTLICH, aktiv: pushAktiv });
+}
+
+async function pushAboSpeichern(req, res, origin) {
+  let eingang;
+  try {
+    eingang = await leseJson(req);
+  } catch {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("Ungueltiges JSON");
+    return;
+  }
+  const nutzerId = String(eingang?.nutzerId ?? "").trim();
+  const sub = eingang?.subscription;
+  const endpoint = String(sub?.endpoint ?? "").trim();
+  const p256dh = String(sub?.keys?.p256dh ?? "").trim();
+  const auth = String(sub?.keys?.auth ?? "").trim();
+  if (!nutzerId || !endpoint || !p256dh || !auth) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("nutzerId und ein gueltiges subscription-Objekt sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  if (!(await pruefeNutzerExistiert(nutzerId))) {
+    res.writeHead(404, corsHeaders(origin));
+    res.end("Unbekannter Nutzer");
+    return;
+  }
+  await pool.query(
+    `INSERT INTO freunde_push_abos (nutzer_id, endpoint, p256dh, auth) VALUES ($1, $2, $3, $4)
+     ON CONFLICT (nutzer_id, endpoint) DO UPDATE SET p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth`,
+    [nutzerId, endpoint, p256dh, auth]
+  );
+  sendeJson(res, 200, corsHeaders(origin), { ok: true });
 }
 
 async function freundNotizen(res, origin, query) {
@@ -457,6 +548,8 @@ async function freundeRouten(req, res, origin, pathname, query) {
   if (unterpfad === "/notiz" && req.method === "POST") return notizErstellen(req, res, origin);
   if (unterpfad === "/foto" && req.method === "POST") return fotoHochladen(req, res, origin);
   if (unterpfad === "/foto" && req.method === "GET") return freundFoto(res, origin, query);
+  if (unterpfad === "/vapid-public-key" && req.method === "GET") return vapidPublicKeyAbrufen(res, origin);
+  if (unterpfad === "/push-abo" && req.method === "POST") return pushAboSpeichern(req, res, origin);
   res.writeHead(404, corsHeaders(origin));
   res.end("Nicht gefunden");
 }
