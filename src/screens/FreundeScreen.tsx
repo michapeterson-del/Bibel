@@ -19,6 +19,8 @@ export default function FreundeScreen() {
   const [laedt, setLaedt] = useState(false);
   const [codeKopiert, setCodeKopiert] = useState(false);
   const [pushStatus, setPushStatus] = useState<"unbekannt" | "aus" | "an">("unbekannt");
+  const [pushFehler, setPushFehler] = useState("");
+  const [pushLaedt, setPushLaedt] = useState(false);
 
   async function ladeAlles() {
     const k = await getMeinFreundeKonto();
@@ -62,16 +64,16 @@ export default function FreundeScreen() {
   }, [konto]);
 
   async function pushAktivieren() {
-    setFehler("");
-    setLaedt(true);
+    setPushFehler("");
+    setPushLaedt(true);
     try {
       const aktiviert = await benachrichtigungenAktivieren();
       setPushStatus(aktiviert ? "an" : "aus");
-      if (!aktiviert) setFehler("Benachrichtigungen wurden nicht erlaubt.");
+      if (!aktiviert) setPushFehler("Benachrichtigungen wurden nicht erlaubt.");
     } catch (e) {
-      setFehler(e instanceof Error ? e.message : "Konnte nicht aktiviert werden.");
+      setPushFehler(e instanceof Error ? e.message : "Konnte nicht aktiviert werden.");
     } finally {
-      setLaedt(false);
+      setPushLaedt(false);
     }
   }
 
@@ -159,6 +161,20 @@ export default function FreundeScreen() {
 
       {konto && (
         <>
+          {pushStatus === "aus" && (
+            <div className="card" style={{ marginBottom: 14, background: "var(--apricot-bg)", borderColor: "transparent" }}>
+              <p style={{ marginTop: 0, fontWeight: 700, color: "var(--apricot-fg)" }}>🔔 Nichts verpassen</p>
+              <p style={{ color: "var(--apricot-fg)", fontSize: "0.88rem" }}>
+                Aktiviere Benachrichtigungen, damit du sofort mitbekommst, wenn ein Freund ein Foto
+                teilt.
+              </p>
+              <button className="chip" onClick={pushAktivieren} disabled={pushLaedt}>
+                {pushLaedt ? "…" : "Jetzt aktivieren"}
+              </button>
+              {pushFehler && <p style={{ color: "var(--lila-fg)", marginTop: 8 }}>{pushFehler}</p>}
+            </div>
+          )}
+
           <div className="card" style={{ marginBottom: 14, background: "var(--creme-bg)", borderColor: "transparent" }}>
             <p style={{ margin: 0, color: "var(--creme-fg)" }}>Dein Einladungscode</p>
             <p style={{ margin: "4px 0 10px", fontSize: "1.6rem", fontWeight: 700, letterSpacing: "0.08em", color: "var(--creme-fg)" }}>
@@ -183,18 +199,6 @@ export default function FreundeScreen() {
                 {laedt ? "…" : "Hinzufügen"}
               </button>
             </div>
-            {fehler && <p style={{ color: "var(--lila-fg)", marginTop: 8 }}>{fehler}</p>}
-          </div>
-
-          <div className="card" style={{ marginBottom: 14 }}>
-            <p style={{ marginTop: 0, fontWeight: 700 }}>Benachrichtigungen</p>
-            <p style={{ color: "var(--text-muted)", fontSize: "0.88rem" }}>
-              Bekomme eine Benachrichtigung aufs Handy, wenn ein Freund ein Foto teilt und dabei
-              benachrichtigen möchte.
-            </p>
-            <button className="chip" onClick={pushAktivieren} disabled={laedt || pushStatus === "an"}>
-              {pushStatus === "an" ? "✓ Aktiviert" : laedt ? "…" : "🔔 Aktivieren"}
-            </button>
             {fehler && <p style={{ color: "var(--lila-fg)", marginTop: 8 }}>{fehler}</p>}
           </div>
 
