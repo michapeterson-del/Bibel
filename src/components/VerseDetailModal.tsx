@@ -7,6 +7,8 @@ import { deleteLesezeichen, getFarbLabels, listLesezeichen, saveLesezeichen } fr
 import { addLernVers, createChat, listLernverse, removeLernVers, saveChat } from "../lib/db/userDb";
 import TranslationSwitch from "./TranslationSwitch";
 import { useSettings } from "../lib/SettingsContext";
+import { useModalClose } from "../lib/useModalClose";
+import Glyph from "./Glyphs";
 
 const FARBEN: { value: Farbe; hex: string }[] = [
   { value: "gelb", hex: "#EFE5BC" },
@@ -18,6 +20,7 @@ const FARBEN: { value: Farbe; hex: string }[] = [
 
 export default function VerseDetailModal() {
   const { target, close, bumpMarksVersion } = useVerseDetail();
+  const { schliesst, requestClose } = useModalClose(close);
   const { settings } = useSettings();
   const navigate = useFlipNavigate();
   const [translation, setTranslation] = useState<Translation>(settings?.standardUebersetzung ?? "LUT1912");
@@ -218,11 +221,13 @@ export default function VerseDetailModal() {
   }
 
   return (
-    <div className="modal-overlay" onClick={close}>
-      <div className="modal-sheet card" onClick={(e) => e.stopPropagation()}>
+    <div className={`modal-overlay${schliesst ? " modal-overlay--schliesst" : ""}`} onClick={requestClose}>
+      <div className={`modal-sheet card${schliesst ? " modal-sheet--schliesst" : ""}`} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
           <h3 style={{ margin: 0 }}>{label}</h3>
-          <button className="icon-btn" onClick={close} aria-label="Schließen">✕</button>
+          <button className="icon-btn" onClick={requestClose} aria-label="Schließen">
+            <Glyph name="close" size={18} />
+          </button>
         </div>
         <TranslationSwitch value={translation} onChange={setTranslation} />
         <p style={{ marginTop: 14, fontSize: "1.05rem" }}>{text}</p>
@@ -230,23 +235,35 @@ export default function VerseDetailModal() {
         {savedMsg && <p style={{ color: "var(--salbei-fg)", fontSize: "0.85rem" }}>{savedMsg}</p>}
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
-          <button className="chip" onClick={addLesezeichen}>☆ Lesezeichen</button>
+          <button className="chip" onClick={addLesezeichen}>
+            <Glyph name="star" size={15} /> Lesezeichen
+          </button>
           <button
             className={`chip ${zeigeFarbauswahl ? "active" : ""}`}
             onClick={() => setZeigeFarbauswahl((v) => !v)}
           >
-            🖍 {bestehendeMarkierung ? "Markierung ändern" : "Markieren"}
+            <Glyph name="highlight" size={15} /> {bestehendeMarkierung ? "Markierung ändern" : "Markieren"}
           </button>
           <button className="chip" onClick={() => setShowNote((v) => !v)}>
-            📝 {bestehendeNotiz ? "Notiz bearbeiten" : "Notiz"}
+            <Glyph name="note" size={15} /> {bestehendeNotiz ? "Notiz bearbeiten" : "Notiz"}
           </button>
-          <button className="chip" onClick={shareText}>↗ Teilen</button>
-          <button className="chip" onClick={copyText}>📋 Kopieren</button>
-          <button className="chip" onClick={readChapter}>📖 Kapitel lesen</button>
-          <button className="chip" onClick={askInChat}>💬 Dazu fragen</button>
-          <button className="chip" onClick={erforschenVers}>🔍 Erforschen</button>
+          <button className="chip" onClick={shareText}>
+            <Glyph name="share" size={15} /> Teilen
+          </button>
+          <button className="chip" onClick={copyText}>
+            <Glyph name="clipboard" size={15} /> Kopieren
+          </button>
+          <button className="chip" onClick={readChapter}>
+            <Glyph name="book" size={15} /> Kapitel lesen
+          </button>
+          <button className="chip" onClick={askInChat}>
+            <Glyph name="chat" size={15} /> Dazu fragen
+          </button>
+          <button className="chip" onClick={erforschenVers}>
+            <Glyph name="search" size={15} /> Erforschen
+          </button>
           <button className={`chip ${bestehenderLernVers ? "active" : ""}`} onClick={lernenUmschalten}>
-            📚 {bestehenderLernVers ? "In Lernliste" : "Lernen"}
+            <Glyph name="brain" size={15} /> {bestehenderLernVers ? "In Lernliste" : "Lernen"}
           </button>
         </div>
 
@@ -277,7 +294,7 @@ export default function VerseDetailModal() {
             </div>
             {bestehendeMarkierung && (
               <button className="chip" style={{ marginTop: 10 }} onClick={markierungEntfernen}>
-                🚫 Markierung entfernen
+                <Glyph name="trash" size={15} /> Markierung entfernen
               </button>
             )}
           </div>
@@ -289,7 +306,9 @@ export default function VerseDetailModal() {
             <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
               <button className="btn" onClick={saveNote}>Notiz speichern</button>
               {bestehendeNotiz && (
-                <button className="btn secondary" onClick={notizEntfernen}>🚫 Entfernen</button>
+                <button className="btn secondary" onClick={notizEntfernen}>
+                  <Glyph name="trash" size={15} /> Entfernen
+                </button>
               )}
             </div>
           </div>

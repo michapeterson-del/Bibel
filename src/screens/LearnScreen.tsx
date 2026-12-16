@@ -3,6 +3,7 @@ import type { LernVers } from "../types";
 import { getBookByOsis, getVerseRange } from "../lib/db/bibleDb";
 import { addLernVers, addAktivMinuten, listLernverse, removeLernVers, updateLernVers } from "../lib/db/userDb";
 import { useVerseDetail } from "../lib/VerseDetailContext";
+import Glyph from "../components/Glyphs";
 
 function lueckentext(text: string): string {
   const words = text.split(" ");
@@ -117,7 +118,9 @@ export default function LearnScreen() {
       {addFromModal && (
         <div className="card" style={{ marginBottom: 12 }}>
           <p style={{ margin: "0 0 8px" }}>Aktuell geöffneten Vers zur Lern-Kartei hinzufügen?</p>
-          <button className="btn" onClick={addFromModal}>🧠 Hinzufügen</button>
+          <button className="btn" onClick={addFromModal}>
+            <Glyph name="brain" size={16} /> Hinzufügen
+          </button>
         </div>
       )}
 

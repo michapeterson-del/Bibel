@@ -9,6 +9,7 @@ import { kvGet, kvSet } from "../lib/db/userDb";
 import { decryptSecret } from "../lib/crypto";
 import { createChat, listChats, saveChat } from "../lib/db/userDb";
 import type { ChatGespraech, VerseRow } from "../types";
+import Glyph from "../components/Glyphs";
 
 const ERFORSCHEN_PRAEFIX = "Erforschen: ";
 
@@ -154,10 +155,10 @@ export default function ExploreScreen() {
 
       <div className="chip-row" style={{ marginBottom: 10 }}>
         <button className={`chip ${stil === "text" ? "active" : ""}`} onClick={() => stilWaehlen("text")}>
-          📝 Ausführlicher Text
+          <Glyph name="note" size={15} /> Ausführlicher Text
         </button>
         <button className={`chip ${stil === "stichworte" ? "active" : ""}`} onClick={() => stilWaehlen("stichworte")}>
-          🔑 Stichwortartig
+          <Glyph name="key" size={15} /> Stichwortartig
         </button>
       </div>
 
@@ -198,8 +199,12 @@ export default function ExploreScreen() {
           <h2>{essay.thema}</h2>
           <p style={{ whiteSpace: "pre-wrap" }}>{essay.text}</p>
           <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-            <button className="chip" onClick={share}>📤 Teilen</button>
-            <button className="chip" onClick={() => navigator.clipboard.writeText(essay.text)}>📋 Kopieren</button>
+            <button className="chip" onClick={share}>
+              <Glyph name="share" size={15} /> Teilen
+            </button>
+            <button className="chip" onClick={() => navigator.clipboard.writeText(essay.text)}>
+              <Glyph name="clipboard" size={15} /> Kopieren
+            </button>
           </div>
         </div>
       )}

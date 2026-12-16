@@ -7,6 +7,7 @@ import {
   gruppenListe,
   kapitelGelesenMelden,
 } from "../lib/db/freundeApi";
+import { useModalClose } from "../lib/useModalClose";
 import Glyph from "./Glyphs";
 import type { FreundesListeEintrag } from "../types";
 
@@ -29,6 +30,7 @@ export default function FotoTeilenModal({
   const [fehler, setFehler] = useState("");
   const [fertig, setFertig] = useState(false);
 
+  const { schliesst, requestClose } = useModalClose(onClose);
   const [freunde, setFreunde] = useState<FreundesListeEintrag[]>([]);
   const [modus, setModus] = useState<"alle" | "ausgewaehlt">("alle");
   const [ausgewaehlt, setAusgewaehlt] = useState<Set<string>>(new Set());
@@ -87,7 +89,7 @@ export default function FotoTeilenModal({
       const fotoId = await fotoHochladen(osis, chapter, bildBase64, benachrichtigen, empfaengerIds);
       await kapitelGelesenMelden(osis, chapter, true, fotoId);
       setFertig(true);
-      setTimeout(onClose, 1200);
+      setTimeout(requestClose, 1200);
     } catch (e) {
       setFehler(e instanceof Error ? e.message : "Konnte nicht geteilt werden.");
       setLaedt(false);
@@ -95,15 +97,15 @@ export default function FotoTeilenModal({
   }
 
   return (
-    <div className="modal-overlay" onClick={laedt ? undefined : onClose}>
-      <div className="modal-sheet card" onClick={(e) => e.stopPropagation()}>
+    <div className={`modal-overlay${schliesst ? " modal-overlay--schliesst" : ""}`} onClick={laedt ? undefined : requestClose}>
+      <div className={`modal-sheet card${schliesst ? " modal-sheet--schliesst" : ""}`} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: 8 }}>
             <Glyph name="camera" size={20} /> Foto teilen
           </h3>
           {!laedt && (
-            <button className="icon-btn" onClick={onClose} aria-label="Abbrechen">
-              ✕
+            <button className="icon-btn" onClick={requestClose} aria-label="Abbrechen">
+              <Glyph name="close" size={18} />
             </button>
           )}
         </div>

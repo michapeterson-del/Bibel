@@ -6,6 +6,7 @@ import { decryptSecret, encryptSecret, maskSecret } from "../lib/crypto";
 import { clearAllChats, clearFeedback, kvGet, kvSet, listFeedback, resetStreak } from "../lib/db/userDb";
 import { testConnection } from "../lib/ai/provider";
 import { listVoices, type ElevenLabsVoice } from "../lib/tts/elevenlabs";
+import Glyph from "../components/Glyphs";
 
 const PROVIDER_LABEL: Record<AiProvider, string> = {
   gemeinsam: "Gemeinsam (kein eigener Schlüssel nötig)",
@@ -342,7 +343,9 @@ export default function SettingsScreen() {
 
       <Section title="Daten">
         <button className="btn secondary" onClick={() => navigate("/lesezeichen")}>Lesezeichen verwalten</button>
-        <button className="btn secondary" onClick={() => navigate("/markierungen")}>🖍 Meine Markierungen</button>
+        <button className="btn secondary" onClick={() => navigate("/markierungen")}>
+          <Glyph name="highlight" size={16} /> Meine Markierungen
+        </button>
         <button
           className="btn secondary"
           onClick={async () => {
@@ -381,7 +384,9 @@ export default function SettingsScreen() {
       </Section>
 
       <Section title="App">
-        <button className="btn secondary" onClick={appAktualisieren}>🔄 App aktualisieren</button>
+        <button className="btn secondary" onClick={appAktualisieren}>
+          <Glyph name="refresh" size={16} /> App aktualisieren
+        </button>
         <p style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>
           Holt eine frische Version der App, falls sich Funktionen komisch verhalten oder ein Update
           nicht ankommt. Deine Lesezeichen, Notizen, Fortschritt usw. bleiben dabei erhalten - hier

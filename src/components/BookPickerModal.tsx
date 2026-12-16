@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import type { BookMeta } from "../types";
 import { getAllBooks, getChapterCount } from "../lib/db/bibleDb";
+import { useModalClose } from "../lib/useModalClose";
+import Glyph from "./Glyphs";
 
 export default function BookPickerModal({
   onSelect,
@@ -9,6 +11,7 @@ export default function BookPickerModal({
   onSelect: (osis: string, chapter: number) => void;
   onClose: () => void;
 }) {
+  const { schliesst, requestClose } = useModalClose(onClose);
   const [books, setBooks] = useState<BookMeta[]>([]);
   const [testament, setTestament] = useState<"AT" | "NT">("AT");
   const [selectedBook, setSelectedBook] = useState<BookMeta | null>(null);
@@ -23,11 +26,13 @@ export default function BookPickerModal({
   }, [selectedBook]);
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-sheet card" onClick={(e) => e.stopPropagation()}>
+    <div className={`modal-overlay${schliesst ? " modal-overlay--schliesst" : ""}`} onClick={requestClose}>
+      <div className={`modal-sheet card${schliesst ? " modal-sheet--schliesst" : ""}`} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <h3 style={{ margin: 0 }}>{selectedBook ? selectedBook.name_de : "Buch wählen"}</h3>
-          <button className="icon-btn" onClick={onClose}>✕</button>
+          <button className="icon-btn" onClick={requestClose} aria-label="Abbrechen">
+            <Glyph name="close" size={18} />
+          </button>
         </div>
 
         {!selectedBook && (
