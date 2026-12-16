@@ -10,6 +10,7 @@ import { decryptSecret } from "../lib/crypto";
 import { createChat, listChats, saveChat } from "../lib/db/userDb";
 import type { ChatGespraech, VerseRow } from "../types";
 import Glyph from "../components/Glyphs";
+import DenktNachAnimation from "../components/DenktNachAnimation";
 
 const ERFORSCHEN_PRAEFIX = "Erforschen: ";
 
@@ -182,7 +183,7 @@ export default function ExploreScreen() {
         </button>
       </div>
 
-      {busy && <p>Amibel schreibt…</p>}
+      {busy && <DenktNachAnimation text="Amibel schreibt" />}
       {error && (
         <div className="card" style={{ background: "var(--lila-bg)", color: "var(--lila-fg)" }}>
           {error}
