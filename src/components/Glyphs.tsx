@@ -24,7 +24,8 @@ type GlyphName =
   | "key"
   | "brain"
   | "edit"
-  | "send";
+  | "send"
+  | "person-add";
 
 const PFADE: Record<GlyphName, ReactElement> = {
   speaker: (
@@ -165,6 +166,13 @@ const PFADE: Record<GlyphName, ReactElement> = {
   send: (
     <>
       <path d="M4 12 20 4 13 20l-2-7-7-1Z" />
+    </>
+  ),
+  "person-add": (
+    <>
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3 20c0-3.6 2.7-6.5 6-6.5s6 2.9 6 6.5" />
+      <path d="M18 9v6M15 12h6" />
     </>
   ),
 };
