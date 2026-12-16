@@ -4,20 +4,18 @@ import {
   anfrageAblehnen,
   anfrageAnnehmen,
   anfrageListe,
-  anfrageSenden,
   benachrichtigungenAktivieren,
   freundeListe,
-  freundeSuchen,
   getMeinFreundeKonto,
   kontoErstellen,
   meinFortschritt,
   meinFotoUrl,
-  mitFreundVerbinden,
 } from "../lib/db/freundeApi";
 import { getAllBooks, getBookByOsis } from "../lib/db/bibleDb";
 import { getLeseFortschritt } from "../lib/db/userDb";
 import FotoTeilenModal from "../components/FotoTeilenModal";
 import FotoStoryModal, { type FotoStoryEintrag } from "../components/FotoStoryModal";
+import FreundHinzufuegenModal from "../components/FreundHinzufuegenModal";
 import Glyph from "../components/Glyphs";
 import type { BookMeta, FreundesListeEintrag, FreundesSucheEintrag, FreundGelesenesKapitel, MeinFreundeKonto } from "../types";
 
@@ -27,19 +25,14 @@ export default function FreundeScreen() {
   const [freunde, setFreunde] = useState<FreundesListeEintrag[]>([]);
   const [anfragen, setAnfragen] = useState<FreundesSucheEintrag[]>([]);
   const [name, setName] = useState("");
-  const [code, setCode] = useState("");
   const [fehler, setFehler] = useState("");
   const [laedt, setLaedt] = useState(false);
-  const [codeKopiert, setCodeKopiert] = useState(false);
   const [pushStatus, setPushStatus] = useState<"unbekannt" | "aus" | "an">("unbekannt");
   const [pushFehler, setPushFehler] = useState("");
   const [pushLaedt, setPushLaedt] = useState(false);
-  const [sucheText, setSucheText] = useState("");
-  const [sucheErgebnisse, setSucheErgebnisse] = useState<FreundesSucheEintrag[]>([]);
-  const [sucheLaedt, setSucheLaedt] = useState(false);
-  const [angefragt, setAngefragt] = useState<Set<string>>(new Set());
   const [leseKontext, setLeseKontext] = useState<{ osis: string; kapitel: number; bookName: string } | null>(null);
   const [zeigeFotoTeilen, setZeigeFotoTeilen] = useState(false);
+  const [zeigeFreundHinzufuegen, setZeigeFreundHinzufuegen] = useState(false);
   const [meineFotos, setMeineFotos] = useState<FreundGelesenesKapitel[]>([]);
   const [buecher, setBuecher] = useState<BookMeta[]>([]);
   const [meineStoryIndex, setMeineStoryIndex] = useState<number | null>(null);
@@ -96,31 +89,6 @@ export default function FreundeScreen() {
     if (konto) pushStatusPruefen();
   }, [konto]);
 
-  // Namenssuche mit kurzer Verzoegerung, damit nicht bei jedem Tastenanschlag
-  // eine eigene Anfrage rausgeht.
-  useEffect(() => {
-    if (!konto || sucheText.trim().length < 2) {
-      setSucheErgebnisse([]);
-      return;
-    }
-    let abgebrochen = false;
-    setSucheLaedt(true);
-    const timer = setTimeout(async () => {
-      try {
-        const ergebnisse = await freundeSuchen(sucheText);
-        if (!abgebrochen) setSucheErgebnisse(ergebnisse);
-      } catch {
-        if (!abgebrochen) setSucheErgebnisse([]);
-      } finally {
-        if (!abgebrochen) setSucheLaedt(false);
-      }
-    }, 400);
-    return () => {
-      abgebrochen = true;
-      clearTimeout(timer);
-    };
-  }, [sucheText, konto]);
-
   async function pushAktivieren() {
     setPushFehler("");
     setPushLaedt(true);
@@ -149,49 +117,6 @@ export default function FreundeScreen() {
       setFehler(e instanceof Error ? e.message : "Konto konnte nicht angelegt werden.");
     } finally {
       setLaedt(false);
-    }
-  }
-
-  async function freundHinzufuegen() {
-    setFehler("");
-    if (!code.trim()) {
-      setFehler("Bitte einen Einladungscode eingeben.");
-      return;
-    }
-    setLaedt(true);
-    try {
-      await mitFreundVerbinden(code.trim());
-      setCode("");
-      setFreunde(await freundeListe());
-    } catch (e) {
-      setFehler(e instanceof Error ? e.message : "Konnte nicht verbinden.");
-    } finally {
-      setLaedt(false);
-    }
-  }
-
-  async function codeTeilen() {
-    if (!konto) return;
-    const text = `Lies mit mir in der Amibel-App Bibel! Mein Einladungscode: ${konto.einladungscode}`;
-    if (navigator.share) {
-      try {
-        await navigator.share({ text });
-        return;
-      } catch {
-        /* abgebrochen */
-      }
-    }
-    await navigator.clipboard.writeText(konto.einladungscode);
-    setCodeKopiert(true);
-    setTimeout(() => setCodeKopiert(false), 2000);
-  }
-
-  async function anfrageSchicken(zielId: string) {
-    try {
-      await anfrageSenden(zielId);
-      setAngefragt((prev) => new Set(prev).add(zielId));
-    } catch (e) {
-      setFehler(e instanceof Error ? e.message : "Anfrage konnte nicht gesendet werden.");
     }
   }
 
@@ -235,6 +160,11 @@ export default function FreundeScreen() {
       <div className="header-bar">
         <button className="icon-btn" onClick={() => navigate(-1)} aria-label="Zurück">←</button>
         <h2 style={{ flex: 1, margin: 0 }}>Freunde</h2>
+        {konto && (
+          <button className="icon-btn" onClick={() => setZeigeFreundHinzufuegen(true)} aria-label="Freund hinzufügen">
+            <Glyph name="person-add" size={19} />
+          </button>
+        )}
       </div>
 
       {!konto && (
@@ -297,67 +227,6 @@ export default function FreundeScreen() {
             </div>
           )}
 
-          <h3 style={{ marginBottom: 8 }}>Freund hinzufügen</h3>
-
-          <div className="card" style={{ marginBottom: 10 }}>
-            <p style={{ marginTop: 0, fontWeight: 700, display: "flex", alignItems: "center", gap: 6 }}>
-              <Glyph name="search" /> Freunde finden
-            </p>
-            <input
-              type="text"
-              placeholder="Name eingeben…"
-              value={sucheText}
-              onChange={(e) => setSucheText(e.target.value)}
-              style={{ marginBottom: sucheErgebnisse.length > 0 || sucheLaedt ? 10 : 0 }}
-            />
-            {sucheLaedt && <p style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>Suche…</p>}
-            {!sucheLaedt && sucheText.trim().length >= 2 && sucheErgebnisse.length === 0 && (
-              <p style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>Niemand gefunden.</p>
-            )}
-            {sucheErgebnisse.map((s) => (
-              <div
-                key={s.id}
-                style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}
-              >
-                <p style={{ margin: 0 }}>{s.name}</p>
-                <button className="chip" onClick={() => anfrageSchicken(s.id)} disabled={angefragt.has(s.id)}>
-                  {angefragt.has(s.id) ? "✓ Angefragt" : "+ Anfragen"}
-                </button>
-              </div>
-            ))}
-            {fehler && <p style={{ color: "var(--lila-fg)", marginTop: 8 }}>{fehler}</p>}
-          </div>
-
-          <div className="card" style={{ marginBottom: 10, background: "var(--petrol)", borderColor: "transparent" }}>
-            <p style={{ margin: 0, color: "var(--gold-hell)" }}>Dein Einladungscode</p>
-            <p style={{ margin: "4px 0 10px", fontSize: "1.6rem", fontWeight: 700, letterSpacing: "0.08em", color: "var(--gold-hell)" }}>
-              {konto.einladungscode}
-            </p>
-            <button className="chip" onClick={codeTeilen}>
-              {codeKopiert ? "✓ Kopiert" : (
-                <>
-                  <Glyph name="share" /> Code teilen
-                </>
-              )}
-            </button>
-          </div>
-
-          <div className="card" style={{ marginBottom: 20 }}>
-            <p style={{ marginTop: 0, fontWeight: 700 }}>Oder per Einladungscode</p>
-            <div style={{ display: "flex", gap: 8 }}>
-              <input
-                type="text"
-                placeholder="Einladungscode"
-                value={code}
-                onChange={(e) => setCode(e.target.value.toUpperCase())}
-                style={{ flex: 1 }}
-              />
-              <button className="btn" onClick={freundHinzufuegen} disabled={laedt}>
-                {laedt ? "…" : "Hinzufügen"}
-              </button>
-            </div>
-          </div>
-
           {(leseKontext || meineFotos.length > 0) && (
             <>
               <h3 style={{ marginBottom: 8 }}>Meine Fotos</h3>
@@ -394,7 +263,9 @@ export default function FreundeScreen() {
 
           <h3 style={{ marginBottom: 8 }}>Deine Freunde</h3>
           {freunde.length === 0 && (
-            <p style={{ color: "var(--text-muted)" }}>Noch keine Freunde verbunden.</p>
+            <p style={{ color: "var(--text-muted)" }}>
+              Noch keine Freunde verbunden. Tippe oben rechts auf <Glyph name="person-add" size={14} />, um jemanden zu finden.
+            </p>
           )}
           {freunde.map((f) => (
             <div
@@ -427,6 +298,17 @@ export default function FreundeScreen() {
           chapter={leseKontext.kapitel}
           osis={leseKontext.osis}
           onClose={() => setZeigeFotoTeilen(false)}
+        />
+      )}
+
+      {zeigeFreundHinzufuegen && konto && (
+        <FreundHinzufuegenModal
+          konto={konto}
+          onClose={() => setZeigeFreundHinzufuegen(false)}
+          onVerbunden={async () => {
+            setFreunde(await freundeListe());
+            setZeigeFreundHinzufuegen(false);
+          }}
         />
       )}
 
