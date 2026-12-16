@@ -112,7 +112,7 @@ export default function HomeScreen() {
 
       {fortschritt && (
         <div
-          className="card"
+          className="card tappable"
           style={{ marginTop: 10, cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}
           onClick={() => navigate("/fortschritt")}
         >
@@ -142,7 +142,7 @@ export default function HomeScreen() {
 
       {stilleZeitAnzahl > 0 && (
         <div
-          className="card"
+          className="card tappable"
           style={{ marginTop: 10, cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center" }}
           onClick={() => navigate("/stillezeit")}
         >
@@ -155,7 +155,7 @@ export default function HomeScreen() {
 
       {markierungenAnzahl > 0 && (
         <div
-          className="card"
+          className="card tappable"
           style={{ marginTop: 10, cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center" }}
           onClick={() => navigate("/markierungen")}
         >
@@ -170,7 +170,7 @@ export default function HomeScreen() {
         <div style={{ marginTop: 16 }}>
           <h3>Zuletzt</h3>
           {recentChats.map((c) => (
-            <div key={c.id} className="card" style={{ marginBottom: 8, cursor: "pointer" }} onClick={() => navigate(`/chat/${c.id}`)}>
+            <div key={c.id} className="card tappable" style={{ marginBottom: 8, cursor: "pointer" }} onClick={() => navigate(`/chat/${c.id}`)}>
               <p style={{ margin: 0, fontWeight: 600 }}>{c.titel}</p>
               <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-muted)" }}>
                 {c.nachrichten.at(-1)?.text.slice(0, 80) ?? "Noch keine Nachrichten"}
