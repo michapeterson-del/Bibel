@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useModalClose } from "../lib/useModalClose";
+import { useConfirm } from "../lib/ConfirmContext";
 import {
   fotoAngesehenMelden,
   fotoAnsichtenListe,
@@ -36,6 +37,7 @@ const REAKTIONS_EMOJIS = ["👍", "❤️", "😂", "😮", "🙏"];
  * gesehen hat und an wen es ging. */
 export default function FotoStoryModal({ eintraege, startIndex, meinId, onClose, onDeleted }: Props) {
   const { schliesst, requestClose } = useModalClose(onClose);
+  const confirm = useConfirm();
   const [eigeneEintraege, setEigeneEintraege] = useState(eintraege);
   const [index, setIndex] = useState(startIndex);
   const [richtung, setRichtung] = useState<"vor" | "zurueck" | null>(null);
@@ -97,7 +99,8 @@ export default function FotoStoryModal({ eintraege, startIndex, meinId, onClose,
   }
 
   async function loeschen() {
-    if (!confirm("Dieses Foto wirklich löschen? Das kann nicht rückgängig gemacht werden.")) return;
+    if (!(await confirm("Dieses Foto wirklich löschen? Das kann nicht rückgängig gemacht werden.", { destructive: true, confirmLabel: "Löschen" })))
+      return;
     setLoeschtLaedt(true);
     try {
       await fotoLoeschen(aktuell.fotoId);
@@ -199,7 +202,7 @@ export default function FotoStoryModal({ eintraege, startIndex, meinId, onClose,
                 <p style={{ margin: "0 0 16px", color: "var(--text-muted)" }}>
                   {ansichten.length > 0 ? ansichten.map((a) => a.name).join(", ") : "Noch niemand"}
                 </p>
-                <button className="btn secondary" style={{ width: "100%", color: "var(--lila-fg)" }} onClick={loeschen} disabled={loeschtLaedt}>
+                <button className="btn secondary" style={{ width: "100%", color: "var(--fehler-fg)" }} onClick={loeschen} disabled={loeschtLaedt}>
                   <Glyph name="trash" size={15} /> {loeschtLaedt ? "Löscht…" : "Foto löschen"}
                 </button>
               </>

@@ -10,6 +10,7 @@ import {
   lesegruppeVerlassen,
 } from "../lib/db/freundeApi";
 import { getAllBooks } from "../lib/db/bibleDb";
+import { useConfirm } from "../lib/ConfirmContext";
 import Glyph from "../components/Glyphs";
 import FotoStoryModal, { type FotoStoryEintrag } from "../components/FotoStoryModal";
 import type { BookMeta, FreundesListeEintrag, LesegruppeDetail } from "../types";
@@ -17,6 +18,7 @@ import type { BookMeta, FreundesListeEintrag, LesegruppeDetail } from "../types"
 export default function LesegruppeDetailScreen() {
   const { id } = useParams();
   const navigate = useFlipNavigate();
+  const confirm = useConfirm();
   const [gruppe, setGruppe] = useState<LesegruppeDetail | null>(null);
   const [meinId, setMeinId] = useState<string | null>(null);
   const [freunde, setFreunde] = useState<FreundesListeEintrag[]>([]);
@@ -71,7 +73,7 @@ export default function LesegruppeDetailScreen() {
 
   async function gruppeVerlassen() {
     if (!id) return;
-    if (!confirm("Diese Lesegruppe wirklich verlassen?")) return;
+    if (!(await confirm("Diese Lesegruppe wirklich verlassen?", { destructive: true, confirmLabel: "Verlassen" }))) return;
     await lesegruppeVerlassen(id);
     navigate(-1);
   }
@@ -85,7 +87,7 @@ export default function LesegruppeDetailScreen() {
           <button className="icon-btn" onClick={() => navigate(-1)} aria-label="Zurück">←</button>
           <h2 style={{ flex: 1, margin: 0 }}>Lesegruppe</h2>
         </div>
-        <p style={{ color: "var(--lila-fg)" }}>{fehler || "Gruppe nicht gefunden."}</p>
+        <p style={{ color: "var(--fehler-fg)" }}>{fehler || "Gruppe nicht gefunden."}</p>
       </div>
     );
   }
@@ -119,7 +121,7 @@ export default function LesegruppeDetailScreen() {
         </button>
       </div>
 
-      {fehler && <p style={{ color: "var(--lila-fg)" }}>{fehler}</p>}
+      {fehler && <p style={{ color: "var(--fehler-fg)" }}>{fehler}</p>}
 
       <div className={`ausklapp-panel${zeigeMitgliedHinzufuegen ? " offen" : ""}`}>
         <div>
@@ -194,7 +196,7 @@ export default function LesegruppeDetailScreen() {
         />
       )}
 
-      <button className="btn secondary" style={{ width: "100%", color: "var(--lila-fg)" }} onClick={gruppeVerlassen}>
+      <button className="btn secondary" style={{ width: "100%", color: "var(--fehler-fg)" }} onClick={gruppeVerlassen}>
         Gruppe verlassen
       </button>
     </div>

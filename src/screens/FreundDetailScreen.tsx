@@ -80,7 +80,7 @@ export default function FreundDetailScreen() {
         <h2 style={{ flex: 1, margin: 0 }}>{name}</h2>
       </div>
 
-      {fehler && <p style={{ color: "var(--lila-fg)" }}>{fehler}</p>}
+      {fehler && <p style={{ color: "var(--fehler-fg)" }}>{fehler}</p>}
 
       <h3>Gelesene Kapitel ({gelesen.length})</h3>
       {gelesen.length === 0 && <p style={{ color: "var(--text-muted)" }}>Noch nichts als gelesen markiert.</p>}

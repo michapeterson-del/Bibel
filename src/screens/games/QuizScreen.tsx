@@ -304,7 +304,7 @@ export default function QuizScreen() {
               <p
                 style={{
                   fontWeight: 700,
-                  color: soloAntwort.richtig ? "var(--salbei-fg)" : "var(--lila-fg)",
+                  color: soloAntwort.richtig ? "var(--salbei-fg)" : "var(--fehler-fg)",
                 }}
               >
                 {soloAntwort.richtig ? "✓ Richtig!" : "✗ Leider falsch."}

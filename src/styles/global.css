@@ -67,11 +67,12 @@ input[type="checkbox"], input[type="radio"] {
    bildschirmfuellenden Effekte (Buchdeckel, Umblaettern) haben eigene,
    spezifischere Overrides weiter unten. */
 @media (prefers-reduced-motion: reduce) {
-  .tile, .chip, .btn, .icon-btn, .bottom-nav a, .card.tappable, .tappable-row {
+  .tile, .chip, .btn, .icon-btn, .bottom-nav a, .card.tappable, .tappable-row,
+  .story-avatar-btn, .foto-thumb-btn {
     transition-duration: 0.01ms !important;
   }
   .tile:active, .chip:active, .btn:active, .icon-btn:active, .bottom-nav a:active,
-  .card.tappable:active, .tappable-row:active {
+  .card.tappable:active, .tappable-row:active, .story-avatar-btn:active, .foto-thumb-btn:active {
     transform: none !important;
   }
 }
@@ -174,6 +175,9 @@ input[type="checkbox"], input[type="radio"] {
   border-color: var(--chip-active-border);
   font-weight: 600;
 }
+/* Bewusst unter dem 44px-Standard (Vorlesen-Zeile im Lesebildschirm muss in
+   eine Zeile passen), aber ueber dem HIG-Mindestmass von 28px - siehe
+   apple-design-Skill spacing.md Punkt 3. */
 .chip.klein {
   padding: 6px 12px;
   min-height: 36px;
@@ -319,7 +323,7 @@ input[type="checkbox"], input[type="radio"] {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  font-size: 0.68rem;
+  font-size: 0.72rem; /* 11.5px bei 16px-Basis, ueber der 11pt-Mindestgroesse */
   text-decoration: none;
   color: var(--nav-fg);
   padding: 4px 8px;
@@ -345,7 +349,7 @@ input[type="checkbox"], input[type="radio"] {
 }
 .belegstufe.klar { background: var(--salbei-bg); color: var(--salbei-fg); }
 .belegstufe.auslegungsfrage { background: var(--gelb-bg); color: var(--gelb-fg); }
-.belegstufe.keine_biblische_aussage { background: var(--lila-bg); color: var(--lila-fg); }
+.belegstufe.keine_biblische_aussage { background: var(--fehler-bg); color: var(--fehler-fg); }
 .belegstufe.grundsatz { background: var(--blau-bg); color: var(--blau-fg); }
 .belegstufe.alltag { background: var(--blau-hell-bg); color: var(--blau-hell-fg); }
 

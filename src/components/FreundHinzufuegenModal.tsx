@@ -164,7 +164,7 @@ export default function FreundHinzufuegenModal({ konto, onClose, onVerbunden }: 
             {codeLaedt ? "…" : "Hinzufügen"}
           </button>
         </div>
-        {fehler && <p style={{ color: "var(--lila-fg)", marginTop: 8 }}>{fehler}</p>}
+        {fehler && <p style={{ color: "var(--fehler-fg)", marginTop: 8 }}>{fehler}</p>}
       </div>
     </div>
   );
