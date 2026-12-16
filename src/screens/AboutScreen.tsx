@@ -11,10 +11,10 @@ const QUELLEN = [
 export default function AboutScreen() {
   return (
     <div>
-      <Header title="Über Amibel" onBack />
+      <Header title="Über Bibel" onBack />
 
       <div className="card" style={{ marginBottom: 16 }}>
-        <p style={{ margin: 0 }}>Amibel Web – Version 0.1 (erste Ausbaustufe)</p>
+        <p style={{ margin: 0 }}>Bibel Web – Version 0.1 (erste Ausbaustufe)</p>
       </div>
 
       <div className="card" style={{ marginBottom: 16 }}>
@@ -62,7 +62,7 @@ export default function AboutScreen() {
         <p style={{ margin: 0, fontSize: "0.9rem" }}>
           Alle Daten (Bibeltext, Lesezeichen, Notizen, Chats, Einstellungen) bleiben lokal auf diesem
           Gerät. Nur wenn du einen KI-Anbieter einrichtest, werden deine Fragen direkt an dessen API
-          gesendet – niemals an einen Amibel-eigenen Server, denn es gibt keinen.
+          gesendet – niemals an einen Bibel-eigenen Server, denn es gibt keinen.
         </p>
       </div>
     </div>

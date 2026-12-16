@@ -58,7 +58,7 @@ export default function HomeScreen() {
   return (
     <div>
       <div className="home-bible-header">
-        <h1>Amibel</h1>
+        <h1>Bibel</h1>
         <p>{greeting(name)}</p>
       </div>
 

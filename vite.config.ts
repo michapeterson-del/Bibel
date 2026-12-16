@@ -18,8 +18,8 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ["favicon.svg", "icons.svg"],
       manifest: {
-        name: "Amibel",
-        short_name: "Amibel",
+        name: "Bibel",
+        short_name: "Bibel",
         description: "Bibel lesen, verstehen und erforschen mit KI-gestütztem Chat.",
         theme_color: "#2E0D16",
         background_color: "#2E0D16",
