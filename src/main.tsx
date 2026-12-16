@@ -5,6 +5,7 @@ import "./styles/global.css";
 import App from "./App.tsx";
 import { SettingsProvider } from "./lib/SettingsContext.tsx";
 import { VerseDetailProvider } from "./lib/VerseDetailContext.tsx";
+import UpdatePrompt from "./components/UpdatePrompt.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -12,6 +13,7 @@ createRoot(document.getElementById("root")!).render(
       <SettingsProvider>
         <VerseDetailProvider>
           <App />
+          <UpdatePrompt />
         </VerseDetailProvider>
       </SettingsProvider>
     </HashRouter>

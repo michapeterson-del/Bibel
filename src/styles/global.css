@@ -393,6 +393,36 @@ input[type="text"], input[type="search"], input[type="password"], input[type="nu
   .app-shell { border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
 }
 
+.update-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(72px + env(safe-area-inset-bottom, 0));
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.update-toast-btn {
+  min-height: var(--tap-min);
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--gold);
+  color: var(--petrol);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 /* Buch-Intro: beim App-Start schlaegt sich ein Bucheinband wie ein
    Buchdeckel auf und gibt den Blick auf die App frei. */
 .book-intro-overlay {
