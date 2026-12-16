@@ -92,31 +92,30 @@ export default function FreundDetailScreen() {
         ))}
       </div>
 
+      <h3 style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <Glyph name="camera" size={20} /> Fotos
+      </h3>
+      {fotos.length === 0 && <p style={{ color: "var(--text-muted)" }}>Noch keine Fotos geteilt.</p>}
       {fotos.length > 0 && (
-        <>
-          <h3 style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <Glyph name="camera" size={20} /> Fotos
-          </h3>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 16 }}>
-            {fotos.map((g, i) => (
-              <button
-                key={`${g.osis}-${g.kapitel}`}
-                className="foto-thumb-btn"
-                onClick={() => setStoryIndex(i)}
-                aria-label={`Foto ${buchName(g.osis)} ${g.kapitel} ansehen`}
-              >
-                <img
-                  src={fotoUrl(g.foto_id)}
-                  alt={`${buchName(g.osis)} ${g.kapitel}`}
-                  style={{ width: "100%", aspectRatio: "1", objectFit: "cover", borderRadius: 10 }}
-                />
-                <p style={{ fontSize: "0.7rem", margin: "4px 0 0", color: "var(--text-muted)", textAlign: "center" }}>
-                  {buchName(g.osis)} {g.kapitel}
-                </p>
-              </button>
-            ))}
-          </div>
-        </>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 16 }}>
+          {fotos.map((g, i) => (
+            <button
+              key={`${g.osis}-${g.kapitel}`}
+              className="foto-thumb-btn"
+              onClick={() => setStoryIndex(i)}
+              aria-label={`Foto ${buchName(g.osis)} ${g.kapitel} ansehen`}
+            >
+              <img
+                src={fotoUrl(g.foto_id)}
+                alt={`${buchName(g.osis)} ${g.kapitel}`}
+                style={{ width: "100%", aspectRatio: "1", objectFit: "cover", borderRadius: 10 }}
+              />
+              <p style={{ fontSize: "0.7rem", margin: "4px 0 0", color: "var(--text-muted)", textAlign: "center" }}>
+                {buchName(g.osis)} {g.kapitel}
+              </p>
+            </button>
+          ))}
+        </div>
       )}
 
       {storyIndex !== null && (
