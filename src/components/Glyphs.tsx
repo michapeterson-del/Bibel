@@ -23,7 +23,8 @@ type GlyphName =
   | "palette"
   | "key"
   | "brain"
-  | "edit";
+  | "edit"
+  | "send";
 
 const PFADE: Record<GlyphName, ReactElement> = {
   speaker: (
@@ -159,6 +160,11 @@ const PFADE: Record<GlyphName, ReactElement> = {
   edit: (
     <>
       <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+    </>
+  ),
+  send: (
+    <>
+      <path d="M4 12 20 4 13 20l-2-7-7-1Z" />
     </>
   ),
 };
