@@ -228,6 +228,7 @@ const DEFAULT_SETTINGS: Einstellungen = {
   aiModell: "",
   streakAn: true,
   streakFreezeAn: true,
+  streakFuerFreundeSichtbar: true,
   tagesErinnerungAn: false,
   tagesErinnerungZeit: "19:00",
   lernErinnerungAn: false,

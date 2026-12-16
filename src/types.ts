@@ -97,6 +97,7 @@ export interface Einstellungen {
   aiModell: string;
   streakAn: boolean;
   streakFreezeAn: boolean;
+  streakFuerFreundeSichtbar: boolean;
   tagesErinnerungAn: boolean;
   tagesErinnerungZeit: string;
   lernErinnerungAn: boolean;
@@ -212,6 +213,7 @@ export interface FreundesListeEintrag {
   id: string;
   name: string;
   gelesenAnzahl: number;
+  streakTage: number | null;
 }
 
 export interface FreundesSucheEintrag {
