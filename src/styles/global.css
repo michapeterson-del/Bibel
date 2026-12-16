@@ -104,6 +104,7 @@ input[type="checkbox"], input[type="radio"] {
   cursor: pointer;
   border: 1px solid var(--border);
   border-left-width: 4px;
+  border-left-color: var(--gold);
   background: var(--card);
   color: var(--text);
   box-shadow: var(--shadow-card);
@@ -403,9 +404,20 @@ input[type="text"], input[type="search"], input[type="password"], input[type="nu
   from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: translateY(0); }
 }
+@keyframes amibel-overlay-aus {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes amibel-sheet-aus {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(24px); }
+}
+.modal-overlay--schliesst { animation: amibel-overlay-aus 220ms var(--ease-in-out) forwards; }
+.modal-sheet--schliesst { animation: amibel-sheet-aus 220ms var(--ease-in-out) forwards; }
 
 @media (prefers-reduced-motion: reduce) {
-  .modal-overlay, .modal-sheet { animation: none; }
+  .modal-overlay, .modal-sheet,
+  .modal-overlay--schliesst, .modal-sheet--schliesst { animation: none; }
 }
 
 @media (min-width: 640px) {
@@ -735,8 +747,10 @@ input[type="text"], input[type="search"], input[type="password"], input[type="nu
   text-align: center;
 }
 
+.foto-story-overlay--schliesst { animation: amibel-overlay-aus 220ms var(--ease-in-out) forwards; }
+
 @media (prefers-reduced-motion: reduce) {
-  .foto-story-overlay, .foto-story-image { animation: none; }
+  .foto-story-overlay, .foto-story-image, .foto-story-overlay--schliesst { animation: none; }
 }
 
 .foto-thumb-btn {

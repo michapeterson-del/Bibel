@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { notizTeilen } from "../lib/db/freundeApi";
+import { useModalClose } from "../lib/useModalClose";
+import Glyph from "./Glyphs";
 
 export default function FreundeNotizModal({
   bookName,
@@ -12,6 +14,7 @@ export default function FreundeNotizModal({
   osis: string;
   onClose: () => void;
 }) {
+  const { schliesst, requestClose } = useModalClose(onClose);
   const [text, setText] = useState("");
   const [laedt, setLaedt] = useState(false);
   const [fehler, setFehler] = useState("");
@@ -27,7 +30,7 @@ export default function FreundeNotizModal({
     try {
       await notizTeilen(osis, chapter, text.trim());
       setFertig(true);
-      setTimeout(onClose, 1200);
+      setTimeout(requestClose, 1200);
     } catch (e) {
       setFehler(e instanceof Error ? e.message : "Konnte nicht geteilt werden.");
     } finally {
@@ -36,11 +39,13 @@ export default function FreundeNotizModal({
   }
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-sheet card" onClick={(e) => e.stopPropagation()}>
+    <div className={`modal-overlay${schliesst ? " modal-overlay--schliesst" : ""}`} onClick={requestClose}>
+      <div className={`modal-sheet card${schliesst ? " modal-sheet--schliesst" : ""}`} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <h3 style={{ margin: 0 }}>Mit Freunden teilen</h3>
-          <button className="icon-btn" onClick={onClose}>✕</button>
+          <button className="icon-btn" onClick={requestClose} aria-label="Abbrechen">
+            <Glyph name="close" size={18} />
+          </button>
         </div>
         <p style={{ color: "var(--text-muted)", fontSize: "0.88rem" }}>
           {bookName} {chapter} – diese Notiz sehen nur deine Freunde, sonst niemand. Deine privaten

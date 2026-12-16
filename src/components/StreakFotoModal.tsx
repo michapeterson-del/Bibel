@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { komprimiereBild } from "../lib/bildKompression";
+import { useModalClose } from "../lib/useModalClose";
 import Glyph from "./Glyphs";
 
 export default function StreakFotoModal({
@@ -13,6 +14,7 @@ export default function StreakFotoModal({
   onBestaetigt: (bildBase64: string) => void | Promise<void>;
   onClose: () => void;
 }) {
+  const { schliesst, requestClose } = useModalClose(onClose);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [vorschau, setVorschau] = useState<string | null>(null);
   const [bildBase64, setBildBase64] = useState<string | null>(null);
@@ -39,6 +41,7 @@ export default function StreakFotoModal({
     setFehler("");
     try {
       await onBestaetigt(bildBase64);
+      requestClose();
     } catch (e) {
       setFehler(e instanceof Error ? e.message : "Konnte nicht gespeichert werden.");
       setLaedt(false);
@@ -46,15 +49,15 @@ export default function StreakFotoModal({
   }
 
   return (
-    <div className="modal-overlay" onClick={laedt ? undefined : onClose}>
-      <div className="modal-sheet card" onClick={(e) => e.stopPropagation()}>
+    <div className={`modal-overlay${schliesst ? " modal-overlay--schliesst" : ""}`} onClick={laedt ? undefined : requestClose}>
+      <div className={`modal-sheet card${schliesst ? " modal-sheet--schliesst" : ""}`} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: 8 }}>
             <Glyph name="camera" size={20} /> Foto für deine Serie
           </h3>
           {!laedt && (
-            <button className="icon-btn" onClick={onClose} aria-label="Abbrechen">
-              ✕
+            <button className="icon-btn" onClick={requestClose} aria-label="Abbrechen">
+              <Glyph name="close" size={18} />
             </button>
           )}
         </div>

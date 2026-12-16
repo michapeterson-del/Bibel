@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useFlipNavigate } from "../lib/pageFlip";
 import type { ChatGespraech } from "../types";
 import { createChat, deleteChat, listChats } from "../lib/db/userDb";
+import Glyph from "../components/Glyphs";
 
 export default function ChatListScreen() {
   const navigate = useFlipNavigate();
@@ -46,7 +47,7 @@ export default function ChatListScreen() {
               if (confirm("Gespräch löschen?")) deleteChat(c.id).then(refresh);
             }}
           >
-            🗑
+            <Glyph name="trash" size={17} />
           </button>
         </div>
       ))}

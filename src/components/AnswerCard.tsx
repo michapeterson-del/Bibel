@@ -3,6 +3,7 @@ import type { AiAntwort } from "../types";
 import BelegstufeBadge from "./BelegstufeBadge";
 import { useVerseDetail } from "../lib/VerseDetailContext";
 import { parseGermanReference } from "../lib/ai/reference";
+import Glyph from "./Glyphs";
 
 export default function AnswerCard({ antwort }: { antwort: AiAntwort }) {
   const [stellenOffen, setStellenOffen] = useState(true);
@@ -44,7 +45,7 @@ export default function AnswerCard({ antwort }: { antwort: AiAntwort }) {
             onClick={() => setStellenOffen((v) => !v)}
             style={{ marginBottom: 6 }}
           >
-            📖 Bibelstellen ({antwort.bibelstellen.length}) {stellenOffen ? "▲" : "▼"}
+            <Glyph name="book" size={16} /> Bibelstellen ({antwort.bibelstellen.length}) {stellenOffen ? "▲" : "▼"}
           </button>
           {stellenOffen && (
             <div>
@@ -77,8 +78,8 @@ export default function AnswerCard({ antwort }: { antwort: AiAntwort }) {
       </div>
 
       {antwort.konfessionell_umstritten && (
-        <p style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>
-          ⚠ Dazu unterscheiden sich Christen ernsthaft – beide Hauptpositionen sind oben genannt.
+        <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", display: "flex", alignItems: "center", gap: 6 }}>
+          <Glyph name="warning" size={15} /> Dazu unterscheiden sich Christen ernsthaft – beide Hauptpositionen sind oben genannt.
         </p>
       )}
 
@@ -90,11 +91,15 @@ export default function AnswerCard({ antwort }: { antwort: AiAntwort }) {
       )}
 
       {antwort.warnung && (
-        <p style={{ fontSize: "0.8rem", color: "var(--lila-fg)", marginTop: 8 }}>⚠ {antwort.warnung}</p>
+        <p style={{ fontSize: "0.8rem", color: "var(--lila-fg)", marginTop: 8, display: "flex", alignItems: "center", gap: 6 }}>
+          <Glyph name="warning" size={14} /> {antwort.warnung}
+        </p>
       )}
 
       <div style={{ marginTop: 10 }}>
-        <button className="chip" onClick={share}>📤 Teilen</button>
+        <button className="chip" onClick={share}>
+          <Glyph name="share" size={16} /> Teilen
+        </button>
       </div>
     </div>
   );

@@ -400,7 +400,6 @@ export default function ReaderScreen() {
 
   async function streakFotoBestaetigt(bildBase64: string) {
     const fotoId = await fotoHochladen(book!.osis, chapter, bildBase64);
-    setZeigeStreakFoto(false);
     await vollziehKapitelFertig(true, fotoId);
   }
 
@@ -418,7 +417,7 @@ export default function ReaderScreen() {
               navigate(`/stillezeit/kapitel/${book.osis}/${chapter}`);
             }}
           >
-            📋 Einträge
+            <Glyph name="clipboard" size={15} /> Einträge
           </button>
           <button className="icon-btn" onClick={() => goChapter(-1)} disabled={chapter <= 1}>‹</button>
           <button className="icon-btn" onClick={() => goChapter(1)} disabled={chapter >= chapterCount}>›</button>
@@ -551,8 +550,8 @@ export default function ReaderScreen() {
                 v.text
               )}
               {notiz && (
-                <span title={notiz.notiz} style={{ marginLeft: 3, marginRight: 3 }}>
-                  ✏️
+                <span title={notiz.notiz} style={{ marginLeft: 3, marginRight: 3, display: "inline-flex", verticalAlign: "-2px" }}>
+                  <Glyph name="edit" size={13} />
                 </span>
               )}
               {" "}

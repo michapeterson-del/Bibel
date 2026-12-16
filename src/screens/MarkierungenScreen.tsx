@@ -9,6 +9,7 @@ import {
 } from "../lib/db/userDb";
 import { getAllBooks } from "../lib/db/bibleDb";
 import Header from "../components/Header";
+import Glyph from "../components/Glyphs";
 
 const FARBE_HEX: Record<Farbe, string> = {
   gelb: "#EFE5BC", gruen: "#B2D2C2", blau: "#ABC6E4", rosa: "#E6BAC5", lila: "#D3B4CC",
@@ -60,7 +61,7 @@ export default function MarkierungenScreen() {
               setZeigeFarbverwaltung((v) => !v);
             }}
           >
-            🎨
+            <Glyph name="palette" size={17} />
           </button>
         }
       />
@@ -108,7 +109,7 @@ export default function MarkierungenScreen() {
       {filtered.length === 0 && (
         <p style={{ color: "var(--text-muted)" }}>
           {items.length === 0
-            ? "Noch keine Markierungen. Tippe im Bibeltext auf einen Vers und wähle „🖍 Markieren\"."
+            ? "Noch keine Markierungen. Tippe im Bibeltext auf einen Vers und wähle „Markieren\"."
             : "Keine Markierung mit dieser Farbe."}
         </p>
       )}
@@ -145,7 +146,7 @@ export default function MarkierungenScreen() {
               deleteLesezeichen(item.id).then(refresh);
             }}
           >
-            🗑
+            <Glyph name="trash" size={17} />
           </button>
         </div>
       ))}

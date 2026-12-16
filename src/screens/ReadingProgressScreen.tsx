@@ -5,6 +5,7 @@ import { getAllBooks, getChapterCountsAllBooks } from "../lib/db/bibleDb";
 import { anzahlGeleseneKapitel, getGeleseneKapitel, type GeleseneKapitel } from "../lib/db/userDb";
 import Header from "../components/Header";
 import BookPickerModal from "../components/BookPickerModal";
+import Glyph from "../components/Glyphs";
 
 export default function ReadingProgressScreen() {
   const navigate = useFlipNavigate();
@@ -104,7 +105,7 @@ export default function ReadingProgressScreen() {
                 navigate(`/lesen/${b.osis}/1`);
               }}
             >
-              📖 Buch lesen
+              <Glyph name="book" size={15} /> Buch lesen
             </button>
           </>
         )}
@@ -122,7 +123,7 @@ export default function ReadingProgressScreen() {
         onBack
         right={
           <button className="chip" onClick={() => navigate("/stillezeit")}>
-            📝 Meine Stille Zeit
+            <Glyph name="note" size={15} /> Meine Stille Zeit
           </button>
         }
       />
@@ -136,7 +137,7 @@ export default function ReadingProgressScreen() {
 
       <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginTop: -8, marginBottom: 16 }}>
         Tipp: Auf ein Buch tippen öffnet die Kapitelübersicht. Auf ein Kapitel tippen öffnet den
-        Bibeltext - dort kannst du es als gelesen markieren und über "📋 Einträge" deine
+        Bibeltext - dort kannst du es als gelesen markieren und über "Einträge" deine
         Stille-Zeit-Einträge dazu einsehen oder schreiben.
       </p>
 
