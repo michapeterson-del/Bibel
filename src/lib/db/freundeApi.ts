@@ -122,6 +122,16 @@ export async function freundeListe(): Promise<FreundesListeEintrag[]> {
   return data.freunde;
 }
 
+export async function streakMelden(streakTage: number, sichtbar: boolean): Promise<void> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) return;
+  await fetch("/api/freunde/streak-melden", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nutzerId: mein.id, streakTage, sichtbar }),
+  });
+}
+
 export async function freundFortschritt(freundId: string): Promise<FreundGelesenesKapitel[]> {
   const mein = await getMeinFreundeKonto();
   if (!mein) return [];

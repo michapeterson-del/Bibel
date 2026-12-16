@@ -99,6 +99,8 @@ function stelleSchemaSicher() {
           einladungscode TEXT UNIQUE NOT NULL,
           erstellt_am TIMESTAMPTZ NOT NULL DEFAULT now()
         );
+        ALTER TABLE freunde_nutzer ADD COLUMN IF NOT EXISTS streak_tage INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE freunde_nutzer ADD COLUMN IF NOT EXISTS streak_sichtbar BOOLEAN NOT NULL DEFAULT true;
         CREATE TABLE IF NOT EXISTS freunde_freundschaften (
           nutzer_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
           freund_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
@@ -394,18 +396,53 @@ async function freundeListe(res, origin, query) {
   }
   await stelleSchemaSicher();
   const r = await pool.query(
-    `SELECT n.id, n.name, COUNT(g.osis) AS gelesen_anzahl
+    `SELECT n.id, n.name, n.streak_tage, n.streak_sichtbar, COUNT(g.osis) AS gelesen_anzahl
      FROM freunde_freundschaften f
      JOIN freunde_nutzer n ON n.id = f.freund_id
      LEFT JOIN freunde_gelesen g ON g.nutzer_id = n.id
      WHERE f.nutzer_id = $1
-     GROUP BY n.id, n.name
+     GROUP BY n.id, n.name, n.streak_tage, n.streak_sichtbar
      ORDER BY n.name`,
     [nutzerId]
   );
   sendeJson(res, 200, corsHeaders(origin), {
-    freunde: r.rows.map((row) => ({ id: row.id, name: row.name, gelesenAnzahl: Number(row.gelesen_anzahl) })),
+    freunde: r.rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      gelesenAnzahl: Number(row.gelesen_anzahl),
+      streakTage: row.streak_sichtbar ? Number(row.streak_tage) : null,
+    })),
   });
+}
+
+async function streakMelden(req, res, origin) {
+  let eingang;
+  try {
+    eingang = await leseJson(req);
+  } catch {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("Ungueltiges JSON");
+    return;
+  }
+  const nutzerId = String(eingang?.nutzerId ?? "").trim();
+  const streakTage = Number(eingang?.streakTage);
+  const sichtbar = Boolean(eingang?.sichtbar);
+  if (!nutzerId || !Number.isInteger(streakTage) || streakTage < 0) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("nutzerId und eine gueltige streakTage-Zahl sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  const r = await pool.query(
+    "UPDATE freunde_nutzer SET streak_tage = $2, streak_sichtbar = $3 WHERE id = $1",
+    [nutzerId, streakTage, sichtbar]
+  );
+  if (r.rowCount === 0) {
+    res.writeHead(404, corsHeaders(origin));
+    res.end("Unbekannter Nutzer");
+    return;
+  }
+  sendeJson(res, 200, corsHeaders(origin), { ok: true });
 }
 
 async function freundFortschritt(res, origin, query) {
@@ -1031,6 +1068,7 @@ async function freundeRouten(req, res, origin, pathname, query) {
   if (unterpfad === "/konto" && req.method === "POST") return kontoErstellen(req, res, origin);
   if (unterpfad === "/verbinden" && req.method === "POST") return mitFreundVerbinden(req, res, origin);
   if (unterpfad === "/liste" && req.method === "GET") return freundeListe(res, origin, query);
+  if (unterpfad === "/streak-melden" && req.method === "POST") return streakMelden(req, res, origin);
   if (unterpfad === "/fortschritt" && req.method === "GET") return freundFortschritt(res, origin, query);
   if (unterpfad === "/freunde-fotos" && req.method === "GET") return freundeFotosListe(res, origin, query);
   if (unterpfad === "/mein-fortschritt" && req.method === "GET") return meinFortschritt(res, origin, query);

@@ -104,9 +104,9 @@ export default function HomeScreen() {
       )}
 
       <div className="card" style={{ marginTop: 16, display: "flex", alignItems: "center", gap: 10 }}>
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--gold)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M12 2.5c1 3 .5 4.5-1 6-2 2-3 3.5-3 5.8a4.5 4.5 0 0 0 9 0c0-1.2-.4-2-1-2.8.1 1.8-.6 2.8-1.5 3.3.6-2.3-.2-3.8-1.5-5-1 2-2 2.6-2.3 3.8-.6-.9-.8-1.9-.5-3 .6-2.2 2.3-3.4 1.8-8.1Z" />
-        </svg>
+        <span style={{ color: "var(--gold)", display: "inline-flex" }}>
+          <Glyph name="flame" size={20} />
+        </span>
         <p style={{ margin: 0 }}>Serie: {streak} {streak === 1 ? "Tag" : "Tage"}</p>
       </div>
 

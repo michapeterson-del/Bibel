@@ -29,7 +29,8 @@ type GlyphName =
   | "sliders"
   | "play"
   | "pause"
-  | "stop";
+  | "stop"
+  | "flame";
 
 const PFADE: Record<GlyphName, ReactElement> = {
   speaker: (
@@ -197,6 +198,9 @@ const PFADE: Record<GlyphName, ReactElement> = {
     </>
   ),
   stop: <rect x="5.5" y="5.5" width="13" height="13" rx="2" />,
+  flame: (
+    <path d="M12 2.5c1 3 .5 4.5-1 6-2 2-3 3.5-3 5.8a4.5 4.5 0 0 0 9 0c0-1.2-.4-2-1-2.8.1 1.8-.6 2.8-1.5 3.3.6-2.3-.2-3.8-1.5-5-1 2-2 2.6-2.3 3.8-.6-.9-.8-1.9-.5-3 .6-2.2 2.3-3.4 1.8-8.1Z" />
+  ),
 };
 
 /** Schlichte Linien-Icons, inline mit Text nutzbar (statt Emoji). */
