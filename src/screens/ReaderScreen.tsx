@@ -412,13 +412,14 @@ export default function ReaderScreen() {
         </button>
         <div style={{ marginLeft: "auto", display: "flex", gap: 4, alignItems: "center" }}>
           <button
-            className="chip"
+            className="icon-btn"
             onClick={() => {
               flipPage(hauptbereichRef.current, "vor");
               navigate(`/stillezeit/kapitel/${book.osis}/${chapter}`);
             }}
+            aria-label="Einträge zu diesem Kapitel"
           >
-            <Glyph name="clipboard" size={15} /> Einträge
+            <Glyph name="clipboard" size={17} />
           </button>
           <button className="icon-btn" onClick={() => goChapter(-1)} disabled={chapter <= 1}>‹</button>
           <button className="icon-btn" onClick={() => goChapter(1)} disabled={chapter >= chapterCount}>›</button>
@@ -472,9 +473,21 @@ export default function ReaderScreen() {
 
       <div style={{ display: "flex", gap: 8, marginTop: 10, alignItems: "center", flexWrap: "wrap" }}>
         <button className="chip" onClick={vorlesenStarten} disabled={vorlesenStatus === "laedt"}>
-          {vorlesenStatus === "laedt" && "⏳ Bereite Vorlesen vor…"}
-          {vorlesenStatus === "spielt" && "⏸ Pause"}
-          {vorlesenStatus === "pausiert" && "▶︎ Weiter"}
+          {vorlesenStatus === "laedt" && (
+            <>
+              <Glyph name="refresh" size={15} className="spin" /> Bereitet vor…
+            </>
+          )}
+          {vorlesenStatus === "spielt" && (
+            <>
+              <Glyph name="pause" size={15} /> Pause
+            </>
+          )}
+          {vorlesenStatus === "pausiert" && (
+            <>
+              <Glyph name="play" size={15} /> Weiter
+            </>
+          )}
           {vorlesenStatus === "aus" && (
             <>
               <Glyph name="speaker" /> Vorlesen
@@ -482,7 +495,9 @@ export default function ReaderScreen() {
           )}
         </button>
         {vorlesenStatus !== "aus" && (
-          <button className="icon-btn" onClick={vorlesenStoppen} aria-label="Vorlesen stoppen">⏹</button>
+          <button className="icon-btn" onClick={vorlesenStoppen} aria-label="Vorlesen stoppen">
+            <Glyph name="stop" size={15} />
+          </button>
         )}
         {hatFreundeKonto && (
           <button className="chip" onClick={() => setZeigeFreundeNotiz(true)}>
