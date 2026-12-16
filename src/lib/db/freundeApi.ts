@@ -271,6 +271,19 @@ export async function fotoReaktionenListe(fotoId: string): Promise<FotoReaktion[
   return data.reaktionen;
 }
 
+/** Loescht ein eigenes Foto unwiderruflich. Das Kapitel bleibt als gelesen
+ * markiert, nur das Foto dazu verschwindet. */
+export async function fotoLoeschen(fotoId: string): Promise<void> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) throw new Error("Kein eigenes Freunde-Konto.");
+  const res = await fetch("/api/freunde/foto-loeschen", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nutzerId: mein.id, fotoId }),
+  });
+  if (!res.ok) throw new Error(await leseFehler(res));
+}
+
 function urlBase64ZuUint8Array(base64String: string): Uint8Array {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");

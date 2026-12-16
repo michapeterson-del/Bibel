@@ -710,6 +710,36 @@ async function fotoReaktionenListe(res, origin, query) {
   sendeJson(res, 200, corsHeadersFreunde(origin), { reaktionen: r.rows });
 }
 
+/** Loescht ein eigenes Foto unwiderruflich. freunde_gelesen.foto_id wird
+ * per ON DELETE SET NULL automatisch geleert (das gelesene Kapitel bleibt
+ * bestehen, nur das Foto dazu verschwindet); Empfaenger-Einschraenkung,
+ * Ansichten und Reaktionen werden per ON DELETE CASCADE mitgeloescht. */
+async function fotoLoeschen(req, res, origin) {
+  let eingang;
+  try {
+    eingang = await leseJson(req);
+  } catch {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("Ungueltiges JSON");
+    return;
+  }
+  const nutzerId = String(eingang?.nutzerId ?? "").trim();
+  const fotoId = String(eingang?.fotoId ?? "").trim();
+  if (!nutzerId || !fotoId) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("nutzerId und fotoId sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  const r = await pool.query("DELETE FROM freunde_fotos WHERE id = $1 AND nutzer_id = $2", [fotoId, nutzerId]);
+  if (r.rowCount === 0) {
+    res.writeHead(404, corsHeaders(origin));
+    res.end("Foto nicht gefunden oder nicht dein eigenes.");
+    return;
+  }
+  sendeJson(res, 200, corsHeaders(origin), { ok: true });
+}
+
 async function fotoHochladen(req, res, origin) {
   const contentLength = Number(req.headers["content-length"] || 0);
   if (contentLength > 6_000_000) {
@@ -1000,6 +1030,7 @@ async function freundeRouten(req, res, origin, pathname, query) {
   if (unterpfad === "/foto-empfaenger-liste" && req.method === "GET") return fotoEmpfaengerListe(res, origin, query);
   if (unterpfad === "/foto-reaktion" && req.method === "POST") return fotoReaktionSetzen(req, res, origin);
   if (unterpfad === "/foto-reaktionen" && req.method === "GET") return fotoReaktionenListe(res, origin, query);
+  if (unterpfad === "/foto-loeschen" && req.method === "POST") return fotoLoeschen(req, res, origin);
   if (unterpfad === "/vapid-public-key" && req.method === "GET") return vapidPublicKeyAbrufen(res, origin);
   if (unterpfad === "/push-abo" && req.method === "POST") return pushAboSpeichern(req, res, origin);
   if (unterpfad === "/suche" && req.method === "GET") return freundeSuchen(res, origin, query);

@@ -436,6 +436,7 @@ export default function FreundeScreen() {
           startIndex={meineStoryIndex}
           meinId={konto?.id ?? ""}
           onClose={() => setMeineStoryIndex(null)}
+          onDeleted={(fotoId) => setMeineFotos((prev) => prev.filter((g) => g.foto_id !== fotoId))}
         />
       )}
     </div>
