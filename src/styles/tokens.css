@@ -114,7 +114,7 @@
     --chip-active-fg: var(--petrol);
     --chip-active-border: transparent;
     --nav-bg: #2E0D16;
-    --nav-border: rgba(201, 162, 39, 0.35);
+    --nav-border: rgba(201, 162, 39, 0.18);
     --nav-fg: #C2A0A6;
     --nav-active-bg: transparent;
     --nav-active-fg: var(--gold);
@@ -159,7 +159,7 @@
   --chip-active-fg: var(--petrol);
   --chip-active-border: transparent;
   --nav-bg: #2E0D16;
-  --nav-border: rgba(201, 162, 39, 0.35);
+  --nav-border: rgba(201, 162, 39, 0.18);
   --nav-fg: #C2A0A6;
   --nav-active-bg: transparent;
   --nav-active-fg: var(--gold);
