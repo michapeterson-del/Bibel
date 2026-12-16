@@ -63,7 +63,7 @@ export default function FreundeNotizModal({
               style={{ width: "100%", resize: "vertical", marginBottom: 10 }}
               autoFocus
             />
-            {fehler && <p style={{ color: "var(--lila-fg)", marginBottom: 8 }}>{fehler}</p>}
+            {fehler && <p style={{ color: "var(--fehler-fg)", marginBottom: 8 }}>{fehler}</p>}
             <button className="btn" style={{ width: "100%" }} onClick={teilen} disabled={laedt}>
               {laedt ? "Teilt…" : "Teilen"}
             </button>

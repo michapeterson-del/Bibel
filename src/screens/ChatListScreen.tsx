@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { useFlipNavigate } from "../lib/pageFlip";
 import type { ChatGespraech } from "../types";
 import { createChat, deleteChat, listChats } from "../lib/db/userDb";
+import { useConfirm } from "../lib/ConfirmContext";
 import Glyph from "../components/Glyphs";
 
 export default function ChatListScreen() {
   const navigate = useFlipNavigate();
+  const confirm = useConfirm();
   const [chats, setChats] = useState<ChatGespraech[]>([]);
 
   function refresh() {
@@ -42,9 +44,11 @@ export default function ChatListScreen() {
           </div>
           <button
             className="icon-btn"
-            onClick={(e) => {
+            onClick={async (e) => {
               e.stopPropagation();
-              if (confirm("Gespräch löschen?")) deleteChat(c.id).then(refresh);
+              if (await confirm("Gespräch löschen?", { destructive: true, confirmLabel: "Löschen" })) {
+                deleteChat(c.id).then(refresh);
+              }
             }}
           >
             <Glyph name="trash" size={17} />

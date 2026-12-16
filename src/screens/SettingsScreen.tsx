@@ -7,6 +7,7 @@ import { clearAllChats, clearFeedback, getCurrentStreakCount, kvGet, kvSet, list
 import { testConnection } from "../lib/ai/provider";
 import { listVoices, type ElevenLabsVoice } from "../lib/tts/elevenlabs";
 import { streakMelden } from "../lib/db/freundeApi";
+import { useConfirm } from "../lib/ConfirmContext";
 import Glyph from "../components/Glyphs";
 
 const PROVIDER_LABEL: Record<AiProvider, string> = {
@@ -41,6 +42,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 export default function SettingsScreen() {
   const { settings, update } = useSettings();
   const navigate = useFlipNavigate();
+  const confirm = useConfirm();
   const [apiKeyInput, setApiKeyInput] = useState("");
   const [savedKeyMasked, setSavedKeyMasked] = useState("");
   const [testMsg, setTestMsg] = useState("");
@@ -368,7 +370,7 @@ export default function SettingsScreen() {
         <button
           className="btn secondary"
           onClick={async () => {
-            if (confirm("Gesamten Gesprächsverlauf löschen?")) {
+            if (await confirm("Gesamten Gesprächsverlauf löschen?", { destructive: true, confirmLabel: "Löschen" })) {
               await clearAllChats();
               setDataMsg("Gesprächsverlauf gelöscht.");
             }
@@ -379,7 +381,7 @@ export default function SettingsScreen() {
         <button
           className="btn secondary"
           onClick={async () => {
-            if (confirm("Streak zurücksetzen?")) {
+            if (await confirm("Streak zurücksetzen?", { destructive: true, confirmLabel: "Zurücksetzen" })) {
               await resetStreak();
               setDataMsg("Streak zurückgesetzt.");
             }

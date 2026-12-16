@@ -5,6 +5,7 @@ import "./styles/global.css";
 import App from "./App.tsx";
 import { SettingsProvider } from "./lib/SettingsContext.tsx";
 import { VerseDetailProvider } from "./lib/VerseDetailContext.tsx";
+import { ConfirmProvider } from "./lib/ConfirmContext.tsx";
 import UpdatePrompt from "./components/UpdatePrompt.tsx";
 
 // iOS (Standalone-PWA) schrumpft beim Einblenden der Bildschirmtastatur nur
@@ -25,10 +26,12 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <HashRouter>
       <SettingsProvider>
-        <VerseDetailProvider>
-          <App />
-          <UpdatePrompt />
-        </VerseDetailProvider>
+        <ConfirmProvider>
+          <VerseDetailProvider>
+            <App />
+            <UpdatePrompt />
+          </VerseDetailProvider>
+        </ConfirmProvider>
       </SettingsProvider>
     </HashRouter>
   </StrictMode>

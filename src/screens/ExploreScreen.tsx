@@ -185,7 +185,7 @@ export default function ExploreScreen() {
 
       {busy && <DenktNachAnimation text="Amibel schreibt" />}
       {error && (
-        <div className="card" style={{ background: "var(--lila-bg)", color: "var(--lila-fg)" }}>
+        <div className="card" style={{ background: "var(--fehler-bg)", color: "var(--fehler-fg)" }}>
           {error}
           {error.includes("Einstellungen") && (
             <div style={{ marginTop: 8 }}>
