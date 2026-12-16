@@ -3,9 +3,10 @@ import { useFlipNavigate } from "../lib/pageFlip";
 import { useSettings } from "../lib/SettingsContext";
 import type { AiProvider } from "../types";
 import { decryptSecret, encryptSecret, maskSecret } from "../lib/crypto";
-import { clearAllChats, clearFeedback, kvGet, kvSet, listFeedback, resetStreak } from "../lib/db/userDb";
+import { clearAllChats, clearFeedback, getCurrentStreakCount, kvGet, kvSet, listFeedback, resetStreak } from "../lib/db/userDb";
 import { testConnection } from "../lib/ai/provider";
 import { listVoices, type ElevenLabsVoice } from "../lib/tts/elevenlabs";
+import { streakMelden } from "../lib/db/freundeApi";
 import Glyph from "../components/Glyphs";
 
 const PROVIDER_LABEL: Record<AiProvider, string> = {
@@ -328,6 +329,18 @@ export default function SettingsScreen() {
         </Row>
         <Row label="Freeze-Schutz">
           <input type="checkbox" checked={settings.streakFreezeAn} onChange={(e) => update({ streakFreezeAn: e.target.checked })} />
+        </Row>
+        <Row label="Streak für Freunde sichtbar">
+          <input
+            type="checkbox"
+            checked={settings.streakFuerFreundeSichtbar}
+            onChange={async (e) => {
+              const sichtbar = e.target.checked;
+              await update({ streakFuerFreundeSichtbar: sichtbar });
+              const streakTage = await getCurrentStreakCount();
+              streakMelden(streakTage, sichtbar).catch(() => {});
+            }}
+          />
         </Row>
         <Row label="Tageserinnerung">
           <input type="checkbox" checked={settings.tagesErinnerungAn} onChange={(e) => update({ tagesErinnerungAn: e.target.checked })} />

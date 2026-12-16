@@ -12,9 +12,10 @@ import {
   kontoErstellen,
   meinFortschritt,
   meinFotoUrl,
+  streakMelden,
 } from "../lib/db/freundeApi";
 import { getAllBooks, getBookByOsis } from "../lib/db/bibleDb";
-import { getLeseFortschritt } from "../lib/db/userDb";
+import { getCurrentStreakCount, getLeseFortschritt, getSettings } from "../lib/db/userDb";
 import FotoTeilenModal from "../components/FotoTeilenModal";
 import FotoStoryModal, { type FotoStoryEintrag } from "../components/FotoStoryModal";
 import FreundHinzufuegenModal from "../components/FreundHinzufuegenModal";
@@ -47,6 +48,7 @@ export default function FreundeScreen() {
   const [buecher, setBuecher] = useState<BookMeta[]>([]);
   const [meineStoryIndex, setMeineStoryIndex] = useState<number | null>(null);
   const [freundeStoryIndex, setFreundeStoryIndex] = useState<number | null>(null);
+  const [meinStreak, setMeinStreak] = useState(0);
 
   async function ladeAlles() {
     const k = await getMeinFreundeKonto();
@@ -62,6 +64,10 @@ export default function FreundeScreen() {
       setMeineFotos(fotos.filter((g) => g.foto_id));
       setFreundeFotos(freundeFotosGeladen);
       setBuecher(alleBuecher);
+
+      const [streakTage, einstellungen] = await Promise.all([getCurrentStreakCount(), getSettings()]);
+      setMeinStreak(streakTage);
+      streakMelden(streakTage, einstellungen.streakFuerFreundeSichtbar).catch(() => {});
     }
     const fortschritt = await getLeseFortschritt();
     if (fortschritt) {
@@ -218,6 +224,17 @@ export default function FreundeScreen() {
 
       {konto && (
         <>
+          {meinStreak > 0 && (
+            <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 14 }}>
+              <span style={{ color: "var(--gold)", display: "inline-flex" }}>
+                <Glyph name="flame" size={18} />
+              </span>
+              <p style={{ margin: 0, fontWeight: 600 }}>
+                Deine Streak: {meinStreak} {meinStreak === 1 ? "Tag" : "Tage"}
+              </p>
+            </div>
+          )}
+
           {(leseKontext || meineFotos.length > 0 || freundeFotos.length > 0) && (
             <div className="story-leiste">
               <div className="story-leiste-scroll">
@@ -344,8 +361,13 @@ export default function FreundeScreen() {
             >
               <div>
                 <p style={{ margin: 0, fontWeight: 600 }}>{f.name}</p>
-                <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-muted)" }}>
-                  {f.gelesenAnzahl} Kapitel gelesen
+                <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-muted)", display: "flex", alignItems: "center", gap: 10 }}>
+                  <span>{f.gelesenAnzahl} Kapitel gelesen</span>
+                  {f.streakTage !== null && f.streakTage > 0 && (
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+                      <Glyph name="flame" size={13} /> {f.streakTage}
+                    </span>
+                  )}
                 </p>
               </div>
               <span style={{ color: "var(--text-muted)" }}>›</span>
