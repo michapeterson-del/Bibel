@@ -924,9 +924,20 @@ async function sendeStatisch(req, res, pathname) {
     const info = await stat(dateipfad);
     if (!info.isFile()) throw new Error("kein File");
     const ext = path.extname(dateipfad).toLowerCase();
+    // Vite hasht nur Dateien unter /assets/ nach Inhalt (neuer Build = neuer
+    // Dateiname), die duerfen also unbegrenzt gecacht werden. Alles andere
+    // (allen voran index.html und der Service-Worker) behaelt bei jedem
+    // Deploy denselben Dateinamen - ohne "no-cache" liefert eine installierte
+    // PWA sonst nach einem Deploy ein gecachtes index.html mit Verweisen auf
+    // bereits geloeschte alte Asset-Hashes aus, was zu einem leeren weissen
+    // Bildschirm fuehrt.
+    const cacheControl = relativ.startsWith("/assets/")
+      ? "public, max-age=31536000, immutable"
+      : "no-cache";
     res.writeHead(200, {
       "Content-Type": MIME_TYPEN[ext] || "application/octet-stream",
       "Content-Length": info.size,
+      "Cache-Control": cacheControl,
     });
     if (req.method === "HEAD") {
       res.end();
