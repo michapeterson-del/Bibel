@@ -471,42 +471,42 @@ export default function ReaderScreen() {
         </div>
       </div>
 
-      <div style={{ display: "flex", gap: 8, marginTop: 10, alignItems: "center", flexWrap: "wrap" }}>
-        <button className="chip" onClick={vorlesenStarten} disabled={vorlesenStatus === "laedt"}>
+      <div className="chip-row" style={{ marginTop: 10, alignItems: "center" }}>
+        <button className="chip klein" onClick={vorlesenStarten} disabled={vorlesenStatus === "laedt"}>
           {vorlesenStatus === "laedt" && (
             <>
-              <Glyph name="refresh" size={15} className="spin" /> Bereitet vor…
+              <Glyph name="refresh" size={13} className="spin" /> Lädt…
             </>
           )}
           {vorlesenStatus === "spielt" && (
             <>
-              <Glyph name="pause" size={15} /> Pause
+              <Glyph name="pause" size={13} /> Pause
             </>
           )}
           {vorlesenStatus === "pausiert" && (
             <>
-              <Glyph name="play" size={15} /> Weiter
+              <Glyph name="play" size={13} /> Weiter
             </>
           )}
           {vorlesenStatus === "aus" && (
             <>
-              <Glyph name="speaker" /> Vorlesen
+              <Glyph name="speaker" size={13} /> Vorlesen
             </>
           )}
         </button>
         {vorlesenStatus !== "aus" && (
-          <button className="icon-btn" onClick={vorlesenStoppen} aria-label="Vorlesen stoppen">
-            <Glyph name="stop" size={15} />
+          <button className="icon-btn" onClick={vorlesenStoppen} aria-label="Vorlesen stoppen" style={{ minWidth: 36, minHeight: 36, padding: 6 }}>
+            <Glyph name="stop" size={13} />
           </button>
         )}
         {hatFreundeKonto && (
-          <button className="chip" onClick={() => setZeigeFreundeNotiz(true)}>
-            <Glyph name="share" /> Mit Freunden teilen
+          <button className="chip klein" onClick={() => setZeigeFreundeNotiz(true)}>
+            <Glyph name="share" size={13} /> Teilen
           </button>
         )}
         {hatFreundeKonto && (
-          <button className="chip" onClick={() => setZeigeFotoTeilen(true)}>
-            <Glyph name="camera" /> Foto teilen
+          <button className="chip klein" onClick={() => setZeigeFotoTeilen(true)}>
+            <Glyph name="camera" size={13} /> Foto
           </button>
         )}
       </div>

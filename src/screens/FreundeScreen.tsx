@@ -218,6 +218,47 @@ export default function FreundeScreen() {
 
       {konto && (
         <>
+          {(leseKontext || meineFotos.length > 0 || freundeFotos.length > 0) && (
+            <div className="story-leiste">
+              <div className="story-leiste-scroll">
+                {(leseKontext || meineFotos.length > 0) && (
+                  <button
+                    className="story-avatar-btn"
+                    onClick={() => {
+                      if (meineFotos.length > 0) setMeineStoryIndex(0);
+                      else setZeigeFotoTeilen(true);
+                    }}
+                    aria-label={meineFotos.length > 0 ? "Deine Fotos ansehen" : "Foto teilen"}
+                  >
+                    {meineFotos.length > 0 ? (
+                      <span className="story-avatar-ring">
+                        <img src={meinFotoUrl(meineFotos[0].foto_id!, konto.id)} alt="" />
+                      </span>
+                    ) : (
+                      <span className="story-avatar-ring story-avatar-ring--leer">
+                        <Glyph name="camera" size={22} />
+                      </span>
+                    )}
+                    <p className="story-avatar-label">Du</p>
+                  </button>
+                )}
+                {freundeFotos.slice(0, 10).map((f, i) => (
+                  <button
+                    key={`${f.owner_id}-${f.osis}-${f.kapitel}`}
+                    className="story-avatar-btn"
+                    onClick={() => setFreundeStoryIndex(i)}
+                    aria-label={`Foto von ${f.owner_name}, ${buchName(f.osis)} ${f.kapitel} ansehen`}
+                  >
+                    <span className="story-avatar-ring">
+                      <img src={freundFotoUrl(konto.id, f.owner_id, f.foto_id)} alt="" />
+                    </span>
+                    <p className="story-avatar-label">{f.owner_name}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {pushStatus === "aus" && (
             <div className="card" style={{ marginBottom: 14, background: "var(--gold-hell)", borderColor: "transparent" }}>
               <p style={{ marginTop: 0, fontWeight: 700, color: "var(--petrol)", display: "flex", alignItems: "center", gap: 6 }}>
@@ -284,34 +325,6 @@ export default function FreundeScreen() {
                 ) : (
                   <p style={{ margin: 0, color: "var(--text-muted)", fontSize: "0.85rem" }}>Noch keine Fotos geteilt.</p>
                 )}
-              </div>
-            </>
-          )}
-
-          {freundeFotos.length > 0 && (
-            <>
-              <h3 style={{ marginBottom: 8 }}>Fotos von Freunden</h3>
-              <div className="card" style={{ marginBottom: 20 }}>
-                <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 2 }}>
-                  {freundeFotos.slice(0, 10).map((f, i) => (
-                    <button
-                      key={`${f.owner_id}-${f.osis}-${f.kapitel}`}
-                      className="foto-thumb-btn"
-                      style={{ width: 72, flexShrink: 0 }}
-                      onClick={() => setFreundeStoryIndex(i)}
-                      aria-label={`Foto von ${f.owner_name}, ${buchName(f.osis)} ${f.kapitel} ansehen`}
-                    >
-                      <img
-                        src={freundFotoUrl(konto!.id, f.owner_id, f.foto_id)}
-                        alt={`${f.owner_name}: ${buchName(f.osis)} ${f.kapitel}`}
-                        style={{ width: 72, height: 72, objectFit: "cover", borderRadius: 10 }}
-                      />
-                      <p style={{ margin: "4px 0 0", fontSize: "0.68rem", color: "var(--text-muted)", textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                        {f.owner_name}
-                      </p>
-                    </button>
-                  ))}
-                </div>
               </div>
             </>
           )}
