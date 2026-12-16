@@ -10,6 +10,7 @@ import {
   freundFotoUrl,
   getMeinFreundeKonto,
   kontoErstellen,
+  lesegruppenListe,
   meinFortschritt,
   meinFotoUrl,
   streakMelden,
@@ -19,6 +20,7 @@ import { getCurrentStreakCount, getLeseFortschritt, getSettings } from "../lib/d
 import FotoTeilenModal from "../components/FotoTeilenModal";
 import FotoStoryModal, { type FotoStoryEintrag } from "../components/FotoStoryModal";
 import FreundHinzufuegenModal from "../components/FreundHinzufuegenModal";
+import LesegruppeErstellenModal from "../components/LesegruppeErstellenModal";
 import Glyph from "../components/Glyphs";
 import type {
   BookMeta,
@@ -26,6 +28,7 @@ import type {
   FreundesListeEintrag,
   FreundesSucheEintrag,
   FreundGelesenesKapitel,
+  LesegruppeEintrag,
   MeinFreundeKonto,
 } from "../types";
 
@@ -43,6 +46,8 @@ export default function FreundeScreen() {
   const [leseKontext, setLeseKontext] = useState<{ osis: string; kapitel: number; bookName: string } | null>(null);
   const [zeigeFotoTeilen, setZeigeFotoTeilen] = useState(false);
   const [zeigeFreundHinzufuegen, setZeigeFreundHinzufuegen] = useState(false);
+  const [zeigeGruppeErstellen, setZeigeGruppeErstellen] = useState(false);
+  const [gruppen, setGruppen] = useState<LesegruppeEintrag[]>([]);
   const [meineFotos, setMeineFotos] = useState<FreundGelesenesKapitel[]>([]);
   const [freundeFotos, setFreundeFotos] = useState<FreundeFotoFeedEintrag[]>([]);
   const [buecher, setBuecher] = useState<BookMeta[]>([]);
@@ -56,6 +61,7 @@ export default function FreundeScreen() {
     if (k) {
       setFreunde(await freundeListe());
       setAnfragen(await anfrageListe());
+      setGruppen(await lesegruppenListe());
       const [fotos, freundeFotosGeladen, alleBuecher] = await Promise.all([
         meinFortschritt(),
         freundeFotosListe(),
@@ -374,6 +380,35 @@ export default function FreundeScreen() {
             </div>
           ))}
 
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+            <h3 style={{ margin: 0 }}>Deine Lesegruppen</h3>
+            <button className="icon-btn" onClick={() => setZeigeGruppeErstellen(true)} aria-label="Lesegruppe erstellen">
+              <Glyph name="person-add" size={17} />
+            </button>
+          </div>
+          {gruppen.length === 0 && (
+            <p style={{ color: "var(--text-muted)" }}>
+              Noch keine Lesegruppe. Erstelle eine, damit mehrere Freunde zusammen sehen können, wer
+              was liest und teilt.
+            </p>
+          )}
+          {gruppen.map((g) => (
+            <div
+              key={g.id}
+              className="card"
+              style={{ marginBottom: 8, cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center" }}
+              onClick={() => navigate(`/freunde/gruppen/${g.id}`)}
+            >
+              <div>
+                <p style={{ margin: 0, fontWeight: 600 }}>{g.name}</p>
+                <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-muted)" }}>
+                  {g.mitgliederAnzahl} {g.mitgliederAnzahl === 1 ? "Mitglied" : "Mitglieder"}
+                </p>
+              </div>
+              <span style={{ color: "var(--text-muted)" }}>›</span>
+            </div>
+          ))}
+
           <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginTop: 16 }}>
             Deine Freunde sehen nur, welche Kapitel du gelesen hast und Notizen, die du bewusst
             dafür teilst. Deine privaten Stille-Zeit-Einträge (Gebet, Sorgen usw.) bleiben immer
@@ -398,6 +433,16 @@ export default function FreundeScreen() {
           onVerbunden={async () => {
             setFreunde(await freundeListe());
             setZeigeFreundHinzufuegen(false);
+          }}
+        />
+      )}
+
+      {zeigeGruppeErstellen && (
+        <LesegruppeErstellenModal
+          freunde={freunde}
+          onClose={() => setZeigeGruppeErstellen(false)}
+          onErstellt={(gruppe) => {
+            navigate(`/freunde/gruppen/${gruppe.id}`);
           }}
         />
       )}

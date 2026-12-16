@@ -17,8 +17,7 @@ export default function BookIntro() {
           if (e.propertyName === "opacity" && oeffnetSich) setFertig(true);
         }}
       >
-        <span className="book-intro-title">Amibel</span>
-        <span className="book-intro-subtitle">Die Bibel</span>
+        <span className="book-intro-title">Bibel</span>
         {!oeffnetSich && <span className="book-intro-hint">Zum Öffnen tippen</span>}
       </button>
     </div>

@@ -266,7 +266,7 @@ export default function ReaderScreen() {
     }
     navigator.mediaSession.metadata = new MediaMetadata({
       title: `${book.name_de} ${chapter}`,
-      artist: settings?.elevenlabsVoiceName ? `Amibel – ${settings.elevenlabsVoiceName}` : "Amibel liest vor",
+      artist: settings?.elevenlabsVoiceName ? `Bibel – ${settings.elevenlabsVoiceName}` : "Bibel liest vor",
     });
     navigator.mediaSession.playbackState = vorlesenStatus === "spielt" ? "playing" : "paused";
     navigator.mediaSession.setActionHandler("play", () => vorlesenStarten());

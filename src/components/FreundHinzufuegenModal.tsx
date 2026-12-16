@@ -78,7 +78,7 @@ export default function FreundHinzufuegenModal({ konto, onClose, onVerbunden }: 
   }
 
   async function codeTeilen() {
-    const text = `Lies mit mir in der Amibel-App Bibel! Mein Einladungscode: ${konto.einladungscode}`;
+    const text = `Lies mit mir in der Bibel-App! Mein Einladungscode: ${konto.einladungscode}`;
     if (navigator.share) {
       try {
         await navigator.share({ text });
