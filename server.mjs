@@ -444,6 +444,51 @@ async function freundFortschritt(res, origin, query) {
   sendeJson(res, 200, corsHeadersFreunde(origin), { gelesen: r.rows });
 }
 
+/** Eigene gelesene Kapitel inkl. eigener Fotos - im Unterschied zu
+ * freundFortschritt() ohne Freundschaftspruefung und ohne die
+ * Empfaenger-Einschraenkung (die regelt nur, wer ANDERE das Foto sehen,
+ * nicht ob man sein eigenes Foto selbst wiederfinden darf). */
+async function meinFortschritt(res, origin, query) {
+  const nutzerId = query.get("nutzerId");
+  if (!nutzerId) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("nutzerId ist erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  const r = await pool.query(
+    `SELECT osis, kapitel, gelesen_am, foto_id
+     FROM freunde_gelesen
+     WHERE nutzer_id = $1
+     ORDER BY gelesen_am DESC`,
+    [nutzerId]
+  );
+  sendeJson(res, 200, corsHeaders(origin), { gelesen: r.rows });
+}
+
+async function meinFoto(res, origin, query) {
+  const nutzerId = query.get("nutzerId");
+  const fotoId = query.get("fotoId");
+  if (!nutzerId || !fotoId) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("nutzerId und fotoId sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  const r = await pool.query("SELECT bild FROM freunde_fotos WHERE id = $1 AND nutzer_id = $2", [fotoId, nutzerId]);
+  if (r.rowCount === 0) {
+    res.writeHead(404, corsHeaders(origin));
+    res.end("Foto nicht gefunden.");
+    return;
+  }
+  res.writeHead(200, {
+    ...corsHeaders(origin),
+    "Content-Type": "image/jpeg",
+    "Cache-Control": "private, max-age=86400",
+  });
+  res.end(r.rows[0].bild);
+}
+
 async function freundFoto(res, origin, query) {
   const nutzerId = query.get("nutzerId");
   const freundId = query.get("freundId");
@@ -763,6 +808,8 @@ async function freundeRouten(req, res, origin, pathname, query) {
   if (unterpfad === "/verbinden" && req.method === "POST") return mitFreundVerbinden(req, res, origin);
   if (unterpfad === "/liste" && req.method === "GET") return freundeListe(res, origin, query);
   if (unterpfad === "/fortschritt" && req.method === "GET") return freundFortschritt(res, origin, query);
+  if (unterpfad === "/mein-fortschritt" && req.method === "GET") return meinFortschritt(res, origin, query);
+  if (unterpfad === "/mein-foto" && req.method === "GET") return meinFoto(res, origin, query);
   if (unterpfad === "/notizen" && req.method === "GET") return freundNotizen(res, origin, query);
   if (unterpfad === "/kapitel-gelesen" && req.method === "POST") return kapitelGelesenSetzen(req, res, origin);
   if (unterpfad === "/notiz" && req.method === "POST") return notizErstellen(req, res, origin);
