@@ -224,7 +224,7 @@ export default function FreundeScreen() {
           <button className="btn" style={{ width: "100%" }} onClick={kontoAnlegen} disabled={laedt}>
             {laedt ? "Lädt…" : "Konto anlegen"}
           </button>
-          {fehler && <p style={{ color: "var(--lila-fg)", marginTop: 8 }}>{fehler}</p>}
+          {fehler && <p style={{ color: "var(--fehler-fg)", marginTop: 8 }}>{fehler}</p>}
         </div>
       )}
 
@@ -294,7 +294,7 @@ export default function FreundeScreen() {
               <button className="chip" onClick={pushAktivieren} disabled={pushLaedt}>
                 {pushLaedt ? "…" : "Jetzt aktivieren"}
               </button>
-              {pushFehler && <p style={{ color: "var(--lila-fg)", marginTop: 8 }}>{pushFehler}</p>}
+              {pushFehler && <p style={{ color: "var(--fehler-fg)", marginTop: 8 }}>{pushFehler}</p>}
             </div>
           )}
 

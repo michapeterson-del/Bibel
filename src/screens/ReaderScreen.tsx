@@ -495,6 +495,8 @@ export default function ReaderScreen() {
           )}
         </button>
         {vorlesenStatus !== "aus" && (
+          // Bewusst 36px statt 44px (muss neben den anderen Vorlesen-Chips in
+          // eine Zeile passen), liegt ueber dem HIG-Mindestmass von 28px.
           <button className="icon-btn" onClick={vorlesenStoppen} aria-label="Vorlesen stoppen" style={{ minWidth: 36, minHeight: 36, padding: 6 }}>
             <Glyph name="stop" size={13} />
           </button>
@@ -511,7 +513,7 @@ export default function ReaderScreen() {
         )}
       </div>
       {vorlesenFehler && (
-        <p style={{ color: "var(--lila-fg)", fontSize: "0.82rem", marginTop: 4 }}>
+        <p style={{ color: "var(--fehler-fg)", fontSize: "0.82rem", marginTop: 4 }}>
           {vorlesenFehler}
           {vorlesenFehler.includes("Einstellungen") && (
             <>

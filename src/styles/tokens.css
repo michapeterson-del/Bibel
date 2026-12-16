@@ -34,7 +34,11 @@
   --blau-bg: #ABC6E4; --blau-fg: #173E69;
   --blau-weich-bg: #B0D2E8; --blau-weich-fg: #134667;
   --salbei-bg: #B2D2C2; --salbei-fg: #254836;
-  --lila-bg: #D3B4CC; --lila-fg: #532A4A;
+  /* Eigene Fehler-/Gefahren-Farbe (Fehlermeldungen, "Loeschen"/"Verlassen",
+     falsche Quiz-Antwort, "Spion"-Enttarnung) - bewusst getrennt von der frei
+     waehlbaren Markierungsfarbe "Lila" (apple-design-Skill: eine Farbe = eine
+     Bedeutung), auch wenn der Farbton selbst unveraendert blieb. */
+  --fehler-bg: #D3B4CC; --fehler-fg: #532A4A;
 
   --chip-active-bg: var(--gold);
   --chip-active-fg: var(--petrol);
@@ -92,7 +96,7 @@
     --border: rgba(201, 162, 39, 0.3);
     --text: #E8D8B0;
     --text-2: #E8D8B0;
-    --text-muted: #C2A0A6;
+    --text-muted: #E0C6CA; /* 7.17:1 auf --card #652232 (vorher 4.85:1) */
 
     --creme-bg: #3A3123; --creme-fg: #E8C795;
     --bibel-bg: #3A3820; --bibel-fg: #E4E2AE;
@@ -108,7 +112,7 @@
     --blau-bg: #3A2015; --blau-fg: #E6A878;
     --blau-weich-bg: #2E2415; --blau-weich-fg: #D9B98A;
     --salbei-bg: #1F2D26; --salbei-fg: #A6CDB6;
-    --lila-bg: #2E1F2C; --lila-fg: #D3A6CA;
+    --fehler-bg: #2E1F2C; --fehler-fg: #D3A6CA;
 
     --chip-active-bg: var(--gold);
     --chip-active-fg: var(--petrol);
@@ -140,7 +144,7 @@
   --border: rgba(201, 162, 39, 0.3);
   --text: #E8D8B0;
   --text-2: #E8D8B0;
-  --text-muted: #C2A0A6;
+  --text-muted: #E0C6CA; /* 7.17:1 auf --card #652232 (vorher 4.85:1) */
 
   --creme-bg: #3A3123; --creme-fg: #E8C795;
   --bibel-bg: #3A3820; --bibel-fg: #E4E2AE;
@@ -153,7 +157,7 @@
   --blau-bg: #3A2015; --blau-fg: #E6A878;
   --blau-weich-bg: #2E2415; --blau-weich-fg: #D9B98A;
   --salbei-bg: #1F2D26; --salbei-fg: #A6CDB6;
-  --lila-bg: #2E1F2C; --lila-fg: #D3A6CA;
+  --fehler-bg: #2E1F2C; --fehler-fg: #D3A6CA;
 
   --chip-active-bg: var(--gold);
   --chip-active-fg: var(--petrol);

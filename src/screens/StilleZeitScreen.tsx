@@ -4,6 +4,7 @@ import { useFlipNavigate } from "../lib/pageFlip";
 import type { BookMeta } from "../types";
 import { getBookByOsis } from "../lib/db/bibleDb";
 import { deleteStilleZeit, getStilleZeit, saveStilleZeit, updateStilleZeit } from "../lib/db/userDb";
+import { useConfirm } from "../lib/ConfirmContext";
 import Header from "../components/Header";
 
 const ICH_SUCHE = [
@@ -43,6 +44,7 @@ function Feld({
 export default function StilleZeitScreen() {
   const { osis: osisParam, kapitel: kapitelParam, id } = useParams();
   const navigate = useFlipNavigate();
+  const confirm = useConfirm();
   const location = useLocation();
   const naechstesKapitel = (location.state as { naechstesKapitel?: { osis: string; chapter: number } } | null)
     ?.naechstesKapitel;
@@ -107,7 +109,7 @@ export default function StilleZeitScreen() {
 
   async function loeschen() {
     if (!id) return;
-    if (!confirm("Diesen Stille-Zeit-Eintrag wirklich löschen?")) return;
+    if (!(await confirm("Diesen Stille-Zeit-Eintrag wirklich löschen?", { destructive: true, confirmLabel: "Löschen" }))) return;
     await deleteStilleZeit(id);
     navigate("/stillezeit", { replace: true });
   }

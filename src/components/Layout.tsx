@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import VerseDetailModal from "./VerseDetailModal";
+import ConfirmModal from "./ConfirmModal";
 import NavIcon from "./NavIcons";
 import { flipPage, hauptbereichRef } from "../lib/pageFlip";
 
@@ -54,6 +55,7 @@ export default function Layout() {
         ))}
       </nav>
       <VerseDetailModal />
+      <ConfirmModal />
     </div>
   );
 }

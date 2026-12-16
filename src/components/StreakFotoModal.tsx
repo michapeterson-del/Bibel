@@ -75,7 +75,7 @@ export default function StreakFotoModal({
               alt="Vorschau"
               style={{ width: "100%", borderRadius: 12, marginBottom: 10, maxHeight: 320, objectFit: "cover" }}
             />
-            {fehler && <p style={{ color: "var(--lila-fg)", marginBottom: 8 }}>{fehler}</p>}
+            {fehler && <p style={{ color: "var(--fehler-fg)", marginBottom: 8 }}>{fehler}</p>}
             <div style={{ display: "flex", gap: 8 }}>
               <button className="chip" onClick={() => inputRef.current?.click()} disabled={laedt}>
                 Neues Foto
@@ -87,7 +87,7 @@ export default function StreakFotoModal({
           </>
         ) : (
           <>
-            {fehler && <p style={{ color: "var(--lila-fg)", marginBottom: 8 }}>{fehler}</p>}
+            {fehler && <p style={{ color: "var(--fehler-fg)", marginBottom: 8 }}>{fehler}</p>}
             <button className="btn" style={{ width: "100%" }} onClick={() => inputRef.current?.click()}>
               Kamera öffnen
             </button>

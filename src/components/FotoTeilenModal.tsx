@@ -206,7 +206,7 @@ export default function FotoTeilenModal({
                   />
                   <Glyph name="bell" size={16} /> Benachrichtigen
                 </label>
-                {fehler && <p style={{ color: "var(--lila-fg)", marginBottom: 8 }}>{fehler}</p>}
+                {fehler && <p style={{ color: "var(--fehler-fg)", marginBottom: 8 }}>{fehler}</p>}
                 <div style={{ display: "flex", gap: 8 }}>
                   <button className="chip" onClick={() => inputRef.current?.click()} disabled={laedt}>
                     Neues Foto
@@ -218,7 +218,7 @@ export default function FotoTeilenModal({
               </>
             ) : (
               <>
-                {fehler && <p style={{ color: "var(--lila-fg)", marginBottom: 8 }}>{fehler}</p>}
+                {fehler && <p style={{ color: "var(--fehler-fg)", marginBottom: 8 }}>{fehler}</p>}
                 <button className="btn" style={{ width: "100%" }} onClick={() => inputRef.current?.click()}>
                   Kamera öffnen
                 </button>

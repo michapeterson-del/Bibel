@@ -166,7 +166,7 @@ export default function ChatScreen() {
           </div>
         )}
         {error && (
-          <div className="card" style={{ background: "var(--lila-bg)", color: "var(--lila-fg)", marginBottom: 10 }}>
+          <div className="card" style={{ background: "var(--fehler-bg)", color: "var(--fehler-fg)", marginBottom: 10 }}>
             {error}
             {error.includes("Einstellungen") && (
               <div style={{ marginTop: 8 }}>

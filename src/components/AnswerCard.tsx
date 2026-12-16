@@ -91,7 +91,7 @@ export default function AnswerCard({ antwort }: { antwort: AiAntwort }) {
       )}
 
       {antwort.warnung && (
-        <p style={{ fontSize: "0.8rem", color: "var(--lila-fg)", marginTop: 8, display: "flex", alignItems: "center", gap: 6 }}>
+        <p style={{ fontSize: "0.8rem", color: "var(--fehler-fg)", marginTop: 8, display: "flex", alignItems: "center", gap: 6 }}>
           <Glyph name="warning" size={14} /> {antwort.warnung}
         </p>
       )}

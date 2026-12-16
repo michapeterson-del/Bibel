@@ -350,8 +350,8 @@ export default function SpionScreen() {
           <button className="btn" onClick={() => setAufgedeckt(true)}>Antippen zum Anzeigen</button>
         ) : (
           <>
-            <div className="card" style={{ background: istSpion ? "var(--lila-bg)" : "var(--bibel-bg)", padding: 24 }}>
-              <p style={{ fontSize: "1.5rem", fontWeight: 700, color: istSpion ? "var(--lila-fg)" : "var(--bibel-fg)", margin: 0 }}>
+            <div className="card" style={{ background: istSpion ? "var(--fehler-bg)" : "var(--bibel-bg)", padding: 24 }}>
+              <p style={{ fontSize: "1.5rem", fontWeight: 700, color: istSpion ? "var(--fehler-fg)" : "var(--bibel-fg)", margin: 0 }}>
                 {istSpion ? "🕵️ Du bist der Spion!" : runde.wort}
               </p>
             </div>
@@ -421,11 +421,11 @@ export default function SpionScreen() {
               ✔ Der Spion wurde per Abstimmung enttarnt ({verdaechtiger}).
             </p>
           ) : verdaechtiger ? (
-            <p style={{ fontWeight: 700, color: "var(--lila-fg)" }}>
+            <p style={{ fontWeight: 700, color: "var(--fehler-fg)" }}>
               ✖ NICHT enttarnt: Die Gruppe wählte {verdaechtiger} - das war der FALSCHE. Der Spion blieb unerkannt.
             </p>
           ) : (
-            <p style={{ fontWeight: 700, color: "var(--lila-fg)" }}>
+            <p style={{ fontWeight: 700, color: "var(--fehler-fg)" }}>
               ✖ Erneuter Gleichstand in der Stichwahl - keine eindeutige Enttarnung. Der Spion blieb unerkannt.
             </p>
           )}
