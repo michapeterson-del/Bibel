@@ -719,25 +719,25 @@ async function fotoLoeschen(req, res, origin) {
   try {
     eingang = await leseJson(req);
   } catch {
-    res.writeHead(400, corsHeaders(origin));
+    res.writeHead(400, corsHeadersFreunde(origin));
     res.end("Ungueltiges JSON");
     return;
   }
   const nutzerId = String(eingang?.nutzerId ?? "").trim();
   const fotoId = String(eingang?.fotoId ?? "").trim();
   if (!nutzerId || !fotoId) {
-    res.writeHead(400, corsHeaders(origin));
+    res.writeHead(400, corsHeadersFreunde(origin));
     res.end("nutzerId und fotoId sind erforderlich");
     return;
   }
   await stelleSchemaSicher();
   const r = await pool.query("DELETE FROM freunde_fotos WHERE id = $1 AND nutzer_id = $2", [fotoId, nutzerId]);
   if (r.rowCount === 0) {
-    res.writeHead(404, corsHeaders(origin));
+    res.writeHead(404, corsHeadersFreunde(origin));
     res.end("Foto nicht gefunden oder nicht dein eigenes.");
     return;
   }
-  sendeJson(res, 200, corsHeaders(origin), { ok: true });
+  sendeJson(res, 200, corsHeadersFreunde(origin), { ok: true });
 }
 
 async function fotoHochladen(req, res, origin) {
