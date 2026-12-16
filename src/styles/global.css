@@ -541,13 +541,6 @@ input[type="text"], input[type="search"], input[type="password"], input[type="nu
   color: var(--gold-hell);
   letter-spacing: 0.02em;
 }
-.book-intro-subtitle {
-  font-family: var(--font-serif);
-  font-size: 0.95rem;
-  color: var(--gold);
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-}
 .book-intro-hint {
   margin-top: 18px;
   font-family: var(--font-sans);

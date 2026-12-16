@@ -6,7 +6,7 @@ export default function ComingSoonScreen({ titel }: { titel: string }) {
       </div>
       <div className="card">
         <p style={{ margin: 0 }}>
-          {titel} ist in dieser ersten Ausbaustufe von Amibel-Web noch nicht enthalten. Lesen,
+          {titel} ist in dieser ersten Ausbaustufe von Bibel Web noch nicht enthalten. Lesen,
           Suchen, Lesezeichen, KI-Chat und Erforschen funktionieren bereits vollständig – {titel}{" "}
           folgt in einer der nächsten Ausbaustufen.
         </p>

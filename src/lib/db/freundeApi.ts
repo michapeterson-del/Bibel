@@ -12,6 +12,8 @@ import type {
   FreundesSucheEintrag,
   FreundGelesenesKapitel,
   FreundNotiz,
+  LesegruppeDetail,
+  LesegruppeEintrag,
   MeinFreundeKonto,
 } from "../../types";
 import { kvGet, kvSet } from "./userDb";
@@ -156,6 +158,63 @@ export async function freundeFotosListe(): Promise<FreundeFotoFeedEintrag[]> {
   if (!res.ok) throw new Error(await leseFehler(res));
   const data = (await res.json()) as { fotos: FreundeFotoFeedEintrag[] };
   return data.fotos;
+}
+
+// ---------- Lesegruppen: echter gemeinsamer Raum (Server), nicht zu
+// verwechseln mit der rein lokalen "Gruppe" weiter unten (nur eine
+// gespeicherte Freundesauswahl fuers Foto-Teilen auf diesem Geraet). ----
+
+export async function lesegruppeErstellen(name: string, mitgliederIds: string[]): Promise<LesegruppeEintrag> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) throw new Error("Kein Freunde-Konto");
+  const res = await fetch("/api/freunde/lesegruppe-erstellen", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nutzerId: mein.id, name, mitgliederIds }),
+  });
+  if (!res.ok) throw new Error(await leseFehler(res));
+  const data = (await res.json()) as { id: string; name: string };
+  return { id: data.id, name: data.name, mitgliederAnzahl: mitgliederIds.length + 1 };
+}
+
+export async function lesegruppenListe(): Promise<LesegruppeEintrag[]> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) return [];
+  const res = await fetch(`/api/freunde/lesegruppen?nutzerId=${encodeURIComponent(mein.id)}`);
+  if (!res.ok) throw new Error(await leseFehler(res));
+  const data = (await res.json()) as { gruppen: LesegruppeEintrag[] };
+  return data.gruppen;
+}
+
+export async function lesegruppeDetails(gruppeId: string): Promise<LesegruppeDetail> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) throw new Error("Kein Freunde-Konto");
+  const res = await fetch(
+    `/api/freunde/lesegruppe?nutzerId=${encodeURIComponent(mein.id)}&gruppeId=${encodeURIComponent(gruppeId)}`
+  );
+  if (!res.ok) throw new Error(await leseFehler(res));
+  return res.json();
+}
+
+export async function lesegruppeMitgliedHinzufuegen(gruppeId: string, mitgliedId: string): Promise<void> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) throw new Error("Kein Freunde-Konto");
+  const res = await fetch("/api/freunde/lesegruppe-mitglied", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nutzerId: mein.id, gruppeId, mitgliedId }),
+  });
+  if (!res.ok) throw new Error(await leseFehler(res));
+}
+
+export async function lesegruppeVerlassen(gruppeId: string): Promise<void> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) return;
+  await fetch("/api/freunde/lesegruppe-verlassen", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nutzerId: mein.id, gruppeId }),
+  });
 }
 
 /** Eigene gelesene Kapitel inkl. eigener Fotos - fuer die "Meine Fotos"-
