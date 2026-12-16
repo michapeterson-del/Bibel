@@ -10,6 +10,8 @@ import { buildVersKontext } from "../lib/ai/versKontext";
 import { getBookByOsis } from "../lib/db/bibleDb";
 import AnswerCard from "../components/AnswerCard";
 import Header from "../components/Header";
+import Glyph from "../components/Glyphs";
+import DenktNachAnimation from "../components/DenktNachAnimation";
 
 export default function ChatScreen() {
   const { id } = useParams();
@@ -158,7 +160,11 @@ export default function ChatScreen() {
             <div key={m.id} className="msg assistant">{m.text}</div>
           )
         )}
-        {busy && <div className="msg assistant">Amibel denkt nach…</div>}
+        {busy && (
+          <div className="msg assistant">
+            <DenktNachAnimation />
+          </div>
+        )}
         {error && (
           <div className="card" style={{ background: "var(--lila-bg)", color: "var(--lila-fg)", marginBottom: 10 }}>
             {error}
@@ -181,7 +187,9 @@ export default function ChatScreen() {
           onKeyDown={(e) => e.key === "Enter" && handleSend()}
           disabled={busy}
         />
-        <button className="btn send" onClick={handleSend} disabled={busy || !input.trim()}>➤</button>
+        <button className="btn send" onClick={handleSend} disabled={busy || !input.trim()} aria-label="Senden">
+          <Glyph name="send" size={18} />
+        </button>
       </div>
     </div>
   );
