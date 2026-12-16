@@ -233,6 +233,16 @@ export interface FreundNotiz {
   erstellt_am: string;
 }
 
+/** Ein Eintrag im zusammengefassten Foto-Feed ueber alle Freunde hinweg. */
+export interface FreundeFotoFeedEintrag {
+  osis: string;
+  kapitel: number;
+  gelesen_am: string;
+  foto_id: string;
+  owner_id: string;
+  owner_name: string;
+}
+
 export interface FotoAnsicht {
   id: string;
   name: string;

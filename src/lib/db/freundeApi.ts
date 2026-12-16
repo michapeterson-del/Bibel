@@ -7,6 +7,7 @@ import type {
   FotoAnsicht,
   FotoEmpfaengerInfo,
   FotoReaktion,
+  FreundeFotoFeedEintrag,
   FreundesListeEintrag,
   FreundesSucheEintrag,
   FreundGelesenesKapitel,
@@ -130,6 +131,21 @@ export async function freundFortschritt(freundId: string): Promise<FreundGelesen
   if (!res.ok) throw new Error(await leseFehler(res));
   const data = (await res.json()) as { gelesen: FreundGelesenesKapitel[] };
   return data.gelesen;
+}
+
+export function freundFotoUrl(nutzerId: string, freundId: string, fotoId: string): string {
+  return `/api/freunde/foto?nutzerId=${encodeURIComponent(nutzerId)}&freundId=${encodeURIComponent(freundId)}&fotoId=${encodeURIComponent(fotoId)}`;
+}
+
+/** Zusammengefasster Foto-Feed ueber alle Freunde hinweg, statt jeden
+ * einzeln aufsuchen zu muessen - neueste zuerst. */
+export async function freundeFotosListe(): Promise<FreundeFotoFeedEintrag[]> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) return [];
+  const res = await fetch(`/api/freunde/freunde-fotos?nutzerId=${encodeURIComponent(mein.id)}`);
+  if (!res.ok) throw new Error(await leseFehler(res));
+  const data = (await res.json()) as { fotos: FreundeFotoFeedEintrag[] };
+  return data.fotos;
 }
 
 /** Eigene gelesene Kapitel inkl. eigener Fotos - fuer die "Meine Fotos"-

@@ -5,7 +5,9 @@ import {
   anfrageAnnehmen,
   anfrageListe,
   benachrichtigungenAktivieren,
+  freundeFotosListe,
   freundeListe,
+  freundFotoUrl,
   getMeinFreundeKonto,
   kontoErstellen,
   meinFortschritt,
@@ -17,7 +19,14 @@ import FotoTeilenModal from "../components/FotoTeilenModal";
 import FotoStoryModal, { type FotoStoryEintrag } from "../components/FotoStoryModal";
 import FreundHinzufuegenModal from "../components/FreundHinzufuegenModal";
 import Glyph from "../components/Glyphs";
-import type { BookMeta, FreundesListeEintrag, FreundesSucheEintrag, FreundGelesenesKapitel, MeinFreundeKonto } from "../types";
+import type {
+  BookMeta,
+  FreundeFotoFeedEintrag,
+  FreundesListeEintrag,
+  FreundesSucheEintrag,
+  FreundGelesenesKapitel,
+  MeinFreundeKonto,
+} from "../types";
 
 export default function FreundeScreen() {
   const navigate = useFlipNavigate();
@@ -34,8 +43,10 @@ export default function FreundeScreen() {
   const [zeigeFotoTeilen, setZeigeFotoTeilen] = useState(false);
   const [zeigeFreundHinzufuegen, setZeigeFreundHinzufuegen] = useState(false);
   const [meineFotos, setMeineFotos] = useState<FreundGelesenesKapitel[]>([]);
+  const [freundeFotos, setFreundeFotos] = useState<FreundeFotoFeedEintrag[]>([]);
   const [buecher, setBuecher] = useState<BookMeta[]>([]);
   const [meineStoryIndex, setMeineStoryIndex] = useState<number | null>(null);
+  const [freundeStoryIndex, setFreundeStoryIndex] = useState<number | null>(null);
 
   async function ladeAlles() {
     const k = await getMeinFreundeKonto();
@@ -43,8 +54,13 @@ export default function FreundeScreen() {
     if (k) {
       setFreunde(await freundeListe());
       setAnfragen(await anfrageListe());
-      const [fotos, alleBuecher] = await Promise.all([meinFortschritt(), getAllBooks()]);
+      const [fotos, freundeFotosGeladen, alleBuecher] = await Promise.all([
+        meinFortschritt(),
+        freundeFotosListe(),
+        getAllBooks(),
+      ]);
       setMeineFotos(fotos.filter((g) => g.foto_id));
+      setFreundeFotos(freundeFotosGeladen);
       setBuecher(alleBuecher);
     }
     const fortschritt = await getLeseFortschritt();
@@ -150,6 +166,17 @@ export default function FreundeScreen() {
         titel: `${buchName(g.osis)} ${g.kapitel}`,
         datum: g.gelesen_am,
         ownerId: konto.id,
+      }))
+    : [];
+
+  const freundeStoryEintraege: FotoStoryEintrag[] = konto
+    ? freundeFotos.map((f) => ({
+        fotoId: f.foto_id,
+        imageUrl: freundFotoUrl(konto.id, f.owner_id, f.foto_id),
+        titel: `${buchName(f.osis)} ${f.kapitel}`,
+        untertitel: f.owner_name,
+        datum: f.gelesen_am,
+        ownerId: f.owner_id,
       }))
     : [];
 
@@ -261,6 +288,34 @@ export default function FreundeScreen() {
             </>
           )}
 
+          {freundeFotos.length > 0 && (
+            <>
+              <h3 style={{ marginBottom: 8 }}>Fotos von Freunden</h3>
+              <div className="card" style={{ marginBottom: 20 }}>
+                <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 2 }}>
+                  {freundeFotos.slice(0, 10).map((f, i) => (
+                    <button
+                      key={`${f.owner_id}-${f.osis}-${f.kapitel}`}
+                      className="foto-thumb-btn"
+                      style={{ width: 72, flexShrink: 0 }}
+                      onClick={() => setFreundeStoryIndex(i)}
+                      aria-label={`Foto von ${f.owner_name}, ${buchName(f.osis)} ${f.kapitel} ansehen`}
+                    >
+                      <img
+                        src={freundFotoUrl(konto!.id, f.owner_id, f.foto_id)}
+                        alt={`${f.owner_name}: ${buchName(f.osis)} ${f.kapitel}`}
+                        style={{ width: 72, height: 72, objectFit: "cover", borderRadius: 10 }}
+                      />
+                      <p style={{ margin: "4px 0 0", fontSize: "0.68rem", color: "var(--text-muted)", textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        {f.owner_name}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
           <h3 style={{ marginBottom: 8 }}>Deine Freunde</h3>
           {freunde.length === 0 && (
             <p style={{ color: "var(--text-muted)" }}>
@@ -319,6 +374,15 @@ export default function FreundeScreen() {
           meinId={konto?.id ?? ""}
           onClose={() => setMeineStoryIndex(null)}
           onDeleted={(fotoId) => setMeineFotos((prev) => prev.filter((g) => g.foto_id !== fotoId))}
+        />
+      )}
+
+      {freundeStoryIndex !== null && (
+        <FotoStoryModal
+          eintraege={freundeStoryEintraege}
+          startIndex={freundeStoryIndex}
+          meinId={konto?.id ?? ""}
+          onClose={() => setFreundeStoryIndex(null)}
         />
       )}
     </div>
