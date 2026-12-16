@@ -1,4 +1,4 @@
-/* Amibel Design-System: Petrol/Gold als Markenfarben fuer Flaechen,
+/* Amibel Design-System: Bordeaux/Gold als Markenfarben fuer Flaechen,
    Navigation und Bedienelemente; die bestehenden Bedeutungsfarben
    (Markierungen, Belegstufen, Chat-Bubbles) bleiben bewusst unveraendert,
    da dort Farbe = Bedeutung gilt und eine Reduktion auf zwei Farben
@@ -9,18 +9,18 @@
   color-scheme: light;
 
   /* Markenfarben */
-  --petrol: #0F4C4C;
-  --petrol-hell: #1A6363;
+  --petrol: #5B1A2B;
+  --petrol-hell: #7A2B3E;
   --gold: #C9A227;
   --gold-hell: #E8D8B0;
 
   /* Grundflaechen */
   --bg: #FAF6EE;
   --card: #FFFFFF;
-  --border: rgba(15, 76, 76, 0.16);
-  --text: #0F4C4C;
-  --text-2: #1A6363;
-  --text-muted: #5C7A78;
+  --border: rgba(91, 26, 43, 0.16);
+  --text: #5B1A2B;
+  --text-2: #7A2B3E;
+  --text-muted: #8A5C64;
 
   /* Bedeutungsfarben (bg/fg-Paare) */
   --creme-bg: #F0D7B5; --creme-fg: #6C420A;
@@ -53,9 +53,9 @@
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 20px;
-  --shadow-card: 0 1px 3px rgba(15, 76, 76, 0.1), 0 1px 2px rgba(15, 76, 76, 0.07);
-  --shadow-btn: 0 1px 2px rgba(15, 76, 76, 0.12), 0 2px 6px rgba(15, 76, 76, 0.1);
-  --shadow-btn-active: 0 1px 1px rgba(15, 76, 76, 0.1);
+  --shadow-card: 0 1px 3px rgba(91, 26, 43, 0.1), 0 1px 2px rgba(91, 26, 43, 0.07);
+  --shadow-btn: 0 1px 2px rgba(91, 26, 43, 0.12), 0 2px 6px rgba(91, 26, 43, 0.1);
+  --shadow-btn-active: 0 1px 1px rgba(91, 26, 43, 0.1);
 
   /* Motion (Apple HIG / SwiftUI-Core-Animation-Defaults, siehe apple-design-Skill) */
   --ease-default: cubic-bezier(0.25, 0.1, 0.25, 1);
@@ -82,13 +82,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --petrol: #0F4C4C;
-    --petrol-hell: #1A6363;
+    --petrol: #5B1A2B;
+    --petrol-hell: #7A2B3E;
     --gold: #C9A227;
     --gold-hell: #E8D8B0;
 
-    --bg: linear-gradient(180deg, #0A2626 0%, #123B3B 100%);
-    --card: #123B3B;
+    --bg: linear-gradient(180deg, #2E0D16 0%, #4A1522 100%);
+    --card: #4A1522;
     --border: rgba(201, 162, 39, 0.3);
     --text: #E8D8B0;
     --text-2: #E8D8B0;
@@ -113,12 +113,12 @@
     --chip-active-bg: var(--gold);
     --chip-active-fg: var(--petrol);
     --chip-active-border: transparent;
-    --nav-bg: #0A2626;
+    --nav-bg: #2E0D16;
     --nav-border: rgba(201, 162, 39, 0.35);
     --nav-fg: #CFE0DD;
     --nav-active-bg: transparent;
     --nav-active-fg: var(--gold);
-    --glass-bg: rgba(10, 38, 38, 0.72);
+    --glass-bg: rgba(46, 13, 22, 0.72);
 
     --papier-bg-1: #2B2213;
     --papier-bg-2: #1E160B;
@@ -130,13 +130,13 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --petrol: #0F4C4C;
-  --petrol-hell: #1A6363;
+  --petrol: #5B1A2B;
+  --petrol-hell: #7A2B3E;
   --gold: #C9A227;
   --gold-hell: #E8D8B0;
 
-  --bg: linear-gradient(180deg, #0A2626 0%, #123B3B 100%);
-  --card: #123B3B;
+  --bg: linear-gradient(180deg, #2E0D16 0%, #4A1522 100%);
+  --card: #4A1522;
   --border: rgba(201, 162, 39, 0.3);
   --text: #E8D8B0;
   --text-2: #E8D8B0;
@@ -158,12 +158,12 @@
   --chip-active-bg: var(--gold);
   --chip-active-fg: var(--petrol);
   --chip-active-border: transparent;
-  --nav-bg: #0A2626;
+  --nav-bg: #2E0D16;
   --nav-border: rgba(201, 162, 39, 0.35);
   --nav-fg: #CFE0DD;
   --nav-active-bg: transparent;
   --nav-active-fg: var(--gold);
-  --glass-bg: rgba(10, 38, 38, 0.72);
+  --glass-bg: rgba(46, 13, 22, 0.72);
 
   --papier-bg-1: #2B2213;
   --papier-bg-2: #1E160B;
