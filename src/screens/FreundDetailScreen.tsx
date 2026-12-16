@@ -4,6 +4,7 @@ import { useFlipNavigate } from "../lib/pageFlip";
 import { freundeListe, freundFortschritt, freundNotizen, getMeinFreundeKonto } from "../lib/db/freundeApi";
 import { getAllBooks } from "../lib/db/bibleDb";
 import Glyph from "../components/Glyphs";
+import FotoStoryModal, { type FotoStoryEintrag } from "../components/FotoStoryModal";
 import type { BookMeta, FreundGelesenesKapitel, FreundNotiz } from "../types";
 
 export default function FreundDetailScreen() {
@@ -16,6 +17,7 @@ export default function FreundDetailScreen() {
   const [meinId, setMeinId] = useState<string | null>(null);
   const [fehler, setFehler] = useState("");
   const [geladen, setGeladen] = useState(false);
+  const [storyIndex, setStoryIndex] = useState<number | null>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -62,6 +64,13 @@ export default function FreundDetailScreen() {
   if (!geladen) return <p>Lädt…</p>;
 
   const fotos = gelesen.filter((g): g is FreundGelesenesKapitel & { foto_id: string } => !!g.foto_id);
+  const storyEintraege: FotoStoryEintrag[] = fotos.map((g) => ({
+    fotoId: g.foto_id,
+    imageUrl: fotoUrl(g.foto_id),
+    titel: `${buchName(g.osis)} ${g.kapitel}`,
+    untertitel: name,
+    datum: g.gelesen_am,
+  }));
 
   return (
     <div>
@@ -88,8 +97,13 @@ export default function FreundDetailScreen() {
             <Glyph name="camera" size={20} /> Fotos
           </h3>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 16 }}>
-            {fotos.map((g) => (
-              <div key={`${g.osis}-${g.kapitel}`}>
+            {fotos.map((g, i) => (
+              <button
+                key={`${g.osis}-${g.kapitel}`}
+                className="foto-thumb-btn"
+                onClick={() => setStoryIndex(i)}
+                aria-label={`Foto ${buchName(g.osis)} ${g.kapitel} ansehen`}
+              >
                 <img
                   src={fotoUrl(g.foto_id)}
                   alt={`${buchName(g.osis)} ${g.kapitel}`}
@@ -98,10 +112,14 @@ export default function FreundDetailScreen() {
                 <p style={{ fontSize: "0.7rem", margin: "4px 0 0", color: "var(--text-muted)", textAlign: "center" }}>
                   {buchName(g.osis)} {g.kapitel}
                 </p>
-              </div>
+              </button>
             ))}
           </div>
         </>
+      )}
+
+      {storyIndex !== null && (
+        <FotoStoryModal eintraege={storyEintraege} startIndex={storyIndex} onClose={() => setStoryIndex(null)} />
       )}
 
       <h3>Geteilte Notizen</h3>

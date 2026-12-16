@@ -10,13 +10,16 @@ import {
   freundeSuchen,
   getMeinFreundeKonto,
   kontoErstellen,
+  meinFortschritt,
+  meinFotoUrl,
   mitFreundVerbinden,
 } from "../lib/db/freundeApi";
-import { getBookByOsis } from "../lib/db/bibleDb";
+import { getAllBooks, getBookByOsis } from "../lib/db/bibleDb";
 import { getLeseFortschritt } from "../lib/db/userDb";
 import FotoTeilenModal from "../components/FotoTeilenModal";
+import FotoStoryModal, { type FotoStoryEintrag } from "../components/FotoStoryModal";
 import Glyph from "../components/Glyphs";
-import type { FreundesListeEintrag, FreundesSucheEintrag, MeinFreundeKonto } from "../types";
+import type { BookMeta, FreundesListeEintrag, FreundesSucheEintrag, FreundGelesenesKapitel, MeinFreundeKonto } from "../types";
 
 export default function FreundeScreen() {
   const navigate = useFlipNavigate();
@@ -37,6 +40,9 @@ export default function FreundeScreen() {
   const [angefragt, setAngefragt] = useState<Set<string>>(new Set());
   const [leseKontext, setLeseKontext] = useState<{ osis: string; kapitel: number; bookName: string } | null>(null);
   const [zeigeFotoTeilen, setZeigeFotoTeilen] = useState(false);
+  const [meineFotos, setMeineFotos] = useState<FreundGelesenesKapitel[]>([]);
+  const [buecher, setBuecher] = useState<BookMeta[]>([]);
+  const [meineStoryIndex, setMeineStoryIndex] = useState<number | null>(null);
 
   async function ladeAlles() {
     const k = await getMeinFreundeKonto();
@@ -44,6 +50,9 @@ export default function FreundeScreen() {
     if (k) {
       setFreunde(await freundeListe());
       setAnfragen(await anfrageListe());
+      const [fotos, alleBuecher] = await Promise.all([meinFortschritt(), getAllBooks()]);
+      setMeineFotos(fotos.filter((g) => g.foto_id));
+      setBuecher(alleBuecher);
     }
     const fortschritt = await getLeseFortschritt();
     if (fortschritt) {
@@ -205,6 +214,19 @@ export default function FreundeScreen() {
     }
   }
 
+  function buchName(osis: string): string {
+    return buecher.find((b) => b.osis === osis)?.name_de ?? osis;
+  }
+
+  const meineStoryEintraege: FotoStoryEintrag[] = konto
+    ? meineFotos.map((g) => ({
+        fotoId: g.foto_id!,
+        imageUrl: meinFotoUrl(g.foto_id!, konto.id),
+        titel: `${buchName(g.osis)} ${g.kapitel}`,
+        datum: g.gelesen_am,
+      }))
+    : [];
+
   if (konto === undefined) return <p>Lädt…</p>;
 
   return (
@@ -324,6 +346,31 @@ export default function FreundeScreen() {
             </div>
           </div>
 
+          {meineFotos.length > 0 && (
+            <div className="card" style={{ marginBottom: 14 }}>
+              <p style={{ marginTop: 0, fontWeight: 700, display: "flex", alignItems: "center", gap: 6 }}>
+                <Glyph name="camera" /> Meine Fotos
+              </p>
+              <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 2 }}>
+                {meineFotos.slice(0, 10).map((g, i) => (
+                  <button
+                    key={`${g.osis}-${g.kapitel}`}
+                    className="foto-thumb-btn"
+                    style={{ width: 72, flexShrink: 0 }}
+                    onClick={() => setMeineStoryIndex(i)}
+                    aria-label={`Foto ${buchName(g.osis)} ${g.kapitel} ansehen`}
+                  >
+                    <img
+                      src={meinFotoUrl(g.foto_id!, konto!.id)}
+                      alt={`${buchName(g.osis)} ${g.kapitel}`}
+                      style={{ width: 72, height: 72, objectFit: "cover", borderRadius: 10 }}
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="card" style={{ marginBottom: 14 }}>
             <p style={{ marginTop: 0, fontWeight: 700 }}>Oder per Einladungscode</p>
             <div style={{ display: "flex", gap: 8 }}>
@@ -376,6 +423,10 @@ export default function FreundeScreen() {
           osis={leseKontext.osis}
           onClose={() => setZeigeFotoTeilen(false)}
         />
+      )}
+
+      {meineStoryIndex !== null && (
+        <FotoStoryModal eintraege={meineStoryEintraege} startIndex={meineStoryIndex} onClose={() => setMeineStoryIndex(null)} />
       )}
     </div>
   );

@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-type GlyphName = "speaker" | "share" | "camera" | "bell" | "wave" | "search" | "people";
+type GlyphName = "speaker" | "share" | "camera" | "bell" | "wave" | "search" | "people" | "close" | "chevron-left" | "chevron-right";
 
 const PFADE: Record<GlyphName, ReactElement> = {
   speaker: (
@@ -50,6 +50,14 @@ const PFADE: Record<GlyphName, ReactElement> = {
       <path d="M15.3 14.2c2.6.4 4.7 2.6 4.7 5.3" />
     </>
   ),
+  close: (
+    <>
+      <path d="M5 5l14 14" />
+      <path d="M19 5 5 19" />
+    </>
+  ),
+  "chevron-left": <path d="M15 5 8 12l7 7" />,
+  "chevron-right": <path d="M9 5l7 7-7 7" />,
 };
 
 /** Schlichte Linien-Icons, inline mit Text nutzbar (statt Emoji). */
