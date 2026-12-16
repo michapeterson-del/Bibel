@@ -58,6 +58,7 @@ export default function ReaderScreen() {
   const [zeigeFreundeNotiz, setZeigeFreundeNotiz] = useState(false);
   const [zeigeStreakFoto, setZeigeStreakFoto] = useState(false);
   const [zeigeFotoTeilen, setZeigeFotoTeilen] = useState(false);
+  const [zeigeLeseOptionen, setZeigeLeseOptionen] = useState(false);
 
   const [vorlesenStatus, setVorlesenStatus] = useState<VorlesenStatus>("aus");
   const [vorlesenFehler, setVorlesenFehler] = useState("");
@@ -421,10 +422,53 @@ export default function ReaderScreen() {
           </button>
           <button className="icon-btn" onClick={() => goChapter(-1)} disabled={chapter <= 1}>‹</button>
           <button className="icon-btn" onClick={() => goChapter(1)} disabled={chapter >= chapterCount}>›</button>
+          <button
+            className={`icon-btn ${zeigeLeseOptionen ? "active" : ""}`}
+            onClick={() => setZeigeLeseOptionen((v) => !v)}
+            aria-expanded={zeigeLeseOptionen}
+            aria-label="Übersetzung & Leseoptionen"
+          >
+            <Glyph name="sliders" size={18} />
+          </button>
         </div>
       </div>
 
-      <TranslationSwitch value={settings.standardUebersetzung} onChange={(t) => update({ standardUebersetzung: t })} />
+      <div className={`lese-optionen${zeigeLeseOptionen ? " offen" : ""}`}>
+        <div>
+          <p style={{ fontWeight: 600, fontSize: "0.85rem", color: "var(--text-muted)", marginTop: 10, marginBottom: 6 }}>
+            Übersetzung
+          </p>
+          <TranslationSwitch value={settings.standardUebersetzung} onChange={(t) => update({ standardUebersetzung: t })} />
+          <div style={{ display: "flex", gap: 8, marginTop: 10, marginBottom: 2, flexWrap: "wrap" }}>
+            <select
+              value={settings.schriftgroesse}
+              onChange={(e) => update({ schriftgroesse: e.target.value as typeof settings.schriftgroesse })}
+              style={{ width: "auto" }}
+            >
+              <option value="klein">Klein</option>
+              <option value="normal">Normal</option>
+              <option value="gross">Groß</option>
+            </select>
+            <select
+              value={settings.zeilenabstand}
+              onChange={(e) => update({ zeilenabstand: e.target.value as typeof settings.zeilenabstand })}
+              style={{ width: "auto" }}
+            >
+              <option value="eng">Eng</option>
+              <option value="normal">Normal</option>
+              <option value="locker">Locker</option>
+            </select>
+            <label style={{ display: "flex", alignItems: "center", gap: 4, fontSize: "0.85rem" }}>
+              <input
+                type="checkbox"
+                checked={settings.versnummernAn}
+                onChange={(e) => update({ versnummernAn: e.target.checked })}
+              />
+              Versnummern
+            </label>
+          </div>
+        </div>
+      </div>
 
       <div style={{ display: "flex", gap: 8, marginTop: 10, alignItems: "center", flexWrap: "wrap" }}>
         <button className="chip" onClick={vorlesenStarten} disabled={vorlesenStatus === "laedt"}>
@@ -476,35 +520,6 @@ export default function ReaderScreen() {
         onEnded={() => spieleChunk(audioIndexRef.current + 1)}
         style={{ display: "none" }}
       />
-
-      <div style={{ display: "flex", gap: 8, marginTop: 10, marginBottom: 10 }}>
-        <select
-          value={settings.schriftgroesse}
-          onChange={(e) => update({ schriftgroesse: e.target.value as typeof settings.schriftgroesse })}
-          style={{ width: "auto" }}
-        >
-          <option value="klein">Klein</option>
-          <option value="normal">Normal</option>
-          <option value="gross">Groß</option>
-        </select>
-        <select
-          value={settings.zeilenabstand}
-          onChange={(e) => update({ zeilenabstand: e.target.value as typeof settings.zeilenabstand })}
-          style={{ width: "auto" }}
-        >
-          <option value="eng">Eng</option>
-          <option value="normal">Normal</option>
-          <option value="locker">Locker</option>
-        </select>
-        <label style={{ display: "flex", alignItems: "center", gap: 4, fontSize: "0.85rem" }}>
-          <input
-            type="checkbox"
-            checked={settings.versnummernAn}
-            onChange={(e) => update({ versnummernAn: e.target.checked })}
-          />
-          Versnummern
-        </label>
-      </div>
 
       <div
         ref={cardRef}
