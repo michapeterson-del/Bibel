@@ -188,6 +188,12 @@ export default function SettingsScreen() {
             <option value="locker">Locker</option>
           </select>
         </Row>
+        <Row label="Lesefarbe">
+          <select value={settings.leseFarbe} onChange={(e) => update({ leseFarbe: e.target.value as typeof settings.leseFarbe })}>
+            <option value="papier">Papier (warm)</option>
+            <option value="klassisch">Klassisch (Schwarz/Weiß)</option>
+          </select>
+        </Row>
       </Section>
 
       <Section title="KI">

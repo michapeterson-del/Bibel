@@ -88,6 +88,7 @@ export interface Einstellungen {
   darkMode: "system" | "hell" | "dunkel";
   schriftgroesse: "klein" | "normal" | "gross";
   zeilenabstand: "eng" | "normal" | "locker";
+  leseFarbe: "papier" | "klassisch";
   standardUebersetzung: Translation;
   versnummernAn: boolean;
   klarheitsstufe: Klarheitsstufe;

@@ -15,6 +15,8 @@ function applyThemeAndTypography(settings: Einstellungen) {
   else if (settings.darkMode === "dunkel") root.setAttribute("data-theme", "dark");
   else root.removeAttribute("data-theme");
 
+  root.setAttribute("data-lesefarbe", settings.leseFarbe);
+
   root.style.setProperty(
     "--base-font-size",
     settings.schriftgroesse === "klein" ? "15px" : settings.schriftgroesse === "gross" ? "19px" : "17px"

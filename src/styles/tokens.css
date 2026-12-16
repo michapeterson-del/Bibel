@@ -171,3 +171,30 @@
   --papier-rand: rgba(233, 215, 174, 0.2);
   --papier-vignette: rgba(0, 0, 0, 0.3);
 }
+
+/* Lese-Einstellung "Klassisch": schlichtes Schwarz auf Weiss (bzw. Weiss auf
+   Schwarz im Dark Mode) statt des warmen Papier-Looks - fuer alle, die beim
+   Lesen lieber die normale Kontrastfarbe statt der Papierfarbe moegen. */
+:root[data-lesefarbe="klassisch"] {
+  --papier-bg-1: #FFFFFF;
+  --papier-bg-2: #FFFFFF;
+  --papier-fg: #000000;
+  --papier-rand: rgba(0, 0, 0, 0.15);
+  --papier-vignette: rgba(0, 0, 0, 0);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-lesefarbe="klassisch"] {
+    --papier-bg-1: #000000;
+    --papier-bg-2: #000000;
+    --papier-fg: #FFFFFF;
+    --papier-rand: rgba(255, 255, 255, 0.2);
+    --papier-vignette: rgba(255, 255, 255, 0);
+  }
+}
+:root[data-theme="dark"][data-lesefarbe="klassisch"] {
+  --papier-bg-1: #000000;
+  --papier-bg-2: #000000;
+  --papier-fg: #FFFFFF;
+  --papier-rand: rgba(255, 255, 255, 0.2);
+  --papier-vignette: rgba(255, 255, 255, 0);
+}
