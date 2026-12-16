@@ -4,6 +4,7 @@ import {
   fotoAngesehenMelden,
   fotoAnsichtenListe,
   fotoEmpfaengerListe,
+  fotoLoeschen,
   fotoReaktionSetzen,
   fotoReaktionenListe,
 } from "../lib/db/freundeApi";
@@ -24,6 +25,7 @@ interface Props {
   startIndex: number;
   meinId: string;
   onClose: () => void;
+  onDeleted?: (fotoId: string) => void;
 }
 
 const REAKTIONS_EMOJIS = ["👍", "❤️", "😂", "😮", "🙏"];
@@ -32,12 +34,14 @@ const REAKTIONS_EMOJIS = ["👍", "❤️", "😂", "😮", "🙏"];
  * Instagram/BeReal: ein Foto nach dem anderen, per Tap/Wisch wechselbar,
  * mit Fortschrittsbalken oben, Reaktionen und (fuer eigene Fotos) wer es
  * gesehen hat und an wen es ging. */
-export default function FotoStoryModal({ eintraege, startIndex, meinId, onClose }: Props) {
+export default function FotoStoryModal({ eintraege, startIndex, meinId, onClose, onDeleted }: Props) {
   const { schliesst, requestClose } = useModalClose(onClose);
+  const [eigeneEintraege, setEigeneEintraege] = useState(eintraege);
   const [index, setIndex] = useState(startIndex);
   const [richtung, setRichtung] = useState<"vor" | "zurueck" | null>(null);
+  const [loeschtLaedt, setLoeschtLaedt] = useState(false);
   const touchStartX = useRef<number | null>(null);
-  const aktuell = eintraege[index];
+  const aktuell = eigeneEintraege[index];
   const istEigenes = aktuell?.ownerId === meinId;
 
   const [reaktionen, setReaktionen] = useState<FotoReaktion[]>([]);
@@ -56,7 +60,7 @@ export default function FotoStoryModal({ eintraege, startIndex, meinId, onClose 
 
   function naechstes() {
     setRichtung("vor");
-    setIndex((i) => Math.min(i + 1, eintraege.length - 1));
+    setIndex((i) => Math.min(i + 1, eigeneEintraege.length - 1));
   }
   function vorheriges() {
     setRichtung("zurueck");
@@ -92,12 +96,33 @@ export default function FotoStoryModal({ eintraege, startIndex, meinId, onClose 
     await fotoReaktionSetzen(aktuell.fotoId, neu);
   }
 
+  async function loeschen() {
+    if (!confirm("Dieses Foto wirklich löschen? Das kann nicht rückgängig gemacht werden.")) return;
+    setLoeschtLaedt(true);
+    try {
+      await fotoLoeschen(aktuell.fotoId);
+      onDeleted?.(aktuell.fotoId);
+      const rest = eigeneEintraege.filter((e) => e.fotoId !== aktuell.fotoId);
+      if (rest.length === 0) {
+        requestClose();
+        return;
+      }
+      setEigeneEintraege(rest);
+      setIndex((i) => Math.min(i, rest.length - 1));
+      setInfoOffen(false);
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Konnte nicht gelöscht werden.");
+    } finally {
+      setLoeschtLaedt(false);
+    }
+  }
+
   if (!aktuell) return null;
 
   return (
     <div className={`foto-story-overlay${schliesst ? " foto-story-overlay--schliesst" : ""}`}>
       <div className="foto-story-progress">
-        {eintraege.map((e, i) => (
+        {eigeneEintraege.map((e, i) => (
           <div key={e.fotoId} className={`foto-story-progress-bar${i <= index ? " foto-story-progress-bar--done" : ""}`} />
         ))}
       </div>
@@ -118,7 +143,7 @@ export default function FotoStoryModal({ eintraege, startIndex, meinId, onClose 
             <Glyph name="chevron-left" size={22} />
           </button>
         )}
-        {index < eintraege.length - 1 && (
+        {index < eigeneEintraege.length - 1 && (
           <button className="foto-story-tap-zone foto-story-tap-zone--right" onClick={naechstes} aria-label="Nächstes Foto">
             <Glyph name="chevron-right" size={22} />
           </button>
@@ -171,9 +196,12 @@ export default function FotoStoryModal({ eintraege, startIndex, meinId, onClose 
                       : "Niemand (nur du)"}
                 </p>
                 <p style={{ margin: "0 0 4px", fontWeight: 700 }}>Gesehen von</p>
-                <p style={{ margin: 0, color: "var(--text-muted)" }}>
+                <p style={{ margin: "0 0 16px", color: "var(--text-muted)" }}>
                   {ansichten.length > 0 ? ansichten.map((a) => a.name).join(", ") : "Noch niemand"}
                 </p>
+                <button className="btn secondary" style={{ width: "100%", color: "var(--lila-fg)" }} onClick={loeschen} disabled={loeschtLaedt}>
+                  <Glyph name="trash" size={15} /> {loeschtLaedt ? "Löscht…" : "Foto löschen"}
+                </button>
               </>
             )}
           </div>
