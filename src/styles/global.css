@@ -156,12 +156,19 @@ input[type="checkbox"], input[type="radio"] {
   font-weight: 600;
 }
 
-/* Buch-/Kapitel-Titel beim Lesen ("Jesaja 19"): verschnoerkelte Bibelschrift */
+/* Buch-/Kapitel-Titel beim Lesen ("Jesaja 19"): verschnoerkelte Bibelschrift.
+   Kompakt gehalten, damit er mit der Icon-Gruppe daneben in einer Zeile
+   bleibt statt umzubrechen. */
 .bibelstelle-titel {
   font-family: var(--font-display);
-  font-size: 1.05rem;
-  letter-spacing: 0.03em;
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
   font-weight: 700;
+  padding: 8px 12px;
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .chip-row {
@@ -991,3 +998,7 @@ input[type="text"], input[type="search"], input[type="password"], input[type="nu
   transition: transform var(--dur-feedback) var(--ease-out);
 }
 .foto-thumb-btn:active { transform: scale(0.95); }
+
+/* Lade-Spinner (z.B. "Vorlesen wird vorbereitet"): rotiertes Glyph-Icon statt Emoji */
+@keyframes amibel-spin { to { transform: rotate(360deg); } }
+.spin { animation: amibel-spin 900ms linear infinite; }
