@@ -224,6 +224,7 @@ export default function FreundeScreen() {
         imageUrl: meinFotoUrl(g.foto_id!, konto.id),
         titel: `${buchName(g.osis)} ${g.kapitel}`,
         datum: g.gelesen_am,
+        ownerId: konto.id,
       }))
     : [];
 
@@ -426,7 +427,12 @@ export default function FreundeScreen() {
       )}
 
       {meineStoryIndex !== null && (
-        <FotoStoryModal eintraege={meineStoryEintraege} startIndex={meineStoryIndex} onClose={() => setMeineStoryIndex(null)} />
+        <FotoStoryModal
+          eintraege={meineStoryEintraege}
+          startIndex={meineStoryIndex}
+          meinId={konto?.id ?? ""}
+          onClose={() => setMeineStoryIndex(null)}
+        />
       )}
     </div>
   );
