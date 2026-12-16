@@ -569,21 +569,21 @@ async function fotoAngesehenMelden(req, res, origin) {
   try {
     eingang = await leseJson(req);
   } catch {
-    res.writeHead(400, corsHeaders(origin));
+    res.writeHead(400, corsHeadersFreunde(origin));
     res.end("Ungueltiges JSON");
     return;
   }
   const nutzerId = String(eingang?.nutzerId ?? "").trim();
   const fotoId = String(eingang?.fotoId ?? "").trim();
   if (!nutzerId || !fotoId) {
-    res.writeHead(400, corsHeaders(origin));
+    res.writeHead(400, corsHeadersFreunde(origin));
     res.end("nutzerId und fotoId sind erforderlich");
     return;
   }
   await stelleSchemaSicher();
   const ownerId = await pruefeFotoZugriff(nutzerId, fotoId);
   if (!ownerId) {
-    res.writeHead(403, corsHeaders(origin));
+    res.writeHead(403, corsHeadersFreunde(origin));
     res.end("Kein Zugriff auf dieses Foto.");
     return;
   }
@@ -594,21 +594,21 @@ async function fotoAngesehenMelden(req, res, origin) {
       [fotoId, nutzerId]
     );
   }
-  sendeJson(res, 200, corsHeaders(origin), { ok: true });
+  sendeJson(res, 200, corsHeadersFreunde(origin), { ok: true });
 }
 
 async function fotoAnsichtenListe(res, origin, query) {
   const nutzerId = query.get("nutzerId");
   const fotoId = query.get("fotoId");
   if (!nutzerId || !fotoId) {
-    res.writeHead(400, corsHeaders(origin));
+    res.writeHead(400, corsHeadersFreunde(origin));
     res.end("nutzerId und fotoId sind erforderlich");
     return;
   }
   await stelleSchemaSicher();
   const foto = await pool.query("SELECT nutzer_id FROM freunde_fotos WHERE id = $1", [fotoId]);
   if (foto.rowCount === 0 || foto.rows[0].nutzer_id !== nutzerId) {
-    res.writeHead(403, corsHeaders(origin));
+    res.writeHead(403, corsHeadersFreunde(origin));
     res.end("Nur der Besitzer des Fotos kann sehen, wer es angesehen hat.");
     return;
   }
@@ -618,21 +618,21 @@ async function fotoAnsichtenListe(res, origin, query) {
      WHERE a.foto_id = $1 ORDER BY a.gesehen_am ASC`,
     [fotoId]
   );
-  sendeJson(res, 200, corsHeaders(origin), { ansichten: r.rows });
+  sendeJson(res, 200, corsHeadersFreunde(origin), { ansichten: r.rows });
 }
 
 async function fotoEmpfaengerListe(res, origin, query) {
   const nutzerId = query.get("nutzerId");
   const fotoId = query.get("fotoId");
   if (!nutzerId || !fotoId) {
-    res.writeHead(400, corsHeaders(origin));
+    res.writeHead(400, corsHeadersFreunde(origin));
     res.end("nutzerId und fotoId sind erforderlich");
     return;
   }
   await stelleSchemaSicher();
   const foto = await pool.query("SELECT nutzer_id FROM freunde_fotos WHERE id = $1", [fotoId]);
   if (foto.rowCount === 0 || foto.rows[0].nutzer_id !== nutzerId) {
-    res.writeHead(403, corsHeaders(origin));
+    res.writeHead(403, corsHeadersFreunde(origin));
     res.end("Nur der Besitzer des Fotos kann die Empfaenger sehen.");
     return;
   }
@@ -642,7 +642,7 @@ async function fotoEmpfaengerListe(res, origin, query) {
      WHERE e.foto_id = $1 ORDER BY n.name ASC`,
     [fotoId]
   );
-  sendeJson(res, 200, corsHeaders(origin), { alle: r.rowCount === 0, empfaenger: r.rows });
+  sendeJson(res, 200, corsHeadersFreunde(origin), { alle: r.rowCount === 0, empfaenger: r.rows });
 }
 
 async function fotoReaktionSetzen(req, res, origin) {
@@ -650,7 +650,7 @@ async function fotoReaktionSetzen(req, res, origin) {
   try {
     eingang = await leseJson(req);
   } catch {
-    res.writeHead(400, corsHeaders(origin));
+    res.writeHead(400, corsHeadersFreunde(origin));
     res.end("Ungueltiges JSON");
     return;
   }
@@ -658,20 +658,20 @@ async function fotoReaktionSetzen(req, res, origin) {
   const fotoId = String(eingang?.fotoId ?? "").trim();
   const emoji = String(eingang?.emoji ?? "").trim();
   if (!nutzerId || !fotoId) {
-    res.writeHead(400, corsHeaders(origin));
+    res.writeHead(400, corsHeadersFreunde(origin));
     res.end("nutzerId und fotoId sind erforderlich");
     return;
   }
   await stelleSchemaSicher();
   const ownerId = await pruefeFotoZugriff(nutzerId, fotoId);
   if (!ownerId) {
-    res.writeHead(403, corsHeaders(origin));
+    res.writeHead(403, corsHeadersFreunde(origin));
     res.end("Kein Zugriff auf dieses Foto.");
     return;
   }
   if (!emoji) {
     await pool.query("DELETE FROM freunde_foto_reaktionen WHERE foto_id = $1 AND von_nutzer_id = $2", [fotoId, nutzerId]);
-    sendeJson(res, 200, corsHeaders(origin), { ok: true });
+    sendeJson(res, 200, corsHeadersFreunde(origin), { ok: true });
     return;
   }
   await pool.query(
@@ -684,20 +684,20 @@ async function fotoReaktionSetzen(req, res, origin) {
     const name = nameRow.rows[0]?.name ?? "Ein Freund";
     await benachrichtigeEinzelnenNutzer(ownerId, "Neue Reaktion", `${name} hat mit ${emoji} auf dein Foto reagiert.`, "/freunde");
   }
-  sendeJson(res, 200, corsHeaders(origin), { ok: true });
+  sendeJson(res, 200, corsHeadersFreunde(origin), { ok: true });
 }
 
 async function fotoReaktionenListe(res, origin, query) {
   const nutzerId = query.get("nutzerId");
   const fotoId = query.get("fotoId");
   if (!nutzerId || !fotoId) {
-    res.writeHead(400, corsHeaders(origin));
+    res.writeHead(400, corsHeadersFreunde(origin));
     res.end("nutzerId und fotoId sind erforderlich");
     return;
   }
   await stelleSchemaSicher();
   if (!(await pruefeFotoZugriff(nutzerId, fotoId))) {
-    res.writeHead(403, corsHeaders(origin));
+    res.writeHead(403, corsHeadersFreunde(origin));
     res.end("Kein Zugriff auf dieses Foto.");
     return;
   }
@@ -707,7 +707,7 @@ async function fotoReaktionenListe(res, origin, query) {
      WHERE r.foto_id = $1 ORDER BY r.erstellt_am ASC`,
     [fotoId]
   );
-  sendeJson(res, 200, corsHeaders(origin), { reaktionen: r.rows });
+  sendeJson(res, 200, corsHeadersFreunde(origin), { reaktionen: r.rows });
 }
 
 async function fotoHochladen(req, res, origin) {
