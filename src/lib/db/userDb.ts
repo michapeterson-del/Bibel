@@ -219,6 +219,7 @@ const DEFAULT_SETTINGS: Einstellungen = {
   darkMode: "system",
   schriftgroesse: "normal",
   zeilenabstand: "normal",
+  leseFarbe: "papier",
   standardUebersetzung: "LUT1912",
   versnummernAn: true,
   klarheitsstufe: "normal",
