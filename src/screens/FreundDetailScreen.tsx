@@ -70,6 +70,7 @@ export default function FreundDetailScreen() {
     titel: `${buchName(g.osis)} ${g.kapitel}`,
     untertitel: name,
     datum: g.gelesen_am,
+    ownerId: id ?? "",
   }));
 
   return (
@@ -119,7 +120,12 @@ export default function FreundDetailScreen() {
       )}
 
       {storyIndex !== null && (
-        <FotoStoryModal eintraege={storyEintraege} startIndex={storyIndex} onClose={() => setStoryIndex(null)} />
+        <FotoStoryModal
+          eintraege={storyEintraege}
+          startIndex={storyIndex}
+          meinId={meinId ?? ""}
+          onClose={() => setStoryIndex(null)}
+        />
       )}
 
       <h3>Geteilte Notizen</h3>

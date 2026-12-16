@@ -168,6 +168,19 @@ function stelleSchemaSicher() {
           empfaenger_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
           PRIMARY KEY (foto_id, empfaenger_id)
         );
+        CREATE TABLE IF NOT EXISTS freunde_foto_ansichten (
+          foto_id UUID NOT NULL REFERENCES freunde_fotos(id) ON DELETE CASCADE,
+          betrachter_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
+          gesehen_am TIMESTAMPTZ NOT NULL DEFAULT now(),
+          PRIMARY KEY (foto_id, betrachter_id)
+        );
+        CREATE TABLE IF NOT EXISTS freunde_foto_reaktionen (
+          foto_id UUID NOT NULL REFERENCES freunde_fotos(id) ON DELETE CASCADE,
+          von_nutzer_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
+          emoji TEXT NOT NULL,
+          erstellt_am TIMESTAMPTZ NOT NULL DEFAULT now(),
+          PRIMARY KEY (foto_id, von_nutzer_id)
+        );
       `)
       .catch((err) => {
         schemaBereit = null;
@@ -530,6 +543,173 @@ async function freundFoto(res, origin, query) {
   res.end(r.rows[0].bild);
 }
 
+/** Gemeinsamer Zugriffscheck fuer "Gesehen von"/Reaktionen: liefert die
+ * Besitzer-ID des Fotos zurueck, wenn nutzerId das Foto sehen darf (Besitzer
+ * selbst, oder Freund ohne/mit erlaubter Empfaenger-Einschraenkung), sonst
+ * null. Spiegelt die Pruefung aus freundFoto() oben. */
+async function pruefeFotoZugriff(nutzerId, fotoId) {
+  const foto = await pool.query("SELECT nutzer_id FROM freunde_fotos WHERE id = $1", [fotoId]);
+  if (foto.rowCount === 0) return null;
+  const ownerId = foto.rows[0].nutzer_id;
+  if (ownerId === nutzerId) return ownerId;
+  if (!(await pruefeFreundschaft(nutzerId, ownerId))) return null;
+  const empfaenger = await pool.query("SELECT 1 FROM freunde_foto_empfaenger WHERE foto_id = $1", [fotoId]);
+  if (empfaenger.rowCount > 0) {
+    const erlaubt = await pool.query(
+      "SELECT 1 FROM freunde_foto_empfaenger WHERE foto_id = $1 AND empfaenger_id = $2",
+      [fotoId, nutzerId]
+    );
+    if (erlaubt.rowCount === 0) return null;
+  }
+  return ownerId;
+}
+
+async function fotoAngesehenMelden(req, res, origin) {
+  let eingang;
+  try {
+    eingang = await leseJson(req);
+  } catch {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("Ungueltiges JSON");
+    return;
+  }
+  const nutzerId = String(eingang?.nutzerId ?? "").trim();
+  const fotoId = String(eingang?.fotoId ?? "").trim();
+  if (!nutzerId || !fotoId) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("nutzerId und fotoId sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  const ownerId = await pruefeFotoZugriff(nutzerId, fotoId);
+  if (!ownerId) {
+    res.writeHead(403, corsHeaders(origin));
+    res.end("Kein Zugriff auf dieses Foto.");
+    return;
+  }
+  // Der Besitzer selbst zaehlt nicht als Betrachter.
+  if (ownerId !== nutzerId) {
+    await pool.query(
+      "INSERT INTO freunde_foto_ansichten (foto_id, betrachter_id) VALUES ($1, $2) ON CONFLICT DO NOTHING",
+      [fotoId, nutzerId]
+    );
+  }
+  sendeJson(res, 200, corsHeaders(origin), { ok: true });
+}
+
+async function fotoAnsichtenListe(res, origin, query) {
+  const nutzerId = query.get("nutzerId");
+  const fotoId = query.get("fotoId");
+  if (!nutzerId || !fotoId) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("nutzerId und fotoId sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  const foto = await pool.query("SELECT nutzer_id FROM freunde_fotos WHERE id = $1", [fotoId]);
+  if (foto.rowCount === 0 || foto.rows[0].nutzer_id !== nutzerId) {
+    res.writeHead(403, corsHeaders(origin));
+    res.end("Nur der Besitzer des Fotos kann sehen, wer es angesehen hat.");
+    return;
+  }
+  const r = await pool.query(
+    `SELECT n.id, n.name, a.gesehen_am
+     FROM freunde_foto_ansichten a JOIN freunde_nutzer n ON n.id = a.betrachter_id
+     WHERE a.foto_id = $1 ORDER BY a.gesehen_am ASC`,
+    [fotoId]
+  );
+  sendeJson(res, 200, corsHeaders(origin), { ansichten: r.rows });
+}
+
+async function fotoEmpfaengerListe(res, origin, query) {
+  const nutzerId = query.get("nutzerId");
+  const fotoId = query.get("fotoId");
+  if (!nutzerId || !fotoId) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("nutzerId und fotoId sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  const foto = await pool.query("SELECT nutzer_id FROM freunde_fotos WHERE id = $1", [fotoId]);
+  if (foto.rowCount === 0 || foto.rows[0].nutzer_id !== nutzerId) {
+    res.writeHead(403, corsHeaders(origin));
+    res.end("Nur der Besitzer des Fotos kann die Empfaenger sehen.");
+    return;
+  }
+  const r = await pool.query(
+    `SELECT n.id, n.name
+     FROM freunde_foto_empfaenger e JOIN freunde_nutzer n ON n.id = e.empfaenger_id
+     WHERE e.foto_id = $1 ORDER BY n.name ASC`,
+    [fotoId]
+  );
+  sendeJson(res, 200, corsHeaders(origin), { alle: r.rowCount === 0, empfaenger: r.rows });
+}
+
+async function fotoReaktionSetzen(req, res, origin) {
+  let eingang;
+  try {
+    eingang = await leseJson(req);
+  } catch {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("Ungueltiges JSON");
+    return;
+  }
+  const nutzerId = String(eingang?.nutzerId ?? "").trim();
+  const fotoId = String(eingang?.fotoId ?? "").trim();
+  const emoji = String(eingang?.emoji ?? "").trim();
+  if (!nutzerId || !fotoId) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("nutzerId und fotoId sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  const ownerId = await pruefeFotoZugriff(nutzerId, fotoId);
+  if (!ownerId) {
+    res.writeHead(403, corsHeaders(origin));
+    res.end("Kein Zugriff auf dieses Foto.");
+    return;
+  }
+  if (!emoji) {
+    await pool.query("DELETE FROM freunde_foto_reaktionen WHERE foto_id = $1 AND von_nutzer_id = $2", [fotoId, nutzerId]);
+    sendeJson(res, 200, corsHeaders(origin), { ok: true });
+    return;
+  }
+  await pool.query(
+    `INSERT INTO freunde_foto_reaktionen (foto_id, von_nutzer_id, emoji) VALUES ($1, $2, $3)
+     ON CONFLICT (foto_id, von_nutzer_id) DO UPDATE SET emoji = $3, erstellt_am = now()`,
+    [fotoId, nutzerId, emoji]
+  );
+  if (ownerId !== nutzerId) {
+    const nameRow = await pool.query("SELECT name FROM freunde_nutzer WHERE id = $1", [nutzerId]);
+    const name = nameRow.rows[0]?.name ?? "Ein Freund";
+    await benachrichtigeEinzelnenNutzer(ownerId, "Neue Reaktion", `${name} hat mit ${emoji} auf dein Foto reagiert.`, "/freunde");
+  }
+  sendeJson(res, 200, corsHeaders(origin), { ok: true });
+}
+
+async function fotoReaktionenListe(res, origin, query) {
+  const nutzerId = query.get("nutzerId");
+  const fotoId = query.get("fotoId");
+  if (!nutzerId || !fotoId) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("nutzerId und fotoId sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  if (!(await pruefeFotoZugriff(nutzerId, fotoId))) {
+    res.writeHead(403, corsHeaders(origin));
+    res.end("Kein Zugriff auf dieses Foto.");
+    return;
+  }
+  const r = await pool.query(
+    `SELECT n.id, n.name, r.emoji
+     FROM freunde_foto_reaktionen r JOIN freunde_nutzer n ON n.id = r.von_nutzer_id
+     WHERE r.foto_id = $1 ORDER BY r.erstellt_am ASC`,
+    [fotoId]
+  );
+  sendeJson(res, 200, corsHeaders(origin), { reaktionen: r.rows });
+}
+
 async function fotoHochladen(req, res, origin) {
   const contentLength = Number(req.headers["content-length"] || 0);
   if (contentLength > 6_000_000) {
@@ -815,6 +995,11 @@ async function freundeRouten(req, res, origin, pathname, query) {
   if (unterpfad === "/notiz" && req.method === "POST") return notizErstellen(req, res, origin);
   if (unterpfad === "/foto" && req.method === "POST") return fotoHochladen(req, res, origin);
   if (unterpfad === "/foto" && req.method === "GET") return freundFoto(res, origin, query);
+  if (unterpfad === "/foto-angesehen" && req.method === "POST") return fotoAngesehenMelden(req, res, origin);
+  if (unterpfad === "/foto-ansichten" && req.method === "GET") return fotoAnsichtenListe(res, origin, query);
+  if (unterpfad === "/foto-empfaenger-liste" && req.method === "GET") return fotoEmpfaengerListe(res, origin, query);
+  if (unterpfad === "/foto-reaktion" && req.method === "POST") return fotoReaktionSetzen(req, res, origin);
+  if (unterpfad === "/foto-reaktionen" && req.method === "GET") return fotoReaktionenListe(res, origin, query);
   if (unterpfad === "/vapid-public-key" && req.method === "GET") return vapidPublicKeyAbrufen(res, origin);
   if (unterpfad === "/push-abo" && req.method === "POST") return pushAboSpeichern(req, res, origin);
   if (unterpfad === "/suche" && req.method === "GET") return freundeSuchen(res, origin, query);

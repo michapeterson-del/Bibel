@@ -231,3 +231,20 @@ export interface FreundNotiz {
   text: string;
   erstellt_am: string;
 }
+
+export interface FotoAnsicht {
+  id: string;
+  name: string;
+  gesehen_am: string;
+}
+
+export interface FotoReaktion {
+  id: string;
+  name: string;
+  emoji: string;
+}
+
+export interface FotoEmpfaengerInfo {
+  alle: boolean;
+  empfaenger: { id: string; name: string }[];
+}
