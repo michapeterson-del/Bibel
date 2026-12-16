@@ -26,7 +26,7 @@ export default function ConfirmModal() {
   }
 
   return (
-    <div className={`modal-overlay${schliesst ? " modal-overlay--schliesst" : ""}`} onClick={() => schliesseMit("abbrechen")}>
+    <div className={`modal-overlay confirm-overlay${schliesst ? " modal-overlay--schliesst" : ""}`} onClick={() => schliesseMit("abbrechen")}>
       <div className={`modal-sheet card${schliesst ? " modal-sheet--schliesst" : ""}`} onClick={(e) => e.stopPropagation()}>
         {anfrage.title && <h3 style={{ marginTop: 0 }}>{anfrage.title}</h3>}
         <p style={{ margin: anfrage.title ? 0 : "0 0 4px" }}>{anfrage.message}</p>
