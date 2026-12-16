@@ -297,7 +297,9 @@ export default function FreundeScreen() {
             </div>
           )}
 
-          <div className="card" style={{ marginBottom: 14 }}>
+          <h3 style={{ marginBottom: 8 }}>Freund hinzufügen</h3>
+
+          <div className="card" style={{ marginBottom: 10 }}>
             <p style={{ marginTop: 0, fontWeight: 700, display: "flex", alignItems: "center", gap: 6 }}>
               <Glyph name="search" /> Freunde finden
             </p>
@@ -326,53 +328,21 @@ export default function FreundeScreen() {
             {fehler && <p style={{ color: "var(--lila-fg)", marginTop: 8 }}>{fehler}</p>}
           </div>
 
-          <div className="card" style={{ marginBottom: 14, background: "var(--petrol)", borderColor: "transparent" }}>
+          <div className="card" style={{ marginBottom: 10, background: "var(--petrol)", borderColor: "transparent" }}>
             <p style={{ margin: 0, color: "var(--gold-hell)" }}>Dein Einladungscode</p>
             <p style={{ margin: "4px 0 10px", fontSize: "1.6rem", fontWeight: 700, letterSpacing: "0.08em", color: "var(--gold-hell)" }}>
               {konto.einladungscode}
             </p>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <button className="chip" onClick={codeTeilen}>
-                {codeKopiert ? "✓ Kopiert" : (
-                  <>
-                    <Glyph name="share" /> Code teilen
-                  </>
-                )}
-              </button>
-              {leseKontext && (
-                <button className="chip" onClick={() => setZeigeFotoTeilen(true)}>
-                  <Glyph name="camera" /> Foto teilen
-                </button>
+            <button className="chip" onClick={codeTeilen}>
+              {codeKopiert ? "✓ Kopiert" : (
+                <>
+                  <Glyph name="share" /> Code teilen
+                </>
               )}
-            </div>
+            </button>
           </div>
 
-          {meineFotos.length > 0 && (
-            <div className="card" style={{ marginBottom: 14 }}>
-              <p style={{ marginTop: 0, fontWeight: 700, display: "flex", alignItems: "center", gap: 6 }}>
-                <Glyph name="camera" /> Meine Fotos
-              </p>
-              <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 2 }}>
-                {meineFotos.slice(0, 10).map((g, i) => (
-                  <button
-                    key={`${g.osis}-${g.kapitel}`}
-                    className="foto-thumb-btn"
-                    style={{ width: 72, flexShrink: 0 }}
-                    onClick={() => setMeineStoryIndex(i)}
-                    aria-label={`Foto ${buchName(g.osis)} ${g.kapitel} ansehen`}
-                  >
-                    <img
-                      src={meinFotoUrl(g.foto_id!, konto!.id)}
-                      alt={`${buchName(g.osis)} ${g.kapitel}`}
-                      style={{ width: 72, height: 72, objectFit: "cover", borderRadius: 10 }}
-                    />
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="card" style={{ marginBottom: 14 }}>
+          <div className="card" style={{ marginBottom: 20 }}>
             <p style={{ marginTop: 0, fontWeight: 700 }}>Oder per Einladungscode</p>
             <div style={{ display: "flex", gap: 8 }}>
               <input
@@ -388,7 +358,41 @@ export default function FreundeScreen() {
             </div>
           </div>
 
-          <h3>Deine Freunde</h3>
+          {(leseKontext || meineFotos.length > 0) && (
+            <>
+              <h3 style={{ marginBottom: 8 }}>Meine Fotos</h3>
+              <div className="card" style={{ marginBottom: 20 }}>
+                {leseKontext && (
+                  <button className="chip" style={{ marginBottom: meineFotos.length > 0 ? 12 : 0 }} onClick={() => setZeigeFotoTeilen(true)}>
+                    <Glyph name="camera" /> Foto teilen
+                  </button>
+                )}
+                {meineFotos.length > 0 ? (
+                  <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 2 }}>
+                    {meineFotos.slice(0, 10).map((g, i) => (
+                      <button
+                        key={`${g.osis}-${g.kapitel}`}
+                        className="foto-thumb-btn"
+                        style={{ width: 72, flexShrink: 0 }}
+                        onClick={() => setMeineStoryIndex(i)}
+                        aria-label={`Foto ${buchName(g.osis)} ${g.kapitel} ansehen`}
+                      >
+                        <img
+                          src={meinFotoUrl(g.foto_id!, konto!.id)}
+                          alt={`${buchName(g.osis)} ${g.kapitel}`}
+                          style={{ width: 72, height: 72, objectFit: "cover", borderRadius: 10 }}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p style={{ margin: 0, color: "var(--text-muted)", fontSize: "0.85rem" }}>Noch keine Fotos geteilt.</p>
+                )}
+              </div>
+            </>
+          )}
+
+          <h3 style={{ marginBottom: 8 }}>Deine Freunde</h3>
           {freunde.length === 0 && (
             <p style={{ color: "var(--text-muted)" }}>Noch keine Freunde verbunden.</p>
           )}
