@@ -234,7 +234,7 @@ input[type="checkbox"], input[type="radio"] {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  border-bottom: 1px solid var(--nav-border);
+  box-shadow: 0 1px 2px -1px var(--nav-border);
 }
 .header-bar h1, .header-bar h2 { margin: 0; }
 
@@ -246,7 +246,7 @@ input[type="checkbox"], input[type="radio"] {
   background: var(--glass-bg);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
-  border-top: 1px solid var(--nav-border);
+  box-shadow: 0 -1px 2px -1px var(--nav-border);
   padding: 8px 4px calc(8px + env(safe-area-inset-bottom, 0));
   z-index: 10;
 }
