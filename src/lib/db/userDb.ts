@@ -236,9 +236,21 @@ const DEFAULT_SETTINGS: Einstellungen = {
   elevenlabsVoiceName: "",
 };
 
+// Gute, fuer Deutsch verifizierte ElevenLabs-Vorlesestimme ("Brian" - tief,
+// warm, beruhigend) als Vorbelegung, damit Vorlesen auch ohne eigene
+// Stimmenauswahl sofort funktioniert. Greift auch nachtraeglich, falls schon
+// (leer) gespeicherte Einstellungen vorliegen - nur wer selbst bewusst eine
+// andere Stimme gewaehlt hat, behaelt diese.
+const STANDARD_VORLESE_STIMME = { id: "nPczCjzI2devNBz1zQrb", name: "Brian" };
+
 export async function getSettings(): Promise<Einstellungen> {
   const stored = await kvGet<Einstellungen>("einstellungen");
-  return { ...DEFAULT_SETTINGS, ...stored };
+  const eingestellt = { ...DEFAULT_SETTINGS, ...stored };
+  if (!eingestellt.elevenlabsVoiceId) {
+    eingestellt.elevenlabsVoiceId = STANDARD_VORLESE_STIMME.id;
+    eingestellt.elevenlabsVoiceName = STANDARD_VORLESE_STIMME.name;
+  }
+  return eingestellt;
 }
 
 export async function saveSettings(patch: Partial<Einstellungen>): Promise<Einstellungen> {
