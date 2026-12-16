@@ -434,7 +434,7 @@ export default function ReaderScreen() {
         </div>
       </div>
 
-      <div className={`lese-optionen${zeigeLeseOptionen ? " offen" : ""}`}>
+      <div className={`ausklapp-panel${zeigeLeseOptionen ? " offen" : ""}`}>
         <div>
           <p style={{ fontWeight: 600, fontSize: "0.85rem", color: "var(--text-muted)", marginTop: 10, marginBottom: 6 }}>
             Übersetzung

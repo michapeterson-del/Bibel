@@ -245,19 +245,19 @@ input[type="checkbox"], input[type="radio"] {
   color: var(--petrol);
 }
 
-/* Ausklappbares Optionen-Panel (z.B. Uebersetzung + Lese-Einstellungen):
-   grid-template-rows 0fr->1fr animiert auf "auto"-Hoehe, ohne JS messen zu
-   muessen, und haelt den Leseinhalt darunter stabil statt ihn bei jedem
-   Kapitelwechsel je nach sichtbaren Reihen zu verschieben. */
-.lese-optionen {
+/* Ausklappbares Panel (z.B. Lese-Einstellungen, Gruppenmitglied
+   hinzufuegen): grid-template-rows 0fr->1fr animiert auf "auto"-Hoehe, ohne
+   JS messen zu muessen, und haelt den Inhalt darunter stabil statt ihn
+   abrupt springen zu lassen. */
+.ausklapp-panel {
   display: grid;
   grid-template-rows: 0fr;
   transition: grid-template-rows var(--dur-ease) var(--ease-in-out);
 }
-.lese-optionen.offen { grid-template-rows: 1fr; }
-.lese-optionen > div { overflow: hidden; min-height: 0; }
+.ausklapp-panel.offen { grid-template-rows: 1fr; }
+.ausklapp-panel > div { overflow: hidden; min-height: 0; }
 @media (prefers-reduced-motion: reduce) {
-  .lese-optionen { transition: none; }
+  .ausklapp-panel { transition: none; }
 }
 .icon-btn:disabled:active { transform: none; background: var(--card); }
 

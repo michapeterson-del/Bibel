@@ -109,35 +109,42 @@ export default function LesegruppeDetailScreen() {
       <div className="header-bar">
         <button className="icon-btn" onClick={() => navigate(-1)} aria-label="Zurück">←</button>
         <h2 style={{ flex: 1, margin: 0 }}>{gruppe.name}</h2>
-        <button className="icon-btn" onClick={() => setZeigeMitgliedHinzufuegen((v) => !v)} aria-label="Mitglied hinzufügen">
+        <button
+          className={`icon-btn ${zeigeMitgliedHinzufuegen ? "active" : ""}`}
+          onClick={() => setZeigeMitgliedHinzufuegen((v) => !v)}
+          aria-expanded={zeigeMitgliedHinzufuegen}
+          aria-label="Mitglied hinzufügen"
+        >
           <Glyph name="person-add" size={19} />
         </button>
       </div>
 
       {fehler && <p style={{ color: "var(--lila-fg)" }}>{fehler}</p>}
 
-      {zeigeMitgliedHinzufuegen && (
-        <div className="card" style={{ marginBottom: 16 }}>
-          <p style={{ marginTop: 0, fontWeight: 700 }}>Freund hinzufügen</p>
-          {nochNichtDabei.length === 0 && (
-            <p style={{ color: "var(--text-muted)", fontSize: "0.88rem" }}>
-              Alle deine Freunde sind schon in dieser Gruppe.
-            </p>
-          )}
-          {nochNichtDabei.map((f) => (
-            <div key={f.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-              <p style={{ margin: 0 }}>{f.name}</p>
-              <button
-                className="chip"
-                onClick={() => mitgliedHinzufuegen(f.id)}
-                disabled={hinzufuegenLaedt === f.id}
-              >
-                {hinzufuegenLaedt === f.id ? "…" : "Hinzufügen"}
-              </button>
-            </div>
-          ))}
+      <div className={`ausklapp-panel${zeigeMitgliedHinzufuegen ? " offen" : ""}`}>
+        <div>
+          <div className="card" style={{ marginBottom: 16 }}>
+            <p style={{ marginTop: 0, fontWeight: 700 }}>Freund hinzufügen</p>
+            {nochNichtDabei.length === 0 && (
+              <p style={{ color: "var(--text-muted)", fontSize: "0.88rem" }}>
+                Alle deine Freunde sind schon in dieser Gruppe.
+              </p>
+            )}
+            {nochNichtDabei.map((f) => (
+              <div key={f.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                <p style={{ margin: 0 }}>{f.name}</p>
+                <button
+                  className="chip"
+                  onClick={() => mitgliedHinzufuegen(f.id)}
+                  disabled={hinzufuegenLaedt === f.id}
+                >
+                  {hinzufuegenLaedt === f.id ? "…" : "Hinzufügen"}
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
-      )}
+      </div>
 
       <h3 style={{ marginBottom: 8 }}>
         Mitglieder ({gruppe.mitglieder.length})
