@@ -7,14 +7,22 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: "autoUpdate",
+      // "prompt" statt "autoUpdate": auf iOS fuehrt ein automatischer,
+      // ungefragter location.reload() nach einem Service-Worker-Update in
+      // einer als Home-Bildschirm-App installierten PWA (standalone
+      // WKWebView) zuverlaessig zu einem leeren weissen Bildschirm beim
+      // naechsten Oeffnen. Mit "prompt" + injectRegister: false wird der
+      // Reload stattdessen per Button-Tap (echte Nutzer-Geste) ausgeloest,
+      // siehe src/components/UpdatePrompt.tsx.
+      registerType: "prompt",
+      injectRegister: false,
       includeAssets: ["favicon.svg", "icons.svg"],
       manifest: {
         name: "Amibel",
         short_name: "Amibel",
         description: "Bibel lesen, verstehen und erforschen mit KI-gestütztem Chat.",
-        theme_color: "#1A130D",
-        background_color: "#1A130D",
+        theme_color: "#2E0D16",
+        background_color: "#2E0D16",
         display: "standalone",
         start_url: ".",
         scope: ".",
