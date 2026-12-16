@@ -5,6 +5,7 @@ import { getCurrentStreakCount, getSettings, listChats, listLesezeichen, listSti
 import { anzahlGeleseneKapitel, createChat, getGeleseneKapitel, saveChat } from "../lib/db/userDb";
 import type { ChatGespraech } from "../types";
 import { useVerseDetail } from "../lib/VerseDetailContext";
+import Glyph from "../components/Glyphs";
 
 function greeting(name: string): string {
   const h = new Date().getHours();
@@ -12,13 +13,17 @@ function greeting(name: string): string {
   return name ? `${base}, ${name}` : base;
 }
 
+// Einheitlicher Gold-Akzent fuer alle Kacheln: var(--petrol) als Akzentfarbe
+// war im Dark Mode gegen die (ebenfalls bordeauxfarbene) Kartenfarbe praktisch
+// unsichtbar - deshalb hier bewusst nur noch eine Akzentfarbe statt Petrol/Gold
+// im Wechsel.
 const TILES = [
-  { to: "/lesen", titel: "Bibel lesen", sub: "Weiterlesen", akzent: "var(--petrol)" },
-  { to: "/suche", titel: "Eine Stelle finden", sub: "Volltextsuche", akzent: "var(--gold)" },
-  { to: "/spiele", titel: "BibelSpiele", sub: "Quiz, Tabu, Spion", akzent: "var(--petrol)" },
-  { to: "/lernen", titel: "Bibelverse lernen", sub: "Merkverse üben", akzent: "var(--gold)" },
-  { to: "/erforschen", titel: "Erforschen", sub: "Themen-Aufsätze", akzent: "var(--petrol)" },
-  { to: "/freunde", titel: "Freunde", sub: "Gemeinsam lesen", akzent: "var(--gold)" },
+  { to: "/lesen", titel: "Bibel lesen", sub: "Weiterlesen" },
+  { to: "/suche", titel: "Eine Stelle finden", sub: "Volltextsuche" },
+  { to: "/spiele", titel: "BibelSpiele", sub: "Quiz, Tabu, Spion" },
+  { to: "/lernen", titel: "Bibelverse lernen", sub: "Merkverse üben" },
+  { to: "/erforschen", titel: "Erforschen", sub: "Themen-Aufsätze" },
+  { to: "/freunde", titel: "Freunde", sub: "Gemeinsam lesen" },
 ];
 
 export default function HomeScreen() {
@@ -58,31 +63,18 @@ export default function HomeScreen() {
         <p>{greeting(name)}</p>
       </div>
 
-      <button
-        className="tile"
-        style={{ borderLeftColor: "var(--gold)", marginBottom: 14 }}
-        onClick={() => startChat("alltag", "Etwas beschäftigt mich")}
-      >
+      <button className="tile" style={{ marginBottom: 14 }} onClick={() => startChat("alltag", "Etwas beschäftigt mich")}>
         <span className="tile-title">Etwas beschäftigt mich</span>
         <span className="tile-sub">Alltagsfragen, Rat und ein offenes Ohr</span>
       </button>
 
       <div className="tile-grid">
-        <button
-          className="tile"
-          style={{ borderLeftColor: "var(--petrol)" }}
-          onClick={() => startChat("bibel", "Einen Vers verstehen")}
-        >
+        <button className="tile" onClick={() => startChat("bibel", "Einen Vers verstehen")}>
           <span className="tile-title">Einen Vers verstehen</span>
           <span className="tile-sub">Frag nach einer Stelle</span>
         </button>
         {TILES.map((t) => (
-          <button
-            key={t.titel}
-            className="tile"
-            style={{ borderLeftColor: t.akzent }}
-            onClick={() => navigate(t.to)}
-          >
+          <button key={t.titel} className="tile" onClick={() => navigate(t.to)}>
             <span className="tile-title">{t.titel}</span>
             <span className="tile-sub">{t.sub}</span>
           </button>
@@ -125,7 +117,7 @@ export default function HomeScreen() {
           style={{ marginTop: 10, cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}
           onClick={() => navigate("/fortschritt")}
         >
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--petrol)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--gold)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
             <path d="M12 6c-1.8-1.3-4.2-2-7-2v13c2.8 0 5.2.7 7 2" />
             <path d="M12 6c1.8-1.3 4.2-2 7-2v13c-2.8 0-5.2.7-7 2" />
             <path d="M12 6v13" />
@@ -155,8 +147,8 @@ export default function HomeScreen() {
           style={{ marginTop: 10, cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center" }}
           onClick={() => navigate("/stillezeit")}
         >
-          <p style={{ margin: 0 }}>
-            📝 Meine Stille Zeit: {stilleZeitAnzahl} {stilleZeitAnzahl === 1 ? "Eintrag" : "Einträge"}
+          <p style={{ margin: 0, display: "flex", alignItems: "center", gap: 8 }}>
+            <Glyph name="note" size={18} /> Meine Stille Zeit: {stilleZeitAnzahl} {stilleZeitAnzahl === 1 ? "Eintrag" : "Einträge"}
           </p>
           <span style={{ color: "var(--text-muted)" }}>›</span>
         </div>
@@ -168,8 +160,8 @@ export default function HomeScreen() {
           style={{ marginTop: 10, cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center" }}
           onClick={() => navigate("/markierungen")}
         >
-          <p style={{ margin: 0 }}>
-            🖍 Meine Markierungen: {markierungenAnzahl} {markierungenAnzahl === 1 ? "Vers" : "Verse"}
+          <p style={{ margin: 0, display: "flex", alignItems: "center", gap: 8 }}>
+            <Glyph name="highlight" size={18} /> Meine Markierungen: {markierungenAnzahl} {markierungenAnzahl === 1 ? "Vers" : "Verse"}
           </p>
           <span style={{ color: "var(--text-muted)" }}>›</span>
         </div>

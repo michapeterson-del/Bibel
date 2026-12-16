@@ -3,11 +3,19 @@ import { useFlipNavigate } from "../lib/pageFlip";
 import type { LesezeichenEintrag, LesezeichenTyp } from "../types";
 import { deleteLesezeichen, exportLesezeichen, importLesezeichen, listLesezeichen, saveLesezeichen } from "../lib/db/userDb";
 import { getAllBooks } from "../lib/db/bibleDb";
+import Glyph from "../components/Glyphs";
 
-const TYP_LABEL: Record<Exclude<LesezeichenTyp, "markierung">, string> = {
-  lesezeichen: "☆ Lesezeichen",
-  notiz: "📝 Notiz",
-};
+function TypLabel({ typ }: { typ: Exclude<LesezeichenTyp, "markierung"> }) {
+  return typ === "lesezeichen" ? (
+    <>
+      <Glyph name="star" size={13} /> Lesezeichen
+    </>
+  ) : (
+    <>
+      <Glyph name="note" size={13} /> Notiz
+    </>
+  );
+}
 
 export default function BookmarksScreen() {
   const navigate = useFlipNavigate();
@@ -75,7 +83,7 @@ export default function BookmarksScreen() {
       <div className="chip-row" style={{ marginBottom: 12 }}>
         {(["alle", "lesezeichen", "notiz"] as const).map((t) => (
           <button key={t} className={`chip ${filterTyp === t ? "active" : ""}`} onClick={() => setFilterTyp(t)}>
-            {t === "alle" ? "Alle" : TYP_LABEL[t]}
+            {t === "alle" ? "Alle" : <TypLabel typ={t} />}
           </button>
         ))}
       </div>
@@ -106,7 +114,7 @@ export default function BookmarksScreen() {
                 {item.name || `${bookNames[item.buch] ?? item.buch} ${item.kapitel},${item.vers_von}${item.vers_bis !== item.vers_von ? `-${item.vers_bis}` : ""}`}
               </p>
               <p style={{ margin: "2px 0 0", fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                {TYP_LABEL[item.typ as Exclude<LesezeichenTyp, "markierung">]}
+                <TypLabel typ={item.typ as Exclude<LesezeichenTyp, "markierung">} />
               </p>
               {item.notiz && <p style={{ margin: "6px 0 0" }}>{item.notiz}</p>}
             </div>
@@ -117,10 +125,13 @@ export default function BookmarksScreen() {
                   setRenamingId(item.id);
                   setRenameValue(item.name ?? "");
                 }}
+                aria-label="Umbenennen"
               >
-                ✎
+                <Glyph name="edit" size={16} />
               </button>
-              <button className="icon-btn" onClick={() => deleteLesezeichen(item.id).then(refresh)}>🗑</button>
+              <button className="icon-btn" onClick={() => deleteLesezeichen(item.id).then(refresh)} aria-label="Löschen">
+                <Glyph name="trash" size={17} />
+              </button>
             </div>
           </div>
           {renamingId === item.id && (

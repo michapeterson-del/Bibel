@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useModalClose } from "../lib/useModalClose";
 import Glyph from "./Glyphs";
 
 export interface FotoStoryEintrag {
@@ -21,6 +22,7 @@ interface Props {
  * nur darum, eigene und geteilte Fotos ueberhaupt nochmal ansehen zu
  * koennen, nicht um einen vollen Social-Feed. */
 export default function FotoStoryModal({ eintraege, startIndex, onClose }: Props) {
+  const { schliesst, requestClose } = useModalClose(onClose);
   const [index, setIndex] = useState(startIndex);
   const touchStartX = useRef<number | null>(null);
   const aktuell = eintraege[index];
@@ -45,14 +47,14 @@ export default function FotoStoryModal({ eintraege, startIndex, onClose }: Props
   if (!aktuell) return null;
 
   return (
-    <div className="foto-story-overlay">
+    <div className={`foto-story-overlay${schliesst ? " foto-story-overlay--schliesst" : ""}`}>
       <div className="foto-story-progress">
         {eintraege.map((e, i) => (
           <div key={e.fotoId} className={`foto-story-progress-bar${i <= index ? " foto-story-progress-bar--done" : ""}`} />
         ))}
       </div>
 
-      <button className="foto-story-close" onClick={onClose} aria-label="Schliessen">
+      <button className="foto-story-close" onClick={requestClose} aria-label="Schliessen">
         <Glyph name="close" size={20} />
       </button>
 

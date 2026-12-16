@@ -5,6 +5,7 @@ import type { BookMeta, StilleZeitEintrag } from "../types";
 import { getBookByOsis } from "../lib/db/bibleDb";
 import { getStilleZeitFuerKapitel, listStilleZeit } from "../lib/db/userDb";
 import Header from "../components/Header";
+import Glyph from "../components/Glyphs";
 
 function formatDatum(iso: string): string {
   return new Date(iso).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
@@ -44,7 +45,7 @@ export default function StilleZeitListScreen() {
           style={{ width: "100%", marginBottom: 16 }}
           onClick={() => navigate(`/stillezeit/${osis}/${kapitelNr}`)}
         >
-          ✏️ Neuen Eintrag zu diesem Kapitel schreiben
+          <Glyph name="edit" size={15} /> Neuen Eintrag zu diesem Kapitel schreiben
         </button>
       )}
 
