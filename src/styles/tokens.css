@@ -88,11 +88,11 @@
     --gold-hell: #E8D8B0;
 
     --bg: linear-gradient(180deg, #2E0D16 0%, #4A1522 100%);
-    --card: #4A1522;
+    --card: #652232;
     --border: rgba(201, 162, 39, 0.3);
     --text: #E8D8B0;
     --text-2: #E8D8B0;
-    --text-muted: #A9C4C0;
+    --text-muted: #C2A0A6;
 
     --creme-bg: #3A3123; --creme-fg: #E8C795;
     --bibel-bg: #3A3820; --bibel-fg: #E4E2AE;
@@ -115,7 +115,7 @@
     --chip-active-border: transparent;
     --nav-bg: #2E0D16;
     --nav-border: rgba(201, 162, 39, 0.35);
-    --nav-fg: #CFE0DD;
+    --nav-fg: #C2A0A6;
     --nav-active-bg: transparent;
     --nav-active-fg: var(--gold);
     --glass-bg: rgba(46, 13, 22, 0.72);
@@ -136,11 +136,11 @@
   --gold-hell: #E8D8B0;
 
   --bg: linear-gradient(180deg, #2E0D16 0%, #4A1522 100%);
-  --card: #4A1522;
+  --card: #652232;
   --border: rgba(201, 162, 39, 0.3);
   --text: #E8D8B0;
   --text-2: #E8D8B0;
-  --text-muted: #A9C4C0;
+  --text-muted: #C2A0A6;
 
   --creme-bg: #3A3123; --creme-fg: #E8C795;
   --bibel-bg: #3A3820; --bibel-fg: #E4E2AE;
@@ -160,7 +160,7 @@
   --chip-active-border: transparent;
   --nav-bg: #2E0D16;
   --nav-border: rgba(201, 162, 39, 0.35);
-  --nav-fg: #CFE0DD;
+  --nav-fg: #C2A0A6;
   --nav-active-bg: transparent;
   --nav-active-fg: var(--gold);
   --glass-bg: rgba(46, 13, 22, 0.72);
