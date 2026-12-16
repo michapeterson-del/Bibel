@@ -4,6 +4,9 @@
 // Kapitel gelesen wurden und bewusst geteilte Notizen (osis/kapitel/text) -
 // niemals die privaten Stille-Zeit-Felder.
 import type {
+  FotoAnsicht,
+  FotoEmpfaengerInfo,
+  FotoReaktion,
   FreundesListeEintrag,
   FreundesSucheEintrag,
   FreundGelesenesKapitel,
@@ -200,6 +203,72 @@ export async function fotoHochladen(
   if (!res.ok) throw new Error(await leseFehler(res));
   const data = (await res.json()) as { id: string };
   return data.id;
+}
+
+/** Fire-and-forget wie kapitelGelesenMelden: wird beim Oeffnen eines Fotos
+ * in der Story-Ansicht aufgerufen, damit der Besitzer sehen kann, wer es
+ * sich schon angesehen hat. Eigene Fotos zaehlen serverseitig nicht als
+ * "angesehen". */
+export async function fotoAngesehenMelden(fotoId: string): Promise<void> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) return;
+  try {
+    await fetch("/api/freunde/foto-angesehen", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nutzerId: mein.id, fotoId }),
+    });
+  } catch {
+    // nur fuer die "Gesehen von"-Anzeige - bei Fehler (z.B. kein Netz)
+    // einfach schweigen.
+  }
+}
+
+/** Nur fuer eigene Fotos: wer hat es sich angesehen. */
+export async function fotoAnsichtenListe(fotoId: string): Promise<FotoAnsicht[]> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) return [];
+  const res = await fetch(
+    `/api/freunde/foto-ansichten?nutzerId=${encodeURIComponent(mein.id)}&fotoId=${encodeURIComponent(fotoId)}`
+  );
+  if (!res.ok) return [];
+  const data = (await res.json()) as { ansichten: FotoAnsicht[] };
+  return data.ansichten;
+}
+
+/** Nur fuer eigene Fotos: an wen geteilt ("alle" oder bestimmte Freunde). */
+export async function fotoEmpfaengerListe(fotoId: string): Promise<FotoEmpfaengerInfo> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) return { alle: true, empfaenger: [] };
+  const res = await fetch(
+    `/api/freunde/foto-empfaenger-liste?nutzerId=${encodeURIComponent(mein.id)}&fotoId=${encodeURIComponent(fotoId)}`
+  );
+  if (!res.ok) return { alle: true, empfaenger: [] };
+  return (await res.json()) as FotoEmpfaengerInfo;
+}
+
+/** Setzt/aendert die eigene Reaktion auf ein Foto; leerer String entfernt sie
+ * wieder (Toggle beim erneuten Antippen desselben Emoji uebernimmt die
+ * aufrufende Stelle). */
+export async function fotoReaktionSetzen(fotoId: string, emoji: string): Promise<void> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) return;
+  await fetch("/api/freunde/foto-reaktion", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nutzerId: mein.id, fotoId, emoji }),
+  });
+}
+
+export async function fotoReaktionenListe(fotoId: string): Promise<FotoReaktion[]> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) return [];
+  const res = await fetch(
+    `/api/freunde/foto-reaktionen?nutzerId=${encodeURIComponent(mein.id)}&fotoId=${encodeURIComponent(fotoId)}`
+  );
+  if (!res.ok) return [];
+  const data = (await res.json()) as { reaktionen: FotoReaktion[] };
+  return data.reaktionen;
 }
 
 function urlBase64ZuUint8Array(base64String: string): Uint8Array {

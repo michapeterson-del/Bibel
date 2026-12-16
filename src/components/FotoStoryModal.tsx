@@ -1,5 +1,13 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useModalClose } from "../lib/useModalClose";
+import {
+  fotoAngesehenMelden,
+  fotoAnsichtenListe,
+  fotoEmpfaengerListe,
+  fotoReaktionSetzen,
+  fotoReaktionenListe,
+} from "../lib/db/freundeApi";
+import type { FotoAnsicht, FotoEmpfaengerInfo, FotoReaktion } from "../types";
 import Glyph from "./Glyphs";
 
 export interface FotoStoryEintrag {
@@ -8,29 +16,50 @@ export interface FotoStoryEintrag {
   titel: string;
   untertitel?: string;
   datum: string;
+  ownerId: string;
 }
 
 interface Props {
   eintraege: FotoStoryEintrag[];
   startIndex: number;
+  meinId: string;
   onClose: () => void;
 }
 
+const REAKTIONS_EMOJIS = ["👍", "❤️", "😂", "😮", "🙏"];
+
 /** Vollbild-"Story"-Ansicht fuer geteilte Streak-Fotos, angelehnt an
  * Instagram/BeReal: ein Foto nach dem anderen, per Tap/Wisch wechselbar,
- * mit Fortschrittsbalken oben. Bewusst ohne Kommentare/Reaktionen - es geht
- * nur darum, eigene und geteilte Fotos ueberhaupt nochmal ansehen zu
- * koennen, nicht um einen vollen Social-Feed. */
-export default function FotoStoryModal({ eintraege, startIndex, onClose }: Props) {
+ * mit Fortschrittsbalken oben, Reaktionen und (fuer eigene Fotos) wer es
+ * gesehen hat und an wen es ging. */
+export default function FotoStoryModal({ eintraege, startIndex, meinId, onClose }: Props) {
   const { schliesst, requestClose } = useModalClose(onClose);
   const [index, setIndex] = useState(startIndex);
+  const [richtung, setRichtung] = useState<"vor" | "zurueck" | null>(null);
   const touchStartX = useRef<number | null>(null);
   const aktuell = eintraege[index];
+  const istEigenes = aktuell?.ownerId === meinId;
+
+  const [reaktionen, setReaktionen] = useState<FotoReaktion[]>([]);
+  const [infoOffen, setInfoOffen] = useState(false);
+  const [infoLaedt, setInfoLaedt] = useState(false);
+  const [ansichten, setAnsichten] = useState<FotoAnsicht[]>([]);
+  const [empfaenger, setEmpfaenger] = useState<FotoEmpfaengerInfo | null>(null);
+
+  useEffect(() => {
+    if (!aktuell) return;
+    setInfoOffen(false);
+    fotoReaktionenListe(aktuell.fotoId).then(setReaktionen);
+    if (aktuell.ownerId !== meinId) fotoAngesehenMelden(aktuell.fotoId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aktuell?.fotoId]);
 
   function naechstes() {
+    setRichtung("vor");
     setIndex((i) => Math.min(i + 1, eintraege.length - 1));
   }
   function vorheriges() {
+    setRichtung("zurueck");
     setIndex((i) => Math.max(i - 1, 0));
   }
   function onTouchStart(e: React.TouchEvent) {
@@ -42,6 +71,25 @@ export default function FotoStoryModal({ eintraege, startIndex, onClose }: Props
     touchStartX.current = null;
     if (delta > 50) vorheriges();
     else if (delta < -50) naechstes();
+  }
+
+  async function infoOeffnen() {
+    setInfoOffen(true);
+    setInfoLaedt(true);
+    const [a, e] = await Promise.all([fotoAnsichtenListe(aktuell.fotoId), fotoEmpfaengerListe(aktuell.fotoId)]);
+    setAnsichten(a);
+    setEmpfaenger(e);
+    setInfoLaedt(false);
+  }
+
+  async function reagieren(emoji: string) {
+    const meineAlte = reaktionen.find((r) => r.id === meinId)?.emoji;
+    const neu = meineAlte === emoji ? "" : emoji;
+    setReaktionen((prev) => {
+      const ohneMeine = prev.filter((r) => r.id !== meinId);
+      return neu ? [...ohneMeine, { id: meinId, name: "Du", emoji: neu }] : ohneMeine;
+    });
+    await fotoReaktionSetzen(aktuell.fotoId, neu);
   }
 
   if (!aktuell) return null;
@@ -59,7 +107,12 @@ export default function FotoStoryModal({ eintraege, startIndex, onClose }: Props
       </button>
 
       <div className="foto-story-image-wrap" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-        <img key={aktuell.fotoId} src={aktuell.imageUrl} alt={aktuell.titel} className="foto-story-image" />
+        <img
+          key={aktuell.fotoId}
+          src={aktuell.imageUrl}
+          alt={aktuell.titel}
+          className={`foto-story-image${richtung ? ` foto-story-image--${richtung}` : ""}`}
+        />
         {index > 0 && (
           <button className="foto-story-tap-zone foto-story-tap-zone--left" onClick={vorheriges} aria-label="Vorheriges Foto">
             <Glyph name="chevron-left" size={22} />
@@ -72,6 +125,28 @@ export default function FotoStoryModal({ eintraege, startIndex, onClose }: Props
         )}
       </div>
 
+      <div className="foto-story-reaktionen">
+        {REAKTIONS_EMOJIS.map((e) => {
+          const anzahl = reaktionen.filter((r) => r.emoji === e).length;
+          const aktiv = reaktionen.some((r) => r.id === meinId && r.emoji === e);
+          return (
+            <button
+              key={e}
+              className={`foto-story-reaktion-btn${aktiv ? " foto-story-reaktion-btn--aktiv" : ""}`}
+              onClick={() => reagieren(e)}
+            >
+              <span>{e}</span>
+              {anzahl > 0 && <span className="foto-story-reaktion-zahl">{anzahl}</span>}
+            </button>
+          );
+        })}
+        {istEigenes && (
+          <button className="foto-story-info-btn" onClick={infoOeffnen} aria-label="Details">
+            i
+          </button>
+        )}
+      </div>
+
       <div className="foto-story-caption">
         <p style={{ margin: 0, fontWeight: 700 }}>{aktuell.titel}</p>
         {aktuell.untertitel && <p style={{ margin: "2px 0 0", opacity: 0.8, fontSize: "0.85rem" }}>{aktuell.untertitel}</p>}
@@ -79,6 +154,31 @@ export default function FotoStoryModal({ eintraege, startIndex, onClose }: Props
           {new Date(aktuell.datum).toLocaleDateString("de-DE")}
         </p>
       </div>
+
+      {infoOffen && (
+        <div className="foto-story-info-sheet" onClick={() => setInfoOffen(false)}>
+          <div className="foto-story-info-card" onClick={(e) => e.stopPropagation()}>
+            {infoLaedt ? (
+              <p style={{ margin: 0 }}>Lädt…</p>
+            ) : (
+              <>
+                <p style={{ margin: "0 0 4px", fontWeight: 700 }}>Geteilt mit</p>
+                <p style={{ margin: "0 0 14px", color: "var(--text-muted)" }}>
+                  {empfaenger?.alle
+                    ? "Alle Freunde"
+                    : empfaenger && empfaenger.empfaenger.length > 0
+                      ? empfaenger.empfaenger.map((e) => e.name).join(", ")
+                      : "Niemand (nur du)"}
+                </p>
+                <p style={{ margin: "0 0 4px", fontWeight: 700 }}>Gesehen von</p>
+                <p style={{ margin: 0, color: "var(--text-muted)" }}>
+                  {ansichten.length > 0 ? ansichten.map((a) => a.name).join(", ") : "Noch niemand"}
+                </p>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
