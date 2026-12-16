@@ -361,7 +361,7 @@ export default function FreundeScreen() {
           {freunde.map((f) => (
             <div
               key={f.id}
-              className="card"
+              className="card tappable"
               style={{ marginBottom: 8, cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center" }}
               onClick={() => navigate(`/freunde/${f.id}`)}
             >
@@ -395,7 +395,7 @@ export default function FreundeScreen() {
           {gruppen.map((g) => (
             <div
               key={g.id}
-              className="card"
+              className="card tappable"
               style={{ marginBottom: 8, cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center" }}
               onClick={() => navigate(`/freunde/gruppen/${g.id}`)}
             >

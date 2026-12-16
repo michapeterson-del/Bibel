@@ -34,7 +34,7 @@ export default function ChatListScreen() {
 
       {chats.map((c) => (
         <div key={c.id} className="card" style={{ marginBottom: 8, display: "flex", justifyContent: "space-between", gap: 8 }}>
-          <div style={{ flex: 1, cursor: "pointer" }} onClick={() => navigate(`/chat/${c.id}`)}>
+          <div className="tappable-row" style={{ flex: 1, cursor: "pointer" }} onClick={() => navigate(`/chat/${c.id}`)}>
             <p style={{ margin: 0, fontWeight: 600 }}>{c.titel}</p>
             <p style={{ margin: "2px 0 0", fontSize: "0.85rem", color: "var(--text-muted)" }}>
               {c.nachrichten.at(-1)?.text.slice(0, 90) ?? "Noch keine Nachrichten"}

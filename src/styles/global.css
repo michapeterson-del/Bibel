@@ -67,10 +67,11 @@ input[type="checkbox"], input[type="radio"] {
    bildschirmfuellenden Effekte (Buchdeckel, Umblaettern) haben eigene,
    spezifischere Overrides weiter unten. */
 @media (prefers-reduced-motion: reduce) {
-  .tile, .chip, .btn, .icon-btn, .bottom-nav a {
+  .tile, .chip, .btn, .icon-btn, .bottom-nav a, .card.tappable, .tappable-row {
     transition-duration: 0.01ms !important;
   }
-  .tile:active, .chip:active, .btn:active, .icon-btn:active, .bottom-nav a:active {
+  .tile:active, .chip:active, .btn:active, .icon-btn:active, .bottom-nav a:active,
+  .card.tappable:active, .tappable-row:active {
     transform: none !important;
   }
 }
@@ -99,6 +100,24 @@ input[type="checkbox"], input[type="radio"] {
   box-shadow: var(--shadow-card);
   padding: 16px;
 }
+/* Fuer Karten, die als Liste-geht-weiter-Zeile dienen (Navigation beim
+   Antippen) - gibt ihnen dieselbe kurze Druck-Rueckmeldung wie Chips/
+   Icon-Buttons, statt stumm/leblos auf Tap zu reagieren. */
+.card.tappable {
+  transition: transform var(--dur-feedback) var(--ease-out), box-shadow var(--dur-feedback) var(--ease-out);
+}
+.card.tappable:active {
+  transform: scale(0.97);
+  box-shadow: var(--shadow-btn-active);
+}
+/* Gleiche Druck-Rueckmeldung fuer einen klickbaren Bereich INNERHALB einer
+   Karte, die daneben noch eigene Buttons hat (z.B. Chat-Zeile mit
+   Loeschen-Icon) - dort soll nur der Textbereich, nicht die ganze Karte
+   reagieren. */
+.tappable-row {
+  transition: transform var(--dur-feedback) var(--ease-out);
+}
+.tappable-row:active { transform: scale(0.97); }
 
 .tile {
   border-radius: var(--radius-lg);
