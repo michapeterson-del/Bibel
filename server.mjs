@@ -164,6 +164,18 @@ function stelleSchemaSicher() {
           erstellt_am TIMESTAMPTZ NOT NULL DEFAULT now(),
           PRIMARY KEY (foto_id, von_nutzer_id)
         );
+        CREATE TABLE IF NOT EXISTS freunde_lesegruppen (
+          id UUID PRIMARY KEY,
+          name TEXT NOT NULL,
+          ersteller_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
+          erstellt_am TIMESTAMPTZ NOT NULL DEFAULT now()
+        );
+        CREATE TABLE IF NOT EXISTS freunde_lesegruppen_mitglieder (
+          gruppe_id UUID NOT NULL REFERENCES freunde_lesegruppen(id) ON DELETE CASCADE,
+          nutzer_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
+          beigetreten_am TIMESTAMPTZ NOT NULL DEFAULT now(),
+          PRIMARY KEY (gruppe_id, nutzer_id)
+        );
       `)
       .catch((err) => {
         schemaBereit = null;
@@ -190,6 +202,21 @@ async function pruefeFreundschaft(nutzerId, freundId) {
   const r = await pool.query(
     "SELECT 1 FROM freunde_freundschaften WHERE nutzer_id = $1 AND freund_id = $2",
     [nutzerId, freundId]
+  );
+  return r.rowCount > 0;
+}
+
+/** Zwei Nutzer muessen fuer Foto-Zugriff nicht zwingend direkte Freunde
+ * sein - Mitglieder derselben Lesegruppe duerfen sich gegenseitig auch
+ * dann sehen, wenn sie nur ueber ein gemeinsames Gruppenmitglied verbunden
+ * sind (z.B. beide von derselben Person zur Gruppe hinzugefuegt). */
+async function pruefeGemeinsameGruppe(nutzerIdA, nutzerIdB) {
+  const r = await pool.query(
+    `SELECT 1 FROM freunde_lesegruppen_mitglieder a
+     JOIN freunde_lesegruppen_mitglieder b ON a.gruppe_id = b.gruppe_id
+     WHERE a.nutzer_id = $1 AND b.nutzer_id = $2
+     LIMIT 1`,
+    [nutzerIdA, nutzerIdB]
   );
   return r.rowCount > 0;
 }
@@ -508,6 +535,198 @@ async function freundeFotosListe(res, origin, query) {
   sendeJson(res, 200, corsHeaders(origin), { fotos: r.rows });
 }
 
+// ---------- Lesegruppen: echter gemeinsamer Raum mit mehreren Freunden ----
+// Im Unterschied zur rein lokalen "Gruppe" beim Foto-Teilen (nur eine
+// gespeicherte Freundesauswahl auf dem eigenen Geraet) ist eine Lesegruppe
+// ein serverseitiger Datensatz: alle Mitglieder sehen dieselbe
+// Mitgliederliste und einen gemeinsamen Foto-Feed. Mitglied kann nur werden,
+// wer bereits Freund eines bestehenden Mitglieds ist - es gibt keinen
+// eigenen Einladungscode fuer Gruppen, das verhindert, dass Fremde ohne
+// bestehende Freundschaft beitreten.
+
+async function pruefeGruppenMitgliedschaft(nutzerId, gruppeId) {
+  const r = await pool.query(
+    "SELECT 1 FROM freunde_lesegruppen_mitglieder WHERE gruppe_id = $1 AND nutzer_id = $2",
+    [gruppeId, nutzerId]
+  );
+  return r.rowCount > 0;
+}
+
+async function lesegruppeErstellen(req, res, origin) {
+  let eingang;
+  try {
+    eingang = await leseJson(req);
+  } catch {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("Ungueltiges JSON");
+    return;
+  }
+  const nutzerId = String(eingang?.nutzerId ?? "").trim();
+  const name = String(eingang?.name ?? "").trim();
+  const mitgliederIdsEingang = Array.isArray(eingang?.mitgliederIds)
+    ? eingang.mitgliederIds.map((x) => String(x).trim()).filter(Boolean)
+    : [];
+  if (!nutzerId || !name || name.length > 40) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("nutzerId und ein Name (max. 40 Zeichen) sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  if (!(await pruefeNutzerExistiert(nutzerId))) {
+    res.writeHead(404, corsHeaders(origin));
+    res.end("Unbekannter Nutzer");
+    return;
+  }
+  const gueltig = await pool.query(
+    "SELECT freund_id FROM freunde_freundschaften WHERE nutzer_id = $1 AND freund_id = ANY($2::uuid[])",
+    [nutzerId, mitgliederIdsEingang]
+  );
+  const id = randomUUID();
+  await pool.query("INSERT INTO freunde_lesegruppen (id, name, ersteller_id) VALUES ($1, $2, $3)", [id, name, nutzerId]);
+  await pool.query("INSERT INTO freunde_lesegruppen_mitglieder (gruppe_id, nutzer_id) VALUES ($1, $2)", [id, nutzerId]);
+  for (const row of gueltig.rows) {
+    await pool.query(
+      "INSERT INTO freunde_lesegruppen_mitglieder (gruppe_id, nutzer_id) VALUES ($1, $2) ON CONFLICT DO NOTHING",
+      [id, row.freund_id]
+    );
+  }
+  sendeJson(res, 200, corsHeaders(origin), { id, name });
+}
+
+async function lesegruppenListe(res, origin, query) {
+  const nutzerId = query.get("nutzerId");
+  if (!nutzerId) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("nutzerId ist erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  const r = await pool.query(
+    `SELECT g.id, g.name, COUNT(m.nutzer_id) AS mitglieder_anzahl
+     FROM freunde_lesegruppen_mitglieder eigene
+     JOIN freunde_lesegruppen g ON g.id = eigene.gruppe_id
+     JOIN freunde_lesegruppen_mitglieder m ON m.gruppe_id = g.id
+     WHERE eigene.nutzer_id = $1
+     GROUP BY g.id, g.name
+     ORDER BY g.name`,
+    [nutzerId]
+  );
+  sendeJson(res, 200, corsHeaders(origin), {
+    gruppen: r.rows.map((row) => ({ id: row.id, name: row.name, mitgliederAnzahl: Number(row.mitglieder_anzahl) })),
+  });
+}
+
+async function lesegruppeDetails(res, origin, query) {
+  const nutzerId = query.get("nutzerId");
+  const gruppeId = query.get("gruppeId");
+  if (!nutzerId || !gruppeId) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("nutzerId und gruppeId sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  if (!(await pruefeGruppenMitgliedschaft(nutzerId, gruppeId))) {
+    res.writeHead(403, corsHeaders(origin));
+    res.end("Kein Mitglied dieser Gruppe");
+    return;
+  }
+  const gruppe = await pool.query("SELECT id, name, ersteller_id FROM freunde_lesegruppen WHERE id = $1", [gruppeId]);
+  if (gruppe.rowCount === 0) {
+    res.writeHead(404, corsHeaders(origin));
+    res.end("Gruppe nicht gefunden");
+    return;
+  }
+  const mitglieder = await pool.query(
+    `SELECT n.id, n.name FROM freunde_lesegruppen_mitglieder m
+     JOIN freunde_nutzer n ON n.id = m.nutzer_id
+     WHERE m.gruppe_id = $1
+     ORDER BY n.name`,
+    [gruppeId]
+  );
+  const fotos = await pool.query(
+    `WITH kandidaten AS (
+       SELECT g.osis, g.kapitel, g.gelesen_am, g.nutzer_id AS owner_id, n.name AS owner_name,
+         CASE
+           WHEN NOT EXISTS (SELECT 1 FROM freunde_foto_empfaenger e WHERE e.foto_id = g.foto_id) THEN g.foto_id
+           WHEN EXISTS (SELECT 1 FROM freunde_foto_empfaenger e WHERE e.foto_id = g.foto_id AND e.empfaenger_id = $1) THEN g.foto_id
+           WHEN g.nutzer_id = $1 THEN g.foto_id
+           ELSE NULL
+         END AS foto_id
+       FROM freunde_lesegruppen_mitglieder m
+       JOIN freunde_gelesen g ON g.nutzer_id = m.nutzer_id
+       JOIN freunde_nutzer n ON n.id = m.nutzer_id
+       WHERE m.gruppe_id = $2 AND g.foto_id IS NOT NULL
+     )
+     SELECT * FROM kandidaten WHERE foto_id IS NOT NULL
+     ORDER BY gelesen_am DESC
+     LIMIT 60`,
+    [nutzerId, gruppeId]
+  );
+  sendeJson(res, 200, corsHeaders(origin), {
+    id: gruppe.rows[0].id,
+    name: gruppe.rows[0].name,
+    erstellerId: gruppe.rows[0].ersteller_id,
+    mitglieder: mitglieder.rows,
+    fotos: fotos.rows,
+  });
+}
+
+async function lesegruppeMitgliedHinzufuegen(req, res, origin) {
+  let eingang;
+  try {
+    eingang = await leseJson(req);
+  } catch {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("Ungueltiges JSON");
+    return;
+  }
+  const nutzerId = String(eingang?.nutzerId ?? "").trim();
+  const gruppeId = String(eingang?.gruppeId ?? "").trim();
+  const mitgliedId = String(eingang?.mitgliedId ?? "").trim();
+  if (!nutzerId || !gruppeId || !mitgliedId) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("nutzerId, gruppeId und mitgliedId sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  if (!(await pruefeGruppenMitgliedschaft(nutzerId, gruppeId))) {
+    res.writeHead(403, corsHeaders(origin));
+    res.end("Kein Mitglied dieser Gruppe");
+    return;
+  }
+  if (!(await pruefeFreundschaft(nutzerId, mitgliedId))) {
+    res.writeHead(403, corsHeaders(origin));
+    res.end("Nur eigene Freunde koennen hinzugefuegt werden");
+    return;
+  }
+  await pool.query(
+    "INSERT INTO freunde_lesegruppen_mitglieder (gruppe_id, nutzer_id) VALUES ($1, $2) ON CONFLICT DO NOTHING",
+    [gruppeId, mitgliedId]
+  );
+  sendeJson(res, 200, corsHeaders(origin), { ok: true });
+}
+
+async function lesegruppeVerlassen(req, res, origin) {
+  let eingang;
+  try {
+    eingang = await leseJson(req);
+  } catch {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("Ungueltiges JSON");
+    return;
+  }
+  const nutzerId = String(eingang?.nutzerId ?? "").trim();
+  const gruppeId = String(eingang?.gruppeId ?? "").trim();
+  if (!nutzerId || !gruppeId) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("nutzerId und gruppeId sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  await pool.query("DELETE FROM freunde_lesegruppen_mitglieder WHERE gruppe_id = $1 AND nutzer_id = $2", [gruppeId, nutzerId]);
+  sendeJson(res, 200, corsHeaders(origin), { ok: true });
+}
+
 /** Eigene gelesene Kapitel inkl. eigener Fotos - im Unterschied zu
  * freundFortschritt() ohne Freundschaftspruefung und ohne die
  * Empfaenger-Einschraenkung (die regelt nur, wer ANDERE das Foto sehen,
@@ -563,7 +782,7 @@ async function freundFoto(res, origin, query) {
     return;
   }
   await stelleSchemaSicher();
-  if (!(await pruefeFreundschaft(nutzerId, freundId))) {
+  if (!(await pruefeFreundschaft(nutzerId, freundId)) && !(await pruefeGemeinsameGruppe(nutzerId, freundId))) {
     res.writeHead(403, corsHeaders(origin));
     res.end("Keine Freundschaft - kein Zugriff.");
     return;
@@ -603,7 +822,7 @@ async function pruefeFotoZugriff(nutzerId, fotoId) {
   if (foto.rowCount === 0) return null;
   const ownerId = foto.rows[0].nutzer_id;
   if (ownerId === nutzerId) return ownerId;
-  if (!(await pruefeFreundschaft(nutzerId, ownerId))) return null;
+  if (!(await pruefeFreundschaft(nutzerId, ownerId)) && !(await pruefeGemeinsameGruppe(nutzerId, ownerId))) return null;
   const empfaenger = await pool.query("SELECT 1 FROM freunde_foto_empfaenger WHERE foto_id = $1", [fotoId]);
   if (empfaenger.rowCount > 0) {
     const erlaubt = await pool.query(
@@ -1069,6 +1288,11 @@ async function freundeRouten(req, res, origin, pathname, query) {
   if (unterpfad === "/verbinden" && req.method === "POST") return mitFreundVerbinden(req, res, origin);
   if (unterpfad === "/liste" && req.method === "GET") return freundeListe(res, origin, query);
   if (unterpfad === "/streak-melden" && req.method === "POST") return streakMelden(req, res, origin);
+  if (unterpfad === "/lesegruppe-erstellen" && req.method === "POST") return lesegruppeErstellen(req, res, origin);
+  if (unterpfad === "/lesegruppen" && req.method === "GET") return lesegruppenListe(res, origin, query);
+  if (unterpfad === "/lesegruppe" && req.method === "GET") return lesegruppeDetails(res, origin, query);
+  if (unterpfad === "/lesegruppe-mitglied" && req.method === "POST") return lesegruppeMitgliedHinzufuegen(req, res, origin);
+  if (unterpfad === "/lesegruppe-verlassen" && req.method === "POST") return lesegruppeVerlassen(req, res, origin);
   if (unterpfad === "/fortschritt" && req.method === "GET") return freundFortschritt(res, origin, query);
   if (unterpfad === "/freunde-fotos" && req.method === "GET") return freundeFotosListe(res, origin, query);
   if (unterpfad === "/mein-fortschritt" && req.method === "GET") return meinFortschritt(res, origin, query);

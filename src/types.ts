@@ -221,6 +221,25 @@ export interface FreundesSucheEintrag {
   name: string;
 }
 
+export interface LesegruppeEintrag {
+  id: string;
+  name: string;
+  mitgliederAnzahl: number;
+}
+
+export interface LesegruppeMitglied {
+  id: string;
+  name: string;
+}
+
+export interface LesegruppeDetail {
+  id: string;
+  name: string;
+  erstellerId: string;
+  mitglieder: LesegruppeMitglied[];
+  fotos: FreundeFotoFeedEintrag[];
+}
+
 export interface FreundGelesenesKapitel {
   osis: string;
   kapitel: number;

@@ -23,6 +23,7 @@ import StilleZeitScreen from "./screens/StilleZeitScreen";
 import StilleZeitListScreen from "./screens/StilleZeitListScreen";
 import FreundeScreen from "./screens/FreundeScreen";
 import FreundDetailScreen from "./screens/FreundDetailScreen";
+import LesegruppeDetailScreen from "./screens/LesegruppeDetailScreen";
 
 export default function App() {
   return (
@@ -52,6 +53,7 @@ export default function App() {
           <Route path="/stillezeit-eintrag/:id" element={<StilleZeitScreen />} />
           <Route path="/freunde" element={<FreundeScreen />} />
           <Route path="/freunde/:id" element={<FreundDetailScreen />} />
+          <Route path="/freunde/gruppen/:id" element={<LesegruppeDetailScreen />} />
           <Route path="/leseplan" element={<ComingSoonScreen titel="Leseplan" />} />
           <Route path="/einstellungen" element={<SettingsScreen />} />
           <Route path="/ueber" element={<AboutScreen />} />
