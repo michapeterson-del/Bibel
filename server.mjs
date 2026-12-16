@@ -464,7 +464,7 @@ async function freundFortschritt(res, origin, query) {
 async function freundeFotosListe(res, origin, query) {
   const nutzerId = query.get("nutzerId");
   if (!nutzerId) {
-    res.writeHead(400, corsHeaders(origin));
+    res.writeHead(400, corsHeadersFreunde(origin));
     res.end("nutzerId ist erforderlich");
     return;
   }
@@ -487,7 +487,7 @@ async function freundeFotosListe(res, origin, query) {
      LIMIT 60`,
     [nutzerId]
   );
-  sendeJson(res, 200, corsHeaders(origin), { fotos: r.rows });
+  sendeJson(res, 200, corsHeadersFreunde(origin), { fotos: r.rows });
 }
 
 /** Eigene gelesene Kapitel inkl. eigener Fotos - im Unterschied zu
