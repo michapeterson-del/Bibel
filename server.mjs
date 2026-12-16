@@ -491,6 +491,11 @@ async function streakMelden(req, res, origin) {
   sendeJson(res, 200, corsHeadersFreunde(origin), { ok: true });
 }
 
+/** Fotos verschwinden fuer einen Betrachter dauerhaft, sobald er sie einmal
+ * geoeffnet hat (freunde_foto_ansichten, gesetzt von fotoAngesehenMelden) -
+ * "einmal ansehen" wie bei Storys, aber pro Person statt fuer alle
+ * gleichzeitig: wer es noch nicht gesehen hat, kann es weiterhin einmal
+ * ansehen, der Eigentuemer behaelt es unveraendert in seiner eigenen Liste. */
 async function freundFortschritt(res, origin, query) {
   const nutzerId = query.get("nutzerId");
   const freundId = query.get("freundId");
@@ -509,6 +514,7 @@ async function freundFortschritt(res, origin, query) {
     `SELECT g.osis, g.kapitel, g.gelesen_am,
        CASE
          WHEN g.foto_id IS NULL THEN NULL
+         WHEN EXISTS (SELECT 1 FROM freunde_foto_ansichten a WHERE a.foto_id = g.foto_id AND a.betrachter_id = $2) THEN NULL
          WHEN NOT EXISTS (SELECT 1 FROM freunde_foto_empfaenger e WHERE e.foto_id = g.foto_id) THEN g.foto_id
          WHEN EXISTS (SELECT 1 FROM freunde_foto_empfaenger e WHERE e.foto_id = g.foto_id AND e.empfaenger_id = $2) THEN g.foto_id
          ELSE NULL
@@ -537,6 +543,7 @@ async function freundeFotosListe(res, origin, query) {
     `WITH kandidaten AS (
        SELECT g.osis, g.kapitel, g.gelesen_am, g.nutzer_id AS owner_id, n.name AS owner_name,
          CASE
+           WHEN EXISTS (SELECT 1 FROM freunde_foto_ansichten a WHERE a.foto_id = g.foto_id AND a.betrachter_id = $1) THEN NULL
            WHEN NOT EXISTS (SELECT 1 FROM freunde_foto_empfaenger e WHERE e.foto_id = g.foto_id) THEN g.foto_id
            WHEN EXISTS (SELECT 1 FROM freunde_foto_empfaenger e WHERE e.foto_id = g.foto_id AND e.empfaenger_id = $1) THEN g.foto_id
            ELSE NULL
@@ -666,9 +673,10 @@ async function lesegruppeDetails(res, origin, query) {
     `WITH kandidaten AS (
        SELECT g.osis, g.kapitel, g.gelesen_am, g.nutzer_id AS owner_id, n.name AS owner_name,
          CASE
+           WHEN g.nutzer_id = $1 THEN g.foto_id
+           WHEN EXISTS (SELECT 1 FROM freunde_foto_ansichten a WHERE a.foto_id = g.foto_id AND a.betrachter_id = $1) THEN NULL
            WHEN NOT EXISTS (SELECT 1 FROM freunde_foto_empfaenger e WHERE e.foto_id = g.foto_id) THEN g.foto_id
            WHEN EXISTS (SELECT 1 FROM freunde_foto_empfaenger e WHERE e.foto_id = g.foto_id AND e.empfaenger_id = $1) THEN g.foto_id
-           WHEN g.nutzer_id = $1 THEN g.foto_id
            ELSE NULL
          END AS foto_id
        FROM freunde_lesegruppen_mitglieder m
