@@ -227,6 +227,26 @@ input[type="checkbox"], input[type="radio"] {
   box-shadow: var(--shadow-btn-active);
 }
 .icon-btn:disabled { opacity: 0.4; cursor: default; }
+.icon-btn.active {
+  background: var(--gold-hell);
+  border-color: transparent;
+  color: var(--petrol);
+}
+
+/* Ausklappbares Optionen-Panel (z.B. Uebersetzung + Lese-Einstellungen):
+   grid-template-rows 0fr->1fr animiert auf "auto"-Hoehe, ohne JS messen zu
+   muessen, und haelt den Leseinhalt darunter stabil statt ihn bei jedem
+   Kapitelwechsel je nach sichtbaren Reihen zu verschieben. */
+.lese-optionen {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-ease) var(--ease-in-out);
+}
+.lese-optionen.offen { grid-template-rows: 1fr; }
+.lese-optionen > div { overflow: hidden; min-height: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .lese-optionen { transition: none; }
+}
 .icon-btn:disabled:active { transform: none; background: var(--card); }
 
 .header-bar {
