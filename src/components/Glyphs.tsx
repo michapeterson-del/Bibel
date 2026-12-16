@@ -26,7 +26,10 @@ type GlyphName =
   | "edit"
   | "send"
   | "person-add"
-  | "sliders";
+  | "sliders"
+  | "play"
+  | "pause"
+  | "stop";
 
 const PFADE: Record<GlyphName, ReactElement> = {
   speaker: (
@@ -186,10 +189,18 @@ const PFADE: Record<GlyphName, ReactElement> = {
       <circle cx="16" cy="17" r="2.2" />
     </>
   ),
+  play: <path d="M7 4.5v15l12-7.5Z" />,
+  pause: (
+    <>
+      <rect x="6" y="4.5" width="4.5" height="15" rx="1" />
+      <rect x="13.5" y="4.5" width="4.5" height="15" rx="1" />
+    </>
+  ),
+  stop: <rect x="5.5" y="5.5" width="13" height="13" rx="2" />,
 };
 
 /** Schlichte Linien-Icons, inline mit Text nutzbar (statt Emoji). */
-export default function Glyph({ name, size = 18 }: { name: GlyphName; size?: number }) {
+export default function Glyph({ name, size = 18, className }: { name: GlyphName; size?: number; className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -201,6 +212,7 @@ export default function Glyph({ name, size = 18 }: { name: GlyphName; size?: num
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
+      className={className}
       style={{ flexShrink: 0, verticalAlign: "-3px" }}
     >
       {PFADE[name]}
