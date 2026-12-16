@@ -62,7 +62,7 @@ export default function StilleZeitListScreen() {
       {eintraege.map((e) => (
         <div
           key={e.id}
-          className="card"
+          className="card tappable"
           style={{ marginBottom: 8, cursor: "pointer" }}
           onClick={() => navigate(`/stillezeit-eintrag/${e.id}`)}
         >

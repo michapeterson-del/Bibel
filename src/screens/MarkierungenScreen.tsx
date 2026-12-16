@@ -117,7 +117,7 @@ export default function MarkierungenScreen() {
       {filtered.map((item) => (
         <div
           key={item.id}
-          className="card"
+          className="card tappable"
           style={{ marginBottom: 8, cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}
           onClick={() => navigate(`/lesen/${item.buch}/${item.kapitel}`)}
         >
