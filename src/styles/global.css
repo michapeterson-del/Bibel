@@ -445,6 +445,11 @@ input[type="text"], input[type="search"], input[type="password"], input[type="nu
   z-index: 50;
   animation: amibel-overlay-ein var(--dur-ease) var(--ease-default);
 }
+/* Bestaetigungs-Dialog (Loeschen/Verlassen) muss auch ueber Vollbild-
+   Ebenen wie dem Foto-Story-Viewer (z-index 1000) sichtbar bleiben -
+   sonst steckt er unsichtbar dahinter und wirkt wie "passiert nichts",
+   bis man den Story-Viewer verlaesst. */
+.confirm-overlay { z-index: 2000; }
 .modal-sheet {
   width: 100%;
   max-width: 640px;
