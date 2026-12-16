@@ -155,6 +155,11 @@ input[type="checkbox"], input[type="radio"] {
   border-color: var(--chip-active-border);
   font-weight: 600;
 }
+.chip.klein {
+  padding: 6px 12px;
+  min-height: 36px;
+  font-size: 0.78rem;
+}
 
 /* Buch-/Kapitel-Titel beim Lesen ("Jesaja 19"): verschnoerkelte Bibelschrift.
    Kompakt gehalten, damit er mit der Icon-Gruppe daneben in einer Zeile
@@ -408,6 +413,8 @@ input[type="text"], input[type="search"], input[type="password"], input[type="nu
 .modal-overlay {
   position: fixed;
   inset: 0;
+  bottom: auto;
+  height: var(--app-vh, 100dvh);
   background: rgba(0, 0, 0, 0.4);
   display: flex;
   align-items: flex-end;
@@ -1002,3 +1009,64 @@ input[type="text"], input[type="search"], input[type="password"], input[type="nu
 /* Lade-Spinner (z.B. "Vorlesen wird vorbereitet"): rotiertes Glyph-Icon statt Emoji */
 @keyframes amibel-spin { to { transform: rotate(360deg); } }
 .spin { animation: amibel-spin 900ms linear infinite; }
+
+/* Story-Leiste (Freunde-Bildschirm): eigene + geteilte Freundesfotos auf einen
+   Blick oben, wie Story-Kreise bei Insta/WhatsApp statt einer Karte mit
+   eckigen Vorschaubildern weiter unten im Text. */
+.story-leiste { margin-bottom: 20px; }
+.story-leiste-scroll {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  scrollbar-width: none;
+}
+.story-leiste-scroll::-webkit-scrollbar { display: none; }
+.story-avatar-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 68px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transition: transform var(--dur-feedback) var(--ease-out);
+}
+.story-avatar-btn:active { transform: scale(0.94); }
+.story-avatar-ring {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  padding: 2.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--gold), var(--petrol-hell));
+  box-shadow: var(--shadow-btn);
+}
+.story-avatar-ring img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  border: 2.5px solid var(--bg);
+}
+.story-avatar-ring--leer {
+  background: var(--card);
+  border: 1.5px dashed var(--border);
+  color: var(--text-muted);
+}
+.story-avatar-label {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
