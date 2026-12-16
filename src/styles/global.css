@@ -378,6 +378,7 @@ input[type="text"], input[type="search"], input[type="password"], input[type="nu
   align-items: flex-end;
   justify-content: center;
   z-index: 50;
+  animation: amibel-overlay-ein var(--dur-ease) var(--ease-default);
 }
 .modal-sheet {
   width: 100%;
@@ -391,6 +392,20 @@ input[type="text"], input[type="search"], input[type="password"], input[type="nu
   border-bottom-right-radius: 0;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   padding-bottom: calc(20px + env(safe-area-inset-bottom, 0));
+  animation: amibel-sheet-ein var(--dur-ease) var(--ease-out);
+}
+
+@keyframes amibel-overlay-ein {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes amibel-sheet-ein {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-overlay, .modal-sheet { animation: none; }
 }
 
 @media (min-width: 640px) {
@@ -623,7 +638,7 @@ input[type="text"], input[type="search"], input[type="password"], input[type="nu
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   margin: 0 -16px 16px;
   padding: calc(env(safe-area-inset-top, 0) + 18px) 16px 20px;
-  box-shadow: 0 4px 16px rgba(15, 76, 76, 0.25);
+  box-shadow: 0 4px 16px rgba(91, 26, 43, 0.25);
 }
 .home-bible-header h1 {
   font-family: var(--font-serif);
@@ -635,3 +650,103 @@ input[type="text"], input[type="search"], input[type="password"], input[type="nu
   margin: 0;
   color: var(--gold);
 }
+
+/* "Story"-Vollbildansicht fuer geteilte Fotos (Freunde-Space): ein Foto
+   nach dem anderen, per Tap/Wisch wechselbar, angelehnt an Instagram/
+   BeReal-Stories - siehe FotoStoryModal.tsx. */
+.foto-story-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #0A0608;
+  display: flex;
+  flex-direction: column;
+  animation: amibel-overlay-ein var(--dur-ease) var(--ease-default);
+}
+.foto-story-progress {
+  display: flex;
+  gap: 4px;
+  padding: calc(env(safe-area-inset-top, 0) + 10px) 54px 0 12px;
+}
+.foto-story-progress-bar {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+}
+.foto-story-progress-bar--done { background: rgba(255, 255, 255, 0.92); }
+
+.foto-story-close {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0) + 6px);
+  right: 12px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.foto-story-image-wrap {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  min-height: 0;
+}
+.foto-story-image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: var(--radius-lg);
+  animation: amibel-story-ein var(--dur-ease) var(--ease-out);
+}
+@keyframes amibel-story-ein {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+.foto-story-tap-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 44px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.6);
+  display: flex;
+  align-items: center;
+}
+.foto-story-tap-zone--left { left: 0; justify-content: flex-start; padding-left: 4px; }
+.foto-story-tap-zone--right { right: 0; justify-content: flex-end; padding-right: 4px; }
+
+.foto-story-caption {
+  padding: 10px 16px calc(16px + env(safe-area-inset-bottom, 0));
+  color: #fff;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foto-story-overlay, .foto-story-image { animation: none; }
+}
+
+.foto-thumb-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-align: center;
+  transition: transform var(--dur-feedback) var(--ease-out);
+}
+.foto-thumb-btn:active { transform: scale(0.95); }

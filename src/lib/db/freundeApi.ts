@@ -129,6 +129,22 @@ export async function freundFortschritt(freundId: string): Promise<FreundGelesen
   return data.gelesen;
 }
 
+/** Eigene gelesene Kapitel inkl. eigener Fotos - fuer die "Meine Fotos"-
+ * Ansicht im Freunde-Bereich (ohne Freundschaft noetig, es sind ja die
+ * eigenen Daten). */
+export async function meinFortschritt(): Promise<FreundGelesenesKapitel[]> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) return [];
+  const res = await fetch(`/api/freunde/mein-fortschritt?nutzerId=${encodeURIComponent(mein.id)}`);
+  if (!res.ok) throw new Error(await leseFehler(res));
+  const data = (await res.json()) as { gelesen: FreundGelesenesKapitel[] };
+  return data.gelesen;
+}
+
+export function meinFotoUrl(fotoId: string, nutzerId: string): string {
+  return `/api/freunde/mein-foto?nutzerId=${encodeURIComponent(nutzerId)}&fotoId=${encodeURIComponent(fotoId)}`;
+}
+
 export async function freundNotizen(freundId: string): Promise<FreundNotiz[]> {
   const mein = await getMeinFreundeKonto();
   if (!mein) return [];
