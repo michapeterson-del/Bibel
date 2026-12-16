@@ -23,7 +23,6 @@ const TILES = [
   { to: "/spiele", titel: "BibelSpiele", sub: "Quiz, Tabu, Spion" },
   { to: "/lernen", titel: "Bibelverse lernen", sub: "Merkverse üben" },
   { to: "/erforschen", titel: "Erforschen", sub: "Themen-Aufsätze" },
-  { to: "/freunde", titel: "Freunde", sub: "Gemeinsam lesen" },
 ];
 
 export default function HomeScreen() {
