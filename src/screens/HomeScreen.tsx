@@ -13,12 +13,12 @@ function greeting(name: string): string {
 }
 
 const TILES = [
-  { to: "/lesen", titel: "Bibel lesen", sub: "Weiterlesen", bg: "var(--petrol)", fg: "var(--gold-hell)" },
-  { to: "/suche", titel: "Eine Stelle finden", sub: "Volltextsuche", bg: "var(--gold)", fg: "var(--petrol)" },
-  { to: "/spiele", titel: "BibelSpiele", sub: "Quiz, Tabu, Spion", bg: "var(--petrol)", fg: "var(--gold-hell)" },
-  { to: "/lernen", titel: "Bibelverse lernen", sub: "Merkverse üben", bg: "var(--gold)", fg: "var(--petrol)" },
-  { to: "/erforschen", titel: "Erforschen", sub: "Themen-Aufsätze", bg: "var(--petrol)", fg: "var(--gold-hell)" },
-  { to: "/freunde", titel: "Freunde", sub: "Gemeinsam lesen", bg: "var(--gold)", fg: "var(--petrol)" },
+  { to: "/lesen", titel: "Bibel lesen", sub: "Weiterlesen", akzent: "var(--petrol)" },
+  { to: "/suche", titel: "Eine Stelle finden", sub: "Volltextsuche", akzent: "var(--gold)" },
+  { to: "/spiele", titel: "BibelSpiele", sub: "Quiz, Tabu, Spion", akzent: "var(--petrol)" },
+  { to: "/lernen", titel: "Bibelverse lernen", sub: "Merkverse üben", akzent: "var(--gold)" },
+  { to: "/erforschen", titel: "Erforschen", sub: "Themen-Aufsätze", akzent: "var(--petrol)" },
+  { to: "/freunde", titel: "Freunde", sub: "Gemeinsam lesen", akzent: "var(--gold)" },
 ];
 
 export default function HomeScreen() {
@@ -60,11 +60,7 @@ export default function HomeScreen() {
 
       <button
         className="tile"
-        style={{
-          background: "linear-gradient(135deg, var(--gold-hell), var(--gold) 130%)",
-          color: "var(--petrol)",
-          marginBottom: 14,
-        }}
+        style={{ borderLeftColor: "var(--gold)", marginBottom: 14 }}
         onClick={() => startChat("alltag", "Etwas beschäftigt mich")}
       >
         <span className="tile-title">Etwas beschäftigt mich</span>
@@ -74,7 +70,7 @@ export default function HomeScreen() {
       <div className="tile-grid">
         <button
           className="tile"
-          style={{ background: "var(--gold)", color: "var(--petrol)" }}
+          style={{ borderLeftColor: "var(--petrol)" }}
           onClick={() => startChat("bibel", "Einen Vers verstehen")}
         >
           <span className="tile-title">Einen Vers verstehen</span>
@@ -84,7 +80,7 @@ export default function HomeScreen() {
           <button
             key={t.titel}
             className="tile"
-            style={{ background: t.bg, color: t.fg }}
+            style={{ borderLeftColor: t.akzent }}
             onClick={() => navigate(t.to)}
           >
             <span className="tile-title">{t.titel}</span>
