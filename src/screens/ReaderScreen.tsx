@@ -15,7 +15,6 @@ import {
   kvGet,
   listLesezeichen,
   saveLeseFortschritt,
-  saveStilleZeit,
   setKapitelGelesen,
 } from "../lib/db/userDb";
 import { useSettings } from "../lib/SettingsContext";
@@ -28,6 +27,7 @@ import TranslationSwitch from "../components/TranslationSwitch";
 import BookPickerModal from "../components/BookPickerModal";
 import FreundeNotizModal from "../components/FreundeNotizModal";
 import FotoTeilenModal from "../components/FotoTeilenModal";
+import GelesenEintragenModal from "../components/GelesenEintragenModal";
 import Glyph from "../components/Glyphs";
 
 type VorlesenStatus = "aus" | "laedt" | "spielt" | "pausiert";
@@ -58,9 +58,7 @@ export default function ReaderScreen() {
   const [zeigeFreundeNotiz, setZeigeFreundeNotiz] = useState(false);
   const [zeigeFotoTeilen, setZeigeFotoTeilen] = useState(false);
   const [zeigeLeseOptionen, setZeigeLeseOptionen] = useState(false);
-  const [zeigeGedanken, setZeigeGedanken] = useState(false);
-  const [gedankenText, setGedankenText] = useState("");
-  const [gedankenGespeichert, setGedankenGespeichert] = useState(false);
+  const [zeigeGelesenFragen, setZeigeGelesenFragen] = useState(false);
 
   const [vorlesenStatus, setVorlesenStatus] = useState<VorlesenStatus>("aus");
   const [vorlesenFehler, setVorlesenFehler] = useState("");
@@ -339,9 +337,7 @@ export default function ReaderScreen() {
     getChapterVerses(book.osis, chapter, settings.standardUebersetzung).then(setVerses);
     saveLeseFortschritt({ osis: book.osis, kapitel: chapter, vers: 1, uebersetzung: settings.standardUebersetzung });
     istKapitelGelesen(book.osis, chapter).then(setFertigMsg);
-    setZeigeGedanken(false);
-    setGedankenText("");
-    setGedankenGespeichert(false);
+    setZeigeGelesenFragen(false);
   }, [book, chapter, settings?.standardUebersetzung]);
 
   useEffect(() => {
@@ -379,31 +375,9 @@ export default function ReaderScreen() {
     kapitelGelesenMelden(book!.osis, chapter, neuerStatus);
     if (neuerStatus) {
       await addAktivMinuten(5);
-      // Beim Fertigmelden wird immer kurz nach den Gedanken zum Text gefragt -
-      // aber nur das eine Feld, nicht das ganze Stille-Zeit-Formular.
-      setZeigeGedanken(true);
+      setZeigeGelesenFragen(true);
     }
     setFertigMsg(neuerStatus);
-  }
-
-  async function gedankenSpeichern() {
-    if (!book || !gedankenText.trim()) return;
-    await saveStilleZeit({
-      osis: book.osis,
-      bookName: book.name_de,
-      kapitel: chapter,
-      betenUm: "",
-      gedanken: gedankenText.trim(),
-      dank: "",
-      suenden: "",
-      sorgen: "",
-      personen: "",
-      anliegen: "",
-      handeln: "",
-    });
-    setGedankenText("");
-    setZeigeGedanken(false);
-    setGedankenGespeichert(true);
   }
 
   return (
@@ -602,39 +576,11 @@ export default function ReaderScreen() {
         {fertigMsg ? "✓ Kapitel fertig gelesen" : "Als gelesen markieren"}
       </button>
 
-      {gedankenGespeichert && (
-        <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", textAlign: "center", marginTop: 8 }}>
-          Gedanke gespeichert – nur für dich sichtbar.
-        </p>
-      )}
-      {zeigeGedanken ? (
-        <div className="card" style={{ marginTop: 10 }}>
-          <p style={{ margin: "0 0 8px", fontWeight: 600, fontSize: "0.88rem" }}>
-            Gedanken zum Text <span style={{ fontWeight: 400, color: "var(--text-muted)" }}>(nur für dich, privat)</span>
-          </p>
-          <textarea
-            autoFocus
-            value={gedankenText}
-            onChange={(e) => setGedankenText(e.target.value)}
-            rows={3}
-            placeholder="Was ist dir beim Lesen aufgefallen?"
-            style={{ width: "100%", resize: "vertical" }}
-          />
-          <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-            <button className="btn secondary" style={{ flex: 1 }} onClick={() => { setZeigeGedanken(false); setGedankenText(""); }}>
-              Überspringen
-            </button>
-            <button className="btn" style={{ flex: 1 }} onClick={gedankenSpeichern} disabled={!gedankenText.trim()}>
-              Speichern
-            </button>
-          </div>
-        </div>
-      ) : (
-        !gedankenGespeichert && (
-          <button className="chip" style={{ marginTop: 10 }} onClick={() => setZeigeGedanken(true)}>
-            <Glyph name="note" size={13} /> Gedanken zum Text
-          </button>
-        )
+      {zeigeGelesenFragen && (
+        <GelesenEintragenModal
+          vorauswahl={{ osis: book.osis, bookName: book.name_de, kapitel: chapter }}
+          onClose={() => setZeigeGelesenFragen(false)}
+        />
       )}
 
       {showPicker && (
