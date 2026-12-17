@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useFlipNavigate } from "../lib/pageFlip";
 import type { BookMeta } from "../types";
 import { getAllBooks, getChapterCountsAllBooks } from "../lib/db/bibleDb";
-import { anzahlGeleseneKapitel, getGeleseneKapitel, type GeleseneKapitel } from "../lib/db/userDb";
+import { anzahlGeleseneKapitel, getGeleseneKapitel, setKapitelGelesen, type GeleseneKapitel } from "../lib/db/userDb";
+import { kapitelGelesenMelden } from "../lib/db/freundeApi";
 import Header from "../components/Header";
 import BookPickerModal from "../components/BookPickerModal";
 import Glyph from "../components/Glyphs";
@@ -30,8 +31,14 @@ export default function ReadingProgressScreen() {
   const totalGelesen = anzahlGeleseneKapitel(gelesen);
   const prozent = totalChapters > 0 ? Math.round((totalGelesen / totalChapters) * 100) : 0;
 
-  function kapitelOeffnen(osis: string, kapitel: number) {
-    navigate(`/lesen/${osis}/${kapitel}`);
+  // Direktes Umschalten ohne den Bibeltext zu oeffnen - erlaubt schnelles
+  // Abhaken mehrerer Kapitel hintereinander (z.B. wenn man ausserhalb der App
+  // gelesen hat und das nur nachtragen will).
+  async function kapitelUmschalten(osis: string, kapitel: number) {
+    const bisherGelesen = (gelesen[osis] ?? []).includes(kapitel);
+    const neuerStatus = !bisherGelesen;
+    setGelesen(await setKapitelGelesen(osis, kapitel, neuerStatus));
+    kapitelGelesenMelden(osis, kapitel, neuerStatus);
   }
 
   function kapitelManuellEintragen(osis: string, kapitel: number) {
@@ -78,7 +85,7 @@ export default function ReadingProgressScreen() {
                     key={k}
                     onClick={(e) => {
                       e.stopPropagation();
-                      kapitelOeffnen(b.osis, k);
+                      kapitelUmschalten(b.osis, k);
                     }}
                     style={{
                       aspectRatio: "1",
@@ -136,9 +143,9 @@ export default function ReadingProgressScreen() {
       </div>
 
       <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginTop: -8, marginBottom: 16 }}>
-        Tipp: Auf ein Buch tippen öffnet die Kapitelübersicht. Auf ein Kapitel tippen öffnet den
-        Bibeltext - dort kannst du es als gelesen markieren und über "Einträge" deine
-        Stille-Zeit-Einträge dazu einsehen oder schreiben.
+        Tipp: Auf ein Buch tippen öffnet die Kapitelübersicht. Auf ein Kapitel tippen
+        hakt es direkt als gelesen ab (auch mehrere hintereinander) - nochmal tippen
+        macht es rückgängig. Zum Lesen auf "Buch lesen" tippen.
       </p>
 
       <button className="btn secondary" style={{ width: "100%", marginBottom: 16 }} onClick={() => setShowPicker(true)}>
