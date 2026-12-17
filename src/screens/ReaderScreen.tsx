@@ -15,6 +15,7 @@ import {
   kvGet,
   listLesezeichen,
   saveLeseFortschritt,
+  saveStilleZeit,
   setKapitelGelesen,
 } from "../lib/db/userDb";
 import { useSettings } from "../lib/SettingsContext";
@@ -22,11 +23,10 @@ import { useVerseDetail } from "../lib/VerseDetailContext";
 import { decryptSecret } from "../lib/crypto";
 import { chunkText, synthesize } from "../lib/tts/elevenlabs";
 import { flipPage, hauptbereichRef } from "../lib/pageFlip";
-import { fotoHochladen, getMeinFreundeKonto, kapitelGelesenMelden } from "../lib/db/freundeApi";
+import { getMeinFreundeKonto, kapitelGelesenMelden } from "../lib/db/freundeApi";
 import TranslationSwitch from "../components/TranslationSwitch";
 import BookPickerModal from "../components/BookPickerModal";
 import FreundeNotizModal from "../components/FreundeNotizModal";
-import StreakFotoModal from "../components/StreakFotoModal";
 import FotoTeilenModal from "../components/FotoTeilenModal";
 import Glyph from "../components/Glyphs";
 
@@ -56,9 +56,11 @@ export default function ReaderScreen() {
   const [farbLabels, setFarbLabels] = useState<FarbLabels | null>(null);
   const [hatFreundeKonto, setHatFreundeKonto] = useState(false);
   const [zeigeFreundeNotiz, setZeigeFreundeNotiz] = useState(false);
-  const [zeigeStreakFoto, setZeigeStreakFoto] = useState(false);
   const [zeigeFotoTeilen, setZeigeFotoTeilen] = useState(false);
   const [zeigeLeseOptionen, setZeigeLeseOptionen] = useState(false);
+  const [zeigeGedanken, setZeigeGedanken] = useState(false);
+  const [gedankenText, setGedankenText] = useState("");
+  const [gedankenGespeichert, setGedankenGespeichert] = useState(false);
 
   const [vorlesenStatus, setVorlesenStatus] = useState<VorlesenStatus>("aus");
   const [vorlesenFehler, setVorlesenFehler] = useState("");
@@ -337,6 +339,9 @@ export default function ReaderScreen() {
     getChapterVerses(book.osis, chapter, settings.standardUebersetzung).then(setVerses);
     saveLeseFortschritt({ osis: book.osis, kapitel: chapter, vers: 1, uebersetzung: settings.standardUebersetzung });
     istKapitelGelesen(book.osis, chapter).then(setFertigMsg);
+    setZeigeGedanken(false);
+    setGedankenText("");
+    setGedankenGespeichert(false);
   }, [book, chapter, settings?.standardUebersetzung]);
 
   useEffect(() => {
@@ -370,38 +375,30 @@ export default function ReaderScreen() {
 
   async function kapitelFertig() {
     const neuerStatus = !fertigMsg;
-    // Wer einen Freunde-Space hat, muss beim Markieren als gelesen ein Foto
-    // als Beweis machen - sonst zaehlt das Kapitel nicht fuer die Streak (wie
-    // bei BeReal/Snapchat-Streak). Entfernen des Status braucht kein Foto.
-    if (neuerStatus && hatFreundeKonto) {
-      setZeigeStreakFoto(true);
-      return;
-    }
-    await vollziehKapitelFertig(neuerStatus);
-  }
-
-  async function vollziehKapitelFertig(neuerStatus: boolean, fotoId?: string) {
     await setKapitelGelesen(book!.osis, chapter, neuerStatus);
-    kapitelGelesenMelden(book!.osis, chapter, neuerStatus, fotoId);
-    if (neuerStatus) {
-      await addAktivMinuten(5);
-      setFertigMsg(neuerStatus);
-      flipPage(hauptbereichRef.current, "vor");
-      // Naechstes Kapitel schon jetzt mitgeben: landet der Nutzer nach dem
-      // Speichern des Stille-Zeit-Eintrags per navigate(-1) sonst wieder genau
-      // auf der URL dieses (gerade fertig gelesenen) Kapitels - die Auto-
-      // Weiterspring-Logik beim Oeffnen von "Lesen" greift dort nicht, weil
-      // Buch/Kapitel dann explizit in der URL stehen.
-      const naechstesKapitel = await naechstesKapitelBestimmen();
-      navigate(`/stillezeit/${book!.osis}/${chapter}`, { state: { naechstesKapitel } });
-      return;
-    }
+    kapitelGelesenMelden(book!.osis, chapter, neuerStatus);
+    if (neuerStatus) await addAktivMinuten(5);
     setFertigMsg(neuerStatus);
   }
 
-  async function streakFotoBestaetigt(bildBase64: string) {
-    const fotoId = await fotoHochladen(book!.osis, chapter, bildBase64);
-    await vollziehKapitelFertig(true, fotoId);
+  async function gedankenSpeichern() {
+    if (!book || !gedankenText.trim()) return;
+    await saveStilleZeit({
+      osis: book.osis,
+      bookName: book.name_de,
+      kapitel: chapter,
+      betenUm: "",
+      gedanken: gedankenText.trim(),
+      dank: "",
+      suenden: "",
+      sorgen: "",
+      personen: "",
+      anliegen: "",
+      handeln: "",
+    });
+    setGedankenText("");
+    setZeigeGedanken(false);
+    setGedankenGespeichert(true);
   }
 
   return (
@@ -600,6 +597,38 @@ export default function ReaderScreen() {
         {fertigMsg ? "✓ Kapitel fertig gelesen" : "Als gelesen markieren"}
       </button>
 
+      {gedankenGespeichert && (
+        <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", textAlign: "center", marginTop: 8 }}>
+          Gedanke gespeichert – nur für dich sichtbar.
+        </p>
+      )}
+      {zeigeGedanken ? (
+        <div className="card" style={{ marginTop: 10 }}>
+          <textarea
+            autoFocus
+            value={gedankenText}
+            onChange={(e) => setGedankenText(e.target.value)}
+            rows={3}
+            placeholder="Was ist dir beim Lesen aufgefallen? (nur für dich, privat)"
+            style={{ width: "100%", resize: "vertical" }}
+          />
+          <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+            <button className="btn secondary" style={{ flex: 1 }} onClick={() => { setZeigeGedanken(false); setGedankenText(""); }}>
+              Abbrechen
+            </button>
+            <button className="btn" style={{ flex: 1 }} onClick={gedankenSpeichern} disabled={!gedankenText.trim()}>
+              Speichern
+            </button>
+          </div>
+        </div>
+      ) : (
+        !gedankenGespeichert && (
+          <button className="chip" style={{ marginTop: 10 }} onClick={() => setZeigeGedanken(true)}>
+            <Glyph name="note" size={13} /> Gedanken zum Text
+          </button>
+        )
+      )}
+
       {showPicker && (
         <BookPickerModal
           onClose={() => setShowPicker(false)}
@@ -618,14 +647,6 @@ export default function ReaderScreen() {
           chapter={chapter}
           osis={book.osis}
           onClose={() => setZeigeFreundeNotiz(false)}
-        />
-      )}
-      {zeigeStreakFoto && (
-        <StreakFotoModal
-          bookName={book.name_de}
-          chapter={chapter}
-          onBestaetigt={streakFotoBestaetigt}
-          onClose={() => setZeigeStreakFoto(false)}
         />
       )}
       {zeigeFotoTeilen && (
