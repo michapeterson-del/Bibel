@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import type { BookMeta, Farbe, FarbLabels, LesezeichenEintrag, VerseRow } from "../types";
 import {
@@ -28,6 +28,10 @@ import BookPickerModal from "../components/BookPickerModal";
 import FreundeNotizModal from "../components/FreundeNotizModal";
 import FotoTeilenModal from "../components/FotoTeilenModal";
 import GelesenEintragenModal from "../components/GelesenEintragenModal";
+import PersonModal from "../components/PersonModal";
+import OrteKarteModal from "../components/OrteKarteModal";
+import { orteImText } from "../lib/orte";
+import { nameZerlegen, type Person } from "../lib/personen";
 import Glyph from "../components/Glyphs";
 
 type VorlesenStatus = "aus" | "laedt" | "spielt" | "pausiert";
@@ -59,6 +63,9 @@ export default function ReaderScreen() {
   const [zeigeFotoTeilen, setZeigeFotoTeilen] = useState(false);
   const [zeigeLeseOptionen, setZeigeLeseOptionen] = useState(false);
   const [zeigeGelesenFragen, setZeigeGelesenFragen] = useState(false);
+  const [person, setPerson] = useState<Person | null>(null);
+  const [zeigeOrte, setZeigeOrte] = useState(false);
+  const orte = useMemo(() => orteImText(verses.map((v) => v.text)), [verses]);
 
   const [vorlesenStatus, setVorlesenStatus] = useState<VorlesenStatus>("aus");
   const [vorlesenFehler, setVorlesenFehler] = useState("");
@@ -369,6 +376,26 @@ export default function ReaderScreen() {
     );
   }
 
+  function versText(text: string) {
+    if (!settings?.namenAntippbar || !book) return text;
+    return nameZerlegen(text, book.testament).map((t, i) =>
+      t.person ? (
+        <span
+          key={i}
+          className="person-name"
+          onClick={(e) => {
+            e.stopPropagation();
+            setPerson(t.person!);
+          }}
+        >
+          {t.text}
+        </span>
+      ) : (
+        t.text
+      )
+    );
+  }
+
   async function kapitelFertig() {
     const neuerStatus = !fertigMsg;
     await setKapitelGelesen(book!.osis, chapter, neuerStatus);
@@ -477,6 +504,11 @@ export default function ReaderScreen() {
             <Glyph name="stop" size={13} />
           </button>
         )}
+        {orte.length > 0 && (
+          <button className="chip klein" onClick={() => setZeigeOrte(true)}>
+            <Glyph name="pin" size={13} /> Orte
+          </button>
+        )}
         {hatFreundeKonto && (
           <button className="chip klein" onClick={() => setZeigeFreundeNotiz(true)}>
             <Glyph name="share" size={13} /> Teilen
@@ -552,10 +584,10 @@ export default function ReaderScreen() {
               {idx === 0 ? (
                 <>
                   <span className="drop-cap">{v.text.charAt(0)}</span>
-                  {v.text.slice(1)}
+                  {versText(v.text.slice(1))}
                 </>
               ) : (
-                v.text
+                versText(v.text)
               )}
               {notiz && (
                 <span title={notiz.notiz} style={{ marginLeft: 3, marginRight: 3, display: "inline-flex", verticalAlign: "-2px" }}>
@@ -576,6 +608,8 @@ export default function ReaderScreen() {
         {fertigMsg ? "✓ Kapitel fertig gelesen" : "Als gelesen markieren"}
       </button>
 
+      {person && <PersonModal person={person} onClose={() => setPerson(null)} />}
+      {zeigeOrte && <OrteKarteModal titel={`${book.name_de} ${chapter}`} orte={orte} onClose={() => setZeigeOrte(false)} />}
       {zeigeGelesenFragen && (
         <GelesenEintragenModal
           vorauswahl={{ osis: book.osis, bookName: book.name_de, kapitel: chapter }}

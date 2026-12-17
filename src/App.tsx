@@ -16,6 +16,7 @@ import LeseplanScreen from "./screens/LeseplanScreen";
 import LandkarteScreen from "./screens/LandkarteScreen";
 import AbzeichenScreen from "./screens/AbzeichenScreen";
 import RueckblickScreen from "./screens/RueckblickScreen";
+import ZeitstrahlScreen from "./screens/ZeitstrahlScreen";
 import GamesHomeScreen from "./screens/games/GamesHomeScreen";
 import QuizScreen from "./screens/games/QuizScreen";
 import TabuScreen from "./screens/games/TabuScreen";
@@ -61,6 +62,7 @@ export default function App() {
           <Route path="/landkarte" element={<LandkarteScreen />} />
           <Route path="/abzeichen" element={<AbzeichenScreen />} />
           <Route path="/rueckblick" element={<RueckblickScreen />} />
+          <Route path="/zeitstrahl" element={<ZeitstrahlScreen />} />
           <Route path="/einstellungen" element={<SettingsScreen />} />
           <Route path="/ueber" element={<AboutScreen />} />
         </Route>
