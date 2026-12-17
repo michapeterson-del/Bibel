@@ -5,7 +5,7 @@ import { getAllBooks, getChapterCountsAllBooks } from "../lib/db/bibleDb";
 import { anzahlGeleseneKapitel, getGeleseneKapitel, setKapitelGelesen, type GeleseneKapitel } from "../lib/db/userDb";
 import { kapitelGelesenMelden } from "../lib/db/freundeApi";
 import Header from "../components/Header";
-import BookPickerModal from "../components/BookPickerModal";
+import GelesenEintragenModal from "../components/GelesenEintragenModal";
 import Glyph from "../components/Glyphs";
 
 export default function ReadingProgressScreen() {
@@ -39,11 +39,6 @@ export default function ReadingProgressScreen() {
     const neuerStatus = !bisherGelesen;
     setGelesen(await setKapitelGelesen(osis, kapitel, neuerStatus));
     kapitelGelesenMelden(osis, kapitel, neuerStatus);
-  }
-
-  function kapitelManuellEintragen(osis: string, kapitel: number) {
-    setShowPicker(false);
-    navigate(`/lesen/${osis}/${kapitel}`);
   }
 
   function summe(liste: BookMeta[], quelle: Record<string, number> | GeleseneKapitel, laenge: boolean) {
@@ -149,7 +144,7 @@ export default function ReadingProgressScreen() {
       </p>
 
       <button className="btn secondary" style={{ width: "100%", marginBottom: 16 }} onClick={() => setShowPicker(true)}>
-        ✓ Kapitel als gelesen eintragen
+        ✓ In der Bibel gelesen? Hier eintragen
       </button>
 
       <h3>Altes Testament ({summe(at, gelesen, true)}/{summe(at, chapterCounts, false)})</h3>
@@ -158,9 +153,7 @@ export default function ReadingProgressScreen() {
       <h3 style={{ marginTop: 20 }}>Neues Testament ({summe(nt, gelesen, true)}/{summe(nt, chapterCounts, false)})</h3>
       {nt.map(renderBuch)}
 
-      {showPicker && (
-        <BookPickerModal onClose={() => setShowPicker(false)} onSelect={kapitelManuellEintragen} />
-      )}
+      {showPicker && <GelesenEintragenModal onClose={() => setShowPicker(false)} onGespeichert={refresh} />}
     </div>
   );
 }
