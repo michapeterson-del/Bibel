@@ -199,6 +199,30 @@ function stelleSchemaSicher() {
           beigetreten_am TIMESTAMPTZ NOT NULL DEFAULT now(),
           PRIMARY KEY (gruppe_id, nutzer_id)
         );
+        ALTER TABLE freunde_lesegruppen ADD COLUMN IF NOT EXISTS plan_id TEXT;
+        ALTER TABLE freunde_lesegruppen ADD COLUMN IF NOT EXISTS plan_start TEXT;
+        CREATE TABLE IF NOT EXISTS freunde_lesetage (
+          nutzer_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
+          datum TEXT NOT NULL,
+          PRIMARY KEY (nutzer_id, datum)
+        );
+        INSERT INTO freunde_lesetage (nutzer_id, datum)
+          SELECT DISTINCT nutzer_id, to_char(gelesen_am AT TIME ZONE 'Europe/Berlin', 'YYYY-MM-DD') FROM freunde_gelesen
+          ON CONFLICT DO NOTHING;
+        CREATE TABLE IF NOT EXISTS freunde_notiz_reaktionen (
+          notiz_id UUID NOT NULL REFERENCES freunde_notizen(id) ON DELETE CASCADE,
+          von_nutzer_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
+          emoji TEXT NOT NULL,
+          erstellt_am TIMESTAMPTZ NOT NULL DEFAULT now(),
+          PRIMARY KEY (notiz_id, von_nutzer_id)
+        );
+        CREATE TABLE IF NOT EXISTS freunde_notiz_kommentare (
+          id UUID PRIMARY KEY,
+          notiz_id UUID NOT NULL REFERENCES freunde_notizen(id) ON DELETE CASCADE,
+          von_nutzer_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
+          text TEXT NOT NULL,
+          erstellt_am TIMESTAMPTZ NOT NULL DEFAULT now()
+        );
       `)
       .catch((err) => {
         schemaBereit = null;
@@ -455,12 +479,25 @@ async function freundeListe(res, origin, query) {
      ORDER BY n.name`,
     [nutzerId]
   );
+  // Tage, an denen beide gelesen haben (letzte ~13 Monate) - daraus rechnet
+  // der Client die gemeinsame Serie in seiner eigenen Zeitzone.
+  const gemeinsam = await pool.query(
+    `SELECT b.nutzer_id AS freund_id, array_agg(a.datum ORDER BY a.datum DESC) AS tage
+     FROM freunde_lesetage a
+     JOIN freunde_lesetage b ON b.datum = a.datum
+     JOIN freunde_freundschaften f ON f.nutzer_id = a.nutzer_id AND f.freund_id = b.nutzer_id
+     WHERE a.nutzer_id = $1 AND a.datum >= to_char(now() - interval '400 days', 'YYYY-MM-DD')
+     GROUP BY b.nutzer_id`,
+    [nutzerId]
+  );
+  const gemeinsamNach = new Map(gemeinsam.rows.map((row) => [row.freund_id, row.tage]));
   sendeJson(res, 200, corsHeadersFreunde(origin), {
     freunde: r.rows.map((row) => ({
       id: row.id,
       name: row.name,
       gelesenAnzahl: Number(row.gelesen_anzahl),
       streakTage: row.streak_sichtbar ? Number(row.streak_tage) : null,
+      gemeinsameTage: gemeinsamNach.get(row.id) ?? [],
     })),
   });
 }
@@ -660,7 +697,7 @@ async function lesegruppeDetails(res, origin, query) {
     res.end("Kein Mitglied dieser Gruppe");
     return;
   }
-  const gruppe = await pool.query("SELECT id, name, ersteller_id FROM freunde_lesegruppen WHERE id = $1", [gruppeId]);
+  const gruppe = await pool.query("SELECT id, name, ersteller_id, plan_id, plan_start FROM freunde_lesegruppen WHERE id = $1", [gruppeId]);
   if (gruppe.rowCount === 0) {
     res.writeHead(404, corsHeadersFreunde(origin));
     res.end("Gruppe nicht gefunden");
@@ -693,12 +730,27 @@ async function lesegruppeDetails(res, origin, query) {
      LIMIT 60`,
     [nutzerId, gruppeId]
   );
+  const { plan_id: planId, plan_start: planStart } = gruppe.rows[0];
+  const planGelesen = {};
+  if (planId && planStart) {
+    // Einen Tag Puffer, weil plan_start ein lokales Datum ohne Zeitzone ist
+    const g = await pool.query(
+      `SELECT g.nutzer_id, g.osis, g.kapitel FROM freunde_gelesen g
+       JOIN freunde_lesegruppen_mitglieder m ON m.nutzer_id = g.nutzer_id AND m.gruppe_id = $1
+       WHERE g.gelesen_am >= ($2::date - interval '1 day')`,
+      [gruppeId, planStart]
+    );
+    for (const row of g.rows) (planGelesen[row.nutzer_id] ??= []).push(`${row.osis}:${row.kapitel}`);
+  }
   sendeJson(res, 200, corsHeadersFreunde(origin), {
     id: gruppe.rows[0].id,
     name: gruppe.rows[0].name,
     erstellerId: gruppe.rows[0].ersteller_id,
     mitglieder: mitglieder.rows,
     fotos: fotos.rows,
+    planId: planId ?? null,
+    planStart: planStart ?? null,
+    planGelesen,
   });
 }
 
@@ -1180,6 +1232,216 @@ async function benachrichtigeEinzelnenNutzer(empfaengerId, titel, text, url) {
 }
 
 const ZEIT_MUSTER = /^([01]\d|2[0-3]):[0-5]\d$/;
+const DATUM_MUSTER = /^\d{4}-\d{2}-\d{2}$/;
+const NOTIZ_REAKTIONEN = ["🙏", "❤️", "💡", "🙌", "Amen"];
+
+/** Haengt an geteilte Gedanken die Reaktionen (gezaehlt, mit "ich") und die
+ * Kommentare an. */
+async function notizenAnreichern(notizen, nutzerId) {
+  if (notizen.length === 0) return [];
+  const ids = notizen.map((n) => n.id);
+  const [reaktionen, kommentare] = await Promise.all([
+    pool.query(
+      `SELECT notiz_id, emoji, COUNT(*)::int AS anzahl, bool_or(von_nutzer_id = $2) AS ich
+       FROM freunde_notiz_reaktionen WHERE notiz_id = ANY($1::uuid[])
+       GROUP BY notiz_id, emoji`,
+      [ids, nutzerId]
+    ),
+    pool.query(
+      `SELECT k.id, k.notiz_id, k.text, k.erstellt_am, k.von_nutzer_id AS von_id, n.name AS von_name
+       FROM freunde_notiz_kommentare k JOIN freunde_nutzer n ON n.id = k.von_nutzer_id
+       WHERE k.notiz_id = ANY($1::uuid[])
+       ORDER BY k.erstellt_am`,
+      [ids]
+    ),
+  ]);
+  return notizen.map((n) => ({
+    ...n,
+    reaktionen: reaktionen.rows.filter((r) => r.notiz_id === n.id).map(({ emoji, anzahl, ich }) => ({ emoji, anzahl, ich })),
+    kommentare: kommentare.rows.filter((k) => k.notiz_id === n.id).map(({ notiz_id: _, ...k }) => k),
+  }));
+}
+
+/** Liefert die Besitzer-ID einer Notiz, wenn der Nutzer sie sehen darf
+ * (eigene Notiz, Freund oder gemeinsame Lesegruppe) - sonst null. */
+async function notizZugriff(nutzerId, notizId) {
+  const r = await pool.query("SELECT nutzer_id, osis, kapitel FROM freunde_notizen WHERE id = $1", [notizId]);
+  if (r.rowCount === 0) return null;
+  const besitzer = r.rows[0].nutzer_id;
+  if (besitzer === nutzerId || (await pruefeFreundschaft(nutzerId, besitzer)) || (await pruefeGemeinsameGruppe(nutzerId, besitzer))) {
+    return r.rows[0];
+  }
+  return null;
+}
+
+async function meineNotizen(res, origin, query) {
+  const nutzerId = query.get("nutzerId");
+  if (!nutzerId) {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("nutzerId fehlt");
+    return;
+  }
+  await stelleSchemaSicher();
+  const r = await pool.query(
+    "SELECT id, osis, kapitel, text, erstellt_am FROM freunde_notizen WHERE nutzer_id = $1 ORDER BY erstellt_am DESC LIMIT 20",
+    [nutzerId]
+  );
+  sendeJson(res, 200, corsHeadersFreunde(origin), { notizen: await notizenAnreichern(r.rows, nutzerId) });
+}
+
+async function notizReaktionSetzen(req, res, origin) {
+  let eingang;
+  try {
+    eingang = await leseJson(req);
+  } catch {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("Ungueltiges JSON");
+    return;
+  }
+  const nutzerId = String(eingang?.nutzerId ?? "").trim();
+  const notizId = String(eingang?.notizId ?? "").trim();
+  const emoji = eingang?.emoji === null ? null : String(eingang?.emoji ?? "");
+  if (!nutzerId || !notizId || (emoji !== null && !NOTIZ_REAKTIONEN.includes(emoji))) {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("nutzerId, notizId und eine erlaubte Reaktion (oder null) sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  if (!(await notizZugriff(nutzerId, notizId))) {
+    res.writeHead(403, corsHeadersFreunde(origin));
+    res.end("Kein Zugriff auf diese Notiz");
+    return;
+  }
+  if (emoji === null) {
+    await pool.query("DELETE FROM freunde_notiz_reaktionen WHERE notiz_id = $1 AND von_nutzer_id = $2", [notizId, nutzerId]);
+  } else {
+    await pool.query(
+      `INSERT INTO freunde_notiz_reaktionen (notiz_id, von_nutzer_id, emoji) VALUES ($1, $2, $3)
+       ON CONFLICT (notiz_id, von_nutzer_id) DO UPDATE SET emoji = EXCLUDED.emoji, erstellt_am = now()`,
+      [notizId, nutzerId, emoji]
+    );
+  }
+  sendeJson(res, 200, corsHeadersFreunde(origin), { ok: true });
+}
+
+async function notizKommentieren(req, res, origin) {
+  let eingang;
+  try {
+    eingang = await leseJson(req);
+  } catch {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("Ungueltiges JSON");
+    return;
+  }
+  const nutzerId = String(eingang?.nutzerId ?? "").trim();
+  const notizId = String(eingang?.notizId ?? "").trim();
+  const text = String(eingang?.text ?? "").trim();
+  if (!nutzerId || !notizId || !text || text.length > 500) {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("nutzerId, notizId und text (max. 500 Zeichen) sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  const notiz = await notizZugriff(nutzerId, notizId);
+  if (!notiz) {
+    res.writeHead(403, corsHeadersFreunde(origin));
+    res.end("Kein Zugriff auf diese Notiz");
+    return;
+  }
+  const id = randomUUID();
+  await pool.query("INSERT INTO freunde_notiz_kommentare (id, notiz_id, von_nutzer_id, text) VALUES ($1, $2, $3, $4)", [
+    id,
+    notizId,
+    nutzerId,
+    text,
+  ]);
+  if (notiz.nutzer_id !== nutzerId) {
+    const n = await pool.query("SELECT name FROM freunde_nutzer WHERE id = $1", [nutzerId]);
+    benachrichtigeEinzelnenNutzer(
+      notiz.nutzer_id,
+      `${n.rows[0]?.name ?? "Jemand"} hat kommentiert`,
+      text.length > 80 ? `${text.slice(0, 80)}…` : text,
+      "/#/freunde"
+    ).catch((err) => console.error("Benachrichtigung fehlgeschlagen:", err));
+  }
+  sendeJson(res, 200, corsHeadersFreunde(origin), { id });
+}
+
+/** Wochen-Challenge: Kapitel seit `seit` (Wochenbeginn in der Zeitzone des
+ * Clients) fuer den Nutzer und alle seine Freunde. */
+async function wochenRangliste(res, origin, query) {
+  const nutzerId = query.get("nutzerId");
+  const seit = new Date(query.get("seit") ?? "");
+  if (!nutzerId || Number.isNaN(seit.getTime()) || Date.now() - seit.getTime() > 8 * 86400000) {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("nutzerId und seit (Wochenbeginn, max. 8 Tage zurueck) sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  const r = await pool.query(
+    `SELECT n.id, n.name, COUNT(g.osis)::int AS kapitel
+     FROM freunde_nutzer n
+     LEFT JOIN freunde_gelesen g ON g.nutzer_id = n.id AND g.gelesen_am >= $2
+     WHERE n.id = $1 OR n.id IN (SELECT freund_id FROM freunde_freundschaften WHERE nutzer_id = $1)
+     GROUP BY n.id, n.name
+     ORDER BY kapitel DESC, n.name`,
+    [nutzerId, seit.toISOString()]
+  );
+  sendeJson(res, 200, corsHeadersFreunde(origin), { rangliste: r.rows });
+}
+
+/** Gemeinsamer Leseplan einer Lesegruppe (planId = id aus der App, null = beenden). */
+async function lesegruppePlanSetzen(req, res, origin) {
+  let eingang;
+  try {
+    eingang = await leseJson(req);
+  } catch {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("Ungueltiges JSON");
+    return;
+  }
+  const nutzerId = String(eingang?.nutzerId ?? "").trim();
+  const gruppeId = String(eingang?.gruppeId ?? "").trim();
+  const planId = eingang?.planId === null ? null : String(eingang?.planId ?? "").trim();
+  const start = String(eingang?.start ?? "");
+  const planTitel = String(eingang?.planTitel ?? "").slice(0, 80);
+  if (!nutzerId || !gruppeId || (planId !== null && (!/^[a-z0-9-]{1,40}$/.test(planId) || !DATUM_MUSTER.test(start)))) {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("nutzerId, gruppeId und planId (oder null) mit start (YYYY-MM-DD) sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  if (!(await pruefeGruppenMitgliedschaft(nutzerId, gruppeId))) {
+    res.writeHead(403, corsHeadersFreunde(origin));
+    res.end("Kein Mitglied dieser Gruppe");
+    return;
+  }
+  await pool.query("UPDATE freunde_lesegruppen SET plan_id = $2, plan_start = $3 WHERE id = $1", [
+    gruppeId,
+    planId,
+    planId === null ? null : start,
+  ]);
+  if (planId !== null) {
+    const info = await pool.query(
+      `SELECT g.name AS gruppe, n.name AS von FROM freunde_lesegruppen g, freunde_nutzer n WHERE g.id = $1 AND n.id = $2`,
+      [gruppeId, nutzerId]
+    );
+    const andere = await pool.query("SELECT nutzer_id FROM freunde_lesegruppen_mitglieder WHERE gruppe_id = $1 AND nutzer_id <> $2", [
+      gruppeId,
+      nutzerId,
+    ]);
+    const { gruppe, von } = info.rows[0] ?? {};
+    for (const row of andere.rows) {
+      benachrichtigeEinzelnenNutzer(
+        row.nutzer_id,
+        `Neuer Leseplan in „${gruppe ?? "deiner Gruppe"}“`,
+        `${von ?? "Jemand"} hat „${planTitel || "einen Leseplan"}“ gestartet – lest gemeinsam!`,
+        `/#/freunde/gruppen/${gruppeId}`
+      ).catch((err) => console.error("Benachrichtigung fehlgeschlagen:", err));
+    }
+  }
+  sendeJson(res, 200, corsHeadersFreunde(origin), { ok: true });
+}
 
 function istGueltigeZeitzone(tz) {
   try {
@@ -1313,10 +1575,10 @@ async function freundNotizen(res, origin, query) {
     return;
   }
   const r = await pool.query(
-    "SELECT osis, kapitel, text, erstellt_am FROM freunde_notizen WHERE nutzer_id = $1 ORDER BY erstellt_am DESC LIMIT 200",
+    "SELECT id, osis, kapitel, text, erstellt_am FROM freunde_notizen WHERE nutzer_id = $1 ORDER BY erstellt_am DESC LIMIT 200",
     [freundId]
   );
-  sendeJson(res, 200, corsHeadersFreunde(origin), { notizen: r.rows });
+  sendeJson(res, 200, corsHeadersFreunde(origin), { notizen: await notizenAnreichern(r.rows, nutzerId) });
 }
 
 async function kapitelGelesenSetzen(req, res, origin) {
@@ -1333,6 +1595,7 @@ async function kapitelGelesenSetzen(req, res, origin) {
   const kapitel = Number(eingang?.kapitel);
   const gelesen = Boolean(eingang?.gelesen);
   const fotoId = eingang?.fotoId ? String(eingang.fotoId).trim() : null;
+  const datum = DATUM_MUSTER.test(String(eingang?.datum ?? "")) ? String(eingang.datum) : null;
   if (!nutzerId || !osis || !Number.isInteger(kapitel) || kapitel < 1) {
     res.writeHead(400, corsHeadersFreunde(origin));
     res.end("nutzerId, osis und kapitel sind erforderlich");
@@ -1347,10 +1610,14 @@ async function kapitelGelesenSetzen(req, res, origin) {
   if (gelesen) {
     await pool.query(
       `INSERT INTO freunde_gelesen (nutzer_id, osis, kapitel, foto_id) VALUES ($1, $2, $3, $4)
-       ON CONFLICT (nutzer_id, osis, kapitel) DO UPDATE SET foto_id = EXCLUDED.foto_id`,
+       ON CONFLICT (nutzer_id, osis, kapitel) DO UPDATE SET foto_id = EXCLUDED.foto_id, gelesen_am = now()`,
       [nutzerId, osis, kapitel, fotoId]
     );
     await pool.query("UPDATE freunde_nutzer SET zuletzt_gelesen_am = now() WHERE id = $1", [nutzerId]);
+    // Lokales Datum des Geraets - fuer gemeinsame Serien mit Freunden
+    if (datum) {
+      await pool.query("INSERT INTO freunde_lesetage (nutzer_id, datum) VALUES ($1, $2) ON CONFLICT DO NOTHING", [nutzerId, datum]);
+    }
   } else {
     await pool.query("DELETE FROM freunde_gelesen WHERE nutzer_id = $1 AND osis = $2 AND kapitel = $3", [nutzerId, osis, kapitel]);
   }
@@ -1425,6 +1692,11 @@ async function freundeRouten(req, res, origin, pathname, query) {
   if (unterpfad === "/vapid-public-key" && req.method === "GET") return vapidPublicKeyAbrufen(res, origin);
   if (unterpfad === "/push-abo" && req.method === "POST") return pushAboSpeichern(req, res, origin);
   if (unterpfad === "/erinnerung" && req.method === "POST") return erinnerungSetzen(req, res, origin);
+  if (unterpfad === "/meine-notizen" && req.method === "GET") return meineNotizen(res, origin, query);
+  if (unterpfad === "/notiz-reaktion" && req.method === "POST") return notizReaktionSetzen(req, res, origin);
+  if (unterpfad === "/notiz-kommentar" && req.method === "POST") return notizKommentieren(req, res, origin);
+  if (unterpfad === "/wochen-rangliste" && req.method === "GET") return wochenRangliste(res, origin, query);
+  if (unterpfad === "/lesegruppe-plan" && req.method === "POST") return lesegruppePlanSetzen(req, res, origin);
   if (unterpfad === "/suche" && req.method === "GET") return freundeSuchen(res, origin, query);
   if (unterpfad === "/anfrage" && req.method === "POST") return anfrageSenden(req, res, origin);
   if (unterpfad === "/anfragen" && req.method === "GET") return anfrageListe(res, origin, query);

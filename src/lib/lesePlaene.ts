@@ -162,8 +162,8 @@ export async function getAktiverPlan(): Promise<AktiverPlan | null> {
   return (await kvGet<AktiverPlan>("aktiver_leseplan")) ?? null;
 }
 
-export async function planStarten(planId: string): Promise<void> {
-  await kvSet("aktiver_leseplan", { planId, start: datumLokal() } satisfies AktiverPlan);
+export async function planStarten(planId: string, start = datumLokal()): Promise<void> {
+  await kvSet("aktiver_leseplan", { planId, start } satisfies AktiverPlan);
 }
 
 export async function planBeenden(abgeschlossen: boolean): Promise<void> {
@@ -195,7 +195,7 @@ export interface PlanStand {
   fertig: boolean;
 }
 
-function tageSeit(start: string): number {
+export function tageSeit(start: string): number {
   const [j, m, t] = start.split("-").map(Number);
   const s = new Date(j, m - 1, t);
   const heute = new Date();

@@ -146,6 +146,7 @@ export default function ReadingProgressScreen() {
 
       <div className="chip-row" style={{ marginTop: -6, marginBottom: 14 }}>
         <button className="chip" onClick={() => navigate("/landkarte")}>Landkarte</button>
+        <button className="chip" onClick={() => navigate("/zeitstrahl")}>Zeitstrahl</button>
         <button className="chip" onClick={() => navigate("/abzeichen")}>Abzeichen</button>
         <button className="chip" onClick={() => navigate("/rueckblick")}>Jahresrückblick</button>
       </div>

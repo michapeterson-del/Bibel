@@ -315,6 +315,9 @@ export default function SettingsScreen() {
         <Row label="Versnummern anzeigen">
           <input type="checkbox" checked={settings.versnummernAn} onChange={(e) => update({ versnummernAn: e.target.checked })} />
         </Row>
+        <Row label="Personen-Infos (Namen antippen)">
+          <input type="checkbox" checked={settings.namenAntippbar} onChange={(e) => update({ namenAntippbar: e.target.checked })} />
+        </Row>
       </Section>
 
       <Section title="Vorlesen (ElevenLabs)">
