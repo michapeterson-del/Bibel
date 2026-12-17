@@ -16,6 +16,7 @@ export interface LeseBildDaten {
   bookName: string;
   von: number;
   bis: number;
+  abzeichen?: string;
 }
 
 /** Eine Seite der aufgeschlagenen Bibel: oben leicht zur Mitte hin gewoelbt,
@@ -109,44 +110,60 @@ function aufgeschlageneBibelZeichnen(ctx: CanvasRenderingContext2D, mitteX: numb
   ctx.fill();
 }
 
-/** Zeichnet das Bild fuer den Freunde-Space zum gerade Gelesenen: eine
- * aufgeschlagene Bibel im App-Stil plus die gelesene Stelle. */
-export async function erzeugeLeseBild(daten: LeseBildDaten): Promise<Blob> {
+async function schriftenLaden() {
   await Promise.all([
     document.fonts.load(`700 60px ${SCHRIFT_TITEL}`),
     document.fonts.load(`700 60px ${SCHRIFT_TEXT}`),
     document.fonts.load(`600 60px ${SCHRIFT_TEXT}`),
   ]).catch(() => undefined);
+}
 
+function leinwand(): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } {
   const canvas = document.createElement("canvas");
   canvas.width = BREITE;
   canvas.height = HOEHE;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas nicht verfügbar");
+  return { canvas, ctx };
+}
 
+function alsJpeg(canvas: HTMLCanvasElement): Promise<Blob> {
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Bild konnte nicht erzeugt werden"))), "image/jpeg", 0.88)
+  );
+}
+
+/** Bordeaux-Hintergrund, Goldrahmen und "Bibel"-Schriftzug wie das App-Cover */
+function rahmenZeichnen(ctx: CanvasRenderingContext2D) {
   const hintergrund = ctx.createLinearGradient(0, 0, BREITE * 0.4, HOEHE);
   hintergrund.addColorStop(0, BORDEAUX_HELL);
   hintergrund.addColorStop(0.55, BORDEAUX);
   hintergrund.addColorStop(1, BORDEAUX_DUNKEL);
   ctx.fillStyle = hintergrund;
   ctx.fillRect(0, 0, BREITE, HOEHE);
-
   ctx.strokeStyle = GOLD;
   ctx.lineWidth = 3;
   ctx.strokeRect(48, 48, BREITE - 96, HOEHE - 96);
-
-  const mitte = BREITE / 2;
   ctx.textAlign = "center";
-
   ctx.fillStyle = GOLD;
   ctx.font = `700 58px ${SCHRIFT_TITEL}`;
-  ctx.fillText("Bibel", mitte, 170);
+  ctx.fillText("Bibel", BREITE / 2, 170);
+}
+
+/** Zeichnet das Bild fuer den Freunde-Space zum gerade Gelesenen: eine
+ * aufgeschlagene Bibel im App-Stil plus die gelesene Stelle. */
+export async function erzeugeLeseBild(daten: LeseBildDaten): Promise<Blob> {
+  await schriftenLaden();
+  const { canvas, ctx } = leinwand();
+
+  rahmenZeichnen(ctx);
+  const mitte = BREITE / 2;
 
   aufgeschlageneBibelZeichnen(ctx, mitte, 260);
 
   ctx.fillStyle = GOLD_HELL;
   ctx.font = `600 46px ${SCHRIFT_TEXT}`;
-  ctx.fillText("Heute gelesen", mitte, 1050);
+  ctx.fillText("Heute gelesen", mitte, 1030);
 
   const stelle = `${daten.bookName} ${daten.von}${daten.bis > daten.von ? `–${daten.bis}` : ""}`;
   ctx.fillStyle = CREME;
@@ -156,13 +173,75 @@ export async function erzeugeLeseBild(daten: LeseBildDaten): Promise<Blob> {
     groesse -= 4;
     ctx.font = `700 ${groesse}px ${SCHRIFT_TEXT}`;
   }
-  ctx.fillText(stelle, mitte, 1180);
+  ctx.fillText(stelle, mitte, 1150);
 
   ctx.fillStyle = GOLD_HELL;
   ctx.font = `600 40px ${SCHRIFT_TEXT}`;
-  ctx.fillText(new Date().toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" }), mitte, 1290);
+  ctx.fillText(new Date().toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" }), mitte, 1240);
 
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Bild konnte nicht erzeugt werden"))), "image/jpeg", 0.88)
-  );
+  if (daten.abzeichen) {
+    ctx.fillStyle = GOLD;
+    ctx.font = `700 40px ${SCHRIFT_TEXT}`;
+    const text = `Neues Abzeichen: ${daten.abzeichen}`;
+    const breite = ctx.measureText(text).width;
+    ctx.beginPath();
+    ctx.arc(mitte - breite / 2 - 34, 1318, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillText(text, mitte + 22, 1332);
+  }
+
+  return alsJpeg(canvas);
+}
+
+export interface RueckblickBildDaten {
+  jahr: number;
+  kapitel: number;
+  lesetage: number;
+  laengsteSerie: number;
+  buecher: number;
+  buchDesJahres?: string;
+}
+
+/** Zusammenfassung "Mein Bibeljahr" im selben Stil wie das Lese-Bild */
+export async function erzeugeRueckblickBild(d: RueckblickBildDaten): Promise<Blob> {
+  await schriftenLaden();
+  const { canvas, ctx } = leinwand();
+  rahmenZeichnen(ctx);
+  const mitte = BREITE / 2;
+
+  ctx.fillStyle = GOLD_HELL;
+  ctx.font = `600 50px ${SCHRIFT_TEXT}`;
+  ctx.fillText("Mein Bibeljahr", mitte, 300);
+  ctx.fillStyle = CREME;
+  ctx.font = `700 150px ${SCHRIFT_TEXT}`;
+  ctx.fillText(String(d.jahr), mitte, 450);
+
+  const felder: [string, number][] = [
+    ["Kapitel", d.kapitel],
+    ["Lesetage", d.lesetage],
+    ["Längste Serie", d.laengsteSerie],
+    ["Bücher", d.buecher],
+  ];
+  felder.forEach(([label, wert], i) => {
+    const x = i % 2 === 0 ? BREITE * 0.3 : BREITE * 0.7;
+    const y = i < 2 ? 640 : 880;
+    ctx.fillStyle = GOLD;
+    ctx.font = `700 120px ${SCHRIFT_TEXT}`;
+    ctx.fillText(String(wert), x, y);
+    ctx.fillStyle = GOLD_HELL;
+    ctx.font = `600 42px ${SCHRIFT_TEXT}`;
+    ctx.fillText(label, x, y + 60);
+  });
+
+  if (d.buchDesJahres) {
+    ctx.fillStyle = GOLD;
+    ctx.fillRect(mitte - 60, 1040, 120, 3);
+    ctx.fillStyle = GOLD_HELL;
+    ctx.font = `600 44px ${SCHRIFT_TEXT}`;
+    ctx.fillText("Buch des Jahres", mitte, 1130);
+    ctx.fillStyle = CREME;
+    ctx.font = `700 90px ${SCHRIFT_TEXT}`;
+    ctx.fillText(d.buchDesJahres, mitte, 1240);
+  }
+  return alsJpeg(canvas);
 }

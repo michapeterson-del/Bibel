@@ -68,11 +68,12 @@ input[type="checkbox"], input[type="radio"] {
    spezifischere Overrides weiter unten. */
 @media (prefers-reduced-motion: reduce) {
   .tile, .chip, .btn, .icon-btn, .bottom-nav a, .card.tappable, .tappable-row,
-  .story-avatar-btn, .foto-thumb-btn {
+  .story-avatar-btn, .foto-thumb-btn, .landkarte-kachel, .landkarte-fuellung {
     transition-duration: 0.01ms !important;
   }
   .tile:active, .chip:active, .btn:active, .icon-btn:active, .bottom-nav a:active,
-  .card.tappable:active, .tappable-row:active, .story-avatar-btn:active, .foto-thumb-btn:active {
+  .card.tappable:active, .tappable-row:active, .story-avatar-btn:active, .foto-thumb-btn:active,
+  .landkarte-kachel:active {
     transform: none !important;
   }
 }
@@ -106,6 +107,173 @@ input[type="checkbox"], input[type="radio"] {
    Icon-Buttons, statt stumm/leblos auf Tap zu reagieren. */
 .card.tappable {
   transition: transform var(--dur-feedback) var(--ease-out), box-shadow var(--dur-feedback) var(--ease-out);
+}
+
+/* Bibel-Landkarte: jede Kachel laeuft von unten mit Gold voll, je mehr
+   Kapitel eines Buchs gelesen sind; komplett gelesene Buecher sind ganz gold. */
+.landkarte-raster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 6px;
+}
+.landkarte-kachel {
+  position: relative;
+  overflow: hidden;
+  min-height: 48px;
+  padding: 6px 2px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--dur-feedback) var(--ease-out);
+}
+.landkarte-kachel:active { transform: scale(0.94); }
+.landkarte-fuellung {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(201, 162, 39, 0.38);
+  transition: height 0.9s var(--ease-out);
+}
+.landkarte-kachel.komplett {
+  border-color: var(--gold);
+  color: #5B1A2B;
+}
+.landkarte-kachel.komplett .landkarte-fuellung { background: var(--gold); }
+.landkarte-name { position: relative; }
+
+.abzeichen-medaille {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px dashed var(--border);
+  background: var(--card);
+  color: var(--text-muted);
+}
+/* Jahresrueckblick im Story-Stil - bewusst feste Bordeaux/Gold-Farben in
+   beiden Themes, wie das App-Cover */
+.rueckblick-folie {
+  position: relative;
+  min-height: 62vh;
+  border-radius: 20px;
+  padding: 48px 24px 32px;
+  background: linear-gradient(160deg, #7A2B3E, #5B1A2B 55%, #2E0D16);
+  border: 2px solid var(--gold);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+}
+.rueckblick-balken {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  gap: 4px;
+}
+.rueckblick-balken span {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.25);
+}
+.rueckblick-balken span.an { background: var(--gold); }
+.rueckblick-inhalt { animation: rueckblick-rein 0.45s var(--ease-out); }
+@keyframes rueckblick-rein {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.rueckblick-tippen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 2;
+}
+.rueckblick-tippen.links { left: 0; }
+.rueckblick-tippen.rechts { right: 0; }
+.rueckblick-zahl {
+  margin: 0;
+  font-size: 5rem;
+  line-height: 1.05;
+  font-weight: 700;
+  color: var(--gold);
+}
+.rueckblick-titel {
+  margin: 6px 0;
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: #FAF6EE;
+}
+.rueckblick-klein {
+  margin: 4px 0;
+  color: #E8D8B0;
+}
+.rueckblick-monate {
+  display: flex;
+  gap: 4px;
+  height: 120px;
+  align-items: flex-end;
+  margin-top: 22px;
+}
+.rueckblick-monate div {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+}
+.rueckblick-monate span {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 3px;
+  background: var(--gold);
+}
+.rueckblick-monate small { color: #E8D8B0; font-size: 0.65rem; }
+@media (prefers-reduced-motion: reduce) {
+  .rueckblick-inhalt { animation: none; }
+}
+
+.abzeichen-neu {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(201, 162, 39, 0.16);
+  animation: abzeichen-pop 0.5s var(--ease-out);
+}
+@keyframes abzeichen-pop {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .abzeichen-neu { animation: none; }
+}
+.abzeichen-medaille.erreicht {
+  border: 3px solid #E8D8B0;
+  background: radial-gradient(circle at 35% 30%, #F1DD8E, var(--gold) 60%, #9C7B16);
+  color: #5B1A2B;
+  box-shadow: 0 4px 14px rgba(201, 162, 39, 0.4);
+}
+.landkarte-haken {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 0.62rem;
 }
 .card.tappable:active {
   transform: scale(0.97);
@@ -147,6 +315,8 @@ input[type="checkbox"], input[type="radio"] {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
+/* Bei ungerader Kachelzahl die letzte ueber die volle Breite statt allein */
+.tile-grid > .tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
 .chip {
   display: inline-flex;

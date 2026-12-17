@@ -378,6 +378,19 @@ function urlBase64ZuUint8Array(base64String: string): Uint8Array {
   return ausgabe;
 }
 
+/** Taegliche Lese-Erinnerung per Push (null = aus). Der Server schickt sie
+ * nur, wenn an dem Tag noch kein Kapitel abgehakt wurde. */
+export async function erinnerungSetzen(zeit: string | null): Promise<void> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) throw new Error("Für Erinnerungen brauchst du ein Freunde-Konto (Freunde-Tab).");
+  const res = await fetch("/api/freunde/erinnerung", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nutzerId: mein.id, zeit, zeitzone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+  });
+  if (!res.ok) throw new Error(await leseFehler(res));
+}
+
 /** Fragt die Benachrichtigungs-Erlaubnis ab und abonniert Web-Push fuer
  * dieses Geraet. Gibt true zurueck, wenn danach aktiv benachrichtigt wird. */
 export async function benachrichtigungenAktivieren(): Promise<boolean> {
