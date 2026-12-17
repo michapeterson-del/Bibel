@@ -282,7 +282,40 @@ export async function istKapitelGelesen(osis: string, kapitel: number): Promise<
   return (alle[osis] ?? []).includes(kapitel);
 }
 
+// Datiertes Lese-Tagebuch (fuer Lesepläne, Abzeichen und Jahresrückblick) -
+// die reine Kapitelliste oben weiss nicht, WANN etwas gelesen wurde.
+export interface LeseLogEintrag {
+  osis: string;
+  kapitel: number;
+  datum: string; // YYYY-MM-DD, lokale Zeit
+}
+
+export function datumLokal(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+export async function getLeseLog(): Promise<LeseLogEintrag[]> {
+  return (await kvGet<LeseLogEintrag[]>("lese_log")) ?? [];
+}
+
+async function leseLogAktualisieren(osis: string, kapitel: number, gelesen: boolean): Promise<void> {
+  const log = await getLeseLog();
+  const heute = datumLokal();
+  const gleich = (e: LeseLogEintrag) => e.osis === osis && e.kapitel === kapitel && e.datum === heute;
+  if (gelesen) {
+    if (!log.some(gleich)) log.push({ osis, kapitel, datum: heute });
+  } else {
+    // Rueckgaengig gilt nur fuer heute - fruehere Lesetage bleiben im Tagebuch
+    const rest = log.filter((e) => !gleich(e));
+    if (rest.length === log.length) return;
+    await kvSet("lese_log", rest);
+    return;
+  }
+  await kvSet("lese_log", log);
+}
+
 export async function setKapitelGelesen(osis: string, kapitel: number, gelesen: boolean): Promise<GeleseneKapitel> {
+  await leseLogAktualisieren(osis, kapitel, gelesen);
   const alle = await getGeleseneKapitel();
   const bisherige = alle[osis] ?? [];
   const naechste = gelesen

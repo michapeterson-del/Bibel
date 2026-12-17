@@ -3,6 +3,7 @@ import type { BookMeta } from "../types";
 import { getAllBooks, getChapterCount } from "../lib/db/bibleDb";
 import {
   addAktivMinuten,
+  getCurrentStreakCount,
   getLeseFortschritt,
   getSettings,
   istKapitelGelesen,
@@ -10,8 +11,10 @@ import {
   saveStilleZeit,
   setKapitelGelesen,
 } from "../lib/db/userDb";
-import { fotoHochladen, getMeinFreundeKonto, kapitelGelesenMelden, notizTeilen } from "../lib/db/freundeApi";
+import { fotoHochladen, getMeinFreundeKonto, kapitelGelesenMelden, notizTeilen, streakMelden } from "../lib/db/freundeApi";
 import { erzeugeLeseBild } from "../lib/leseBild";
+import { neueAbzeichen, type AbzeichenStand } from "../lib/abzeichen";
+import { AbzeichenMedaille } from "../screens/AbzeichenScreen";
 import { bufferZuBase64 } from "../lib/bildKompression";
 import { useModalClose } from "../lib/useModalClose";
 import Glyph from "./Glyphs";
@@ -46,6 +49,8 @@ export default function GelesenEintragenModal({
   const [fehler, setFehler] = useState("");
   const [bild, setBild] = useState<{ blob: Blob; url: string } | null>(null);
   const [postStatus, setPostStatus] = useState<"" | "laedt" | "fertig">("");
+  const [abgeschlossen, setAbgeschlossen] = useState(false);
+  const [neue, setNeue] = useState<AbzeichenStand[]>([]);
 
   useEffect(() => {
     getMeinFreundeKonto().then((k) => setHatFreundeKonto(!!k));
@@ -113,13 +118,24 @@ export default function GelesenEintragenModal({
       }
       if (mitNotizen && oeffentlich.trim()) await notizTeilen(osis, von, oeffentlich.trim());
       onGespeichert?.();
-      // Das Bild ist nur zum Posten im Freunde-Space da - ohne Konto direkt fertig.
-      if (!hatFreundeKonto) {
+      if (hatFreundeKonto) {
+        Promise.all([getCurrentStreakCount(), getSettings()])
+          .then(([serie, einstellungen]) => streakMelden(serie, einstellungen.streakFuerFreundeSichtbar))
+          .catch(() => {});
+      }
+      const neuErreicht = await neueAbzeichen();
+      setNeue(neuErreicht);
+      // Das Bild ist nur zum Posten im Freunde-Space da - ohne Konto und ohne
+      // neues Abzeichen gibt es nichts mehr zu zeigen.
+      if (!hatFreundeKonto && neuErreicht.length === 0) {
         requestClose();
         return;
       }
-      const blob = await erzeugeLeseBild({ bookName, von, bis });
-      setBild({ blob, url: URL.createObjectURL(blob) });
+      if (hatFreundeKonto) {
+        const blob = await erzeugeLeseBild({ bookName, von, bis, abzeichen: neuErreicht[0]?.titel });
+        setBild({ blob, url: URL.createObjectURL(blob) });
+      }
+      setAbgeschlossen(true);
     } catch (e) {
       setFehler(e instanceof Error ? e.message : "Konnte nicht gespeichert werden.");
     } finally {
@@ -149,32 +165,48 @@ export default function GelesenEintragenModal({
     <div className={`modal-overlay${schliesst ? " modal-overlay--schliesst" : ""}`} onClick={requestClose}>
       <div className={`modal-sheet card${schliesst ? " modal-sheet--schliesst" : ""}`} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <h3 style={{ margin: 0 }}>{bild ? "Dein Bild" : vorauswahl ? "✓ Gelesen" : "Gelesen eintragen"}</h3>
+          <h3 style={{ margin: 0 }}>
+            {abgeschlossen ? (bild ? "Dein Bild" : "Neues Abzeichen!") : vorauswahl ? "✓ Gelesen" : "Gelesen eintragen"}
+          </h3>
           <button className="icon-btn" onClick={requestClose} aria-label="Schließen">
             <Glyph name="close" size={18} />
           </button>
         </div>
 
-        {bild ? (
+        {abgeschlossen ? (
           <>
-            <img
-              src={bild.url}
-              alt={`Bild zu ${stelle}`}
-              style={{ display: "block", margin: "14px auto 0", maxHeight: "50vh", maxWidth: "100%", borderRadius: 12 }}
-            />
-            {fehler && <p style={{ color: "var(--fehler-fg)", margin: "8px 0 0" }}>{fehler}</p>}
-            <button
-              className="btn"
-              style={{ width: "100%", marginTop: 14 }}
-              onClick={imFreundeSpacePosten}
-              disabled={postStatus !== ""}
-            >
-              {postStatus === "fertig"
-                ? "✓ Im Freunde-Space gepostet"
-                : postStatus === "laedt"
-                  ? "Postet…"
-                  : "Im Freunde-Space posten"}
-            </button>
+            {neue.map((a) => (
+              <div key={a.id} className="abzeichen-neu">
+                <AbzeichenMedaille abzeichen={a} groesse={52} />
+                <div>
+                  <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--text-muted)" }}>Neues Abzeichen</p>
+                  <p style={{ margin: "2px 0 0", fontWeight: 700 }}>{a.titel}</p>
+                  <p style={{ margin: "2px 0 0", fontSize: "0.82rem" }}>{a.beschreibung}</p>
+                </div>
+              </div>
+            ))}
+            {bild && (
+              <>
+                <img
+                  src={bild.url}
+                  alt={`Bild zu ${stelle}`}
+                  style={{ display: "block", margin: "14px auto 0", maxHeight: "50vh", maxWidth: "100%", borderRadius: 12 }}
+                />
+                {fehler && <p style={{ color: "var(--fehler-fg)", margin: "8px 0 0" }}>{fehler}</p>}
+                <button
+                  className="btn"
+                  style={{ width: "100%", marginTop: 14 }}
+                  onClick={imFreundeSpacePosten}
+                  disabled={postStatus !== ""}
+                >
+                  {postStatus === "fertig"
+                    ? "✓ Im Freunde-Space gepostet"
+                    : postStatus === "laedt"
+                      ? "Postet…"
+                      : "Im Freunde-Space posten"}
+                </button>
+              </>
+            )}
             <button className="btn secondary" style={{ width: "100%", marginTop: 8 }} onClick={requestClose}>
               Fertig
             </button>

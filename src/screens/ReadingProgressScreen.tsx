@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useFlipNavigate } from "../lib/pageFlip";
 import type { BookMeta } from "../types";
 import { getAllBooks, getChapterCountsAllBooks } from "../lib/db/bibleDb";
@@ -13,7 +14,10 @@ export default function ReadingProgressScreen() {
   const [books, setBooks] = useState<BookMeta[]>([]);
   const [chapterCounts, setChapterCounts] = useState<Record<string, number>>({});
   const [gelesen, setGelesen] = useState<GeleseneKapitel>({});
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const location = useLocation();
+  const [expanded, setExpanded] = useState<string | null>(
+    (location.state as { buch?: string } | null)?.buch ?? null
+  );
   const [showPicker, setShowPicker] = useState(false);
 
   async function refresh() {
@@ -24,8 +28,11 @@ export default function ReadingProgressScreen() {
   }
 
   useEffect(() => {
-    refresh();
-  }, []);
+    refresh().then(() => {
+      const ziel = (location.state as { buch?: string } | null)?.buch;
+      if (ziel) requestAnimationFrame(() => document.getElementById(`buch-${ziel}`)?.scrollIntoView({ block: "start" }));
+    });
+  }, [location.state]);
 
   const totalChapters = Object.values(chapterCounts).reduce((s, n) => s + n, 0);
   const totalGelesen = anzahlGeleseneKapitel(gelesen);
@@ -54,7 +61,7 @@ export default function ReadingProgressScreen() {
     const buchProzent = anzahlKapitel > 0 ? Math.round((geleseneListe.length / anzahlKapitel) * 100) : 0;
     const istOffen = expanded === b.osis;
     return (
-      <div key={b.osis} className="card" style={{ marginBottom: 8 }}>
+      <div key={b.osis} id={`buch-${b.osis}`} className="card" style={{ marginBottom: 8 }}>
         <div
           style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer", gap: 10 }}
           onClick={() => setExpanded(istOffen ? null : b.osis)}
@@ -137,7 +144,13 @@ export default function ReadingProgressScreen() {
         </p>
       </div>
 
-      <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginTop: -8, marginBottom: 16 }}>
+      <div className="chip-row" style={{ marginTop: -6, marginBottom: 14 }}>
+        <button className="chip" onClick={() => navigate("/landkarte")}>Landkarte</button>
+        <button className="chip" onClick={() => navigate("/abzeichen")}>Abzeichen</button>
+        <button className="chip" onClick={() => navigate("/rueckblick")}>Jahresrückblick</button>
+      </div>
+
+      <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginTop: 0, marginBottom: 16 }}>
         Tipp: Auf ein Buch tippen öffnet die Kapitelübersicht. Auf ein Kapitel tippen
         hakt es direkt als gelesen ab (auch mehrere hintereinander) - nochmal tippen
         macht es rückgängig. Zum Lesen auf "Buch lesen" tippen.

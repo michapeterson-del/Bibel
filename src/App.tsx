@@ -12,7 +12,10 @@ import SettingsScreen from "./screens/SettingsScreen";
 import AboutScreen from "./screens/AboutScreen";
 import LearnScreen from "./screens/LearnScreen";
 import ExploreScreen from "./screens/ExploreScreen";
-import ComingSoonScreen from "./screens/ComingSoonScreen";
+import LeseplanScreen from "./screens/LeseplanScreen";
+import LandkarteScreen from "./screens/LandkarteScreen";
+import AbzeichenScreen from "./screens/AbzeichenScreen";
+import RueckblickScreen from "./screens/RueckblickScreen";
 import GamesHomeScreen from "./screens/games/GamesHomeScreen";
 import QuizScreen from "./screens/games/QuizScreen";
 import TabuScreen from "./screens/games/TabuScreen";
@@ -54,7 +57,10 @@ export default function App() {
           <Route path="/freunde" element={<FreundeScreen />} />
           <Route path="/freunde/:id" element={<FreundDetailScreen />} />
           <Route path="/freunde/gruppen/:id" element={<LesegruppeDetailScreen />} />
-          <Route path="/leseplan" element={<ComingSoonScreen titel="Leseplan" />} />
+          <Route path="/leseplan" element={<LeseplanScreen />} />
+          <Route path="/landkarte" element={<LandkarteScreen />} />
+          <Route path="/abzeichen" element={<AbzeichenScreen />} />
+          <Route path="/rueckblick" element={<RueckblickScreen />} />
           <Route path="/einstellungen" element={<SettingsScreen />} />
           <Route path="/ueber" element={<AboutScreen />} />
         </Route>

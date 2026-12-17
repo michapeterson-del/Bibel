@@ -8,7 +8,7 @@ self.addEventListener("push", (event) => {
   } catch {
     data = {};
   }
-  const title = data.title || "Amibel";
+  const title = data.title || "Bibel";
   const options = {
     body: data.body || "",
     icon: "/favicon.svg",
@@ -24,7 +24,9 @@ self.addEventListener("notificationclick", (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
-        if ("focus" in client) return client.focus();
+        if ("focus" in client) {
+          return client.focus().then((c) => (url !== "/" && c && "navigate" in c ? c.navigate(url) : c));
+        }
       }
       if (self.clients.openWindow) return self.clients.openWindow(url);
     })
