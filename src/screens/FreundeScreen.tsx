@@ -8,12 +8,15 @@ import {
   freundeFotosListe,
   freundeListe,
   freundFotoUrl,
+  gemeinsameSerie,
   getMeinFreundeKonto,
   kontoErstellen,
   lesegruppenListe,
   meinFortschritt,
+  meineGeteiltenNotizen,
   meinFotoUrl,
   streakMelden,
+  wochenRangliste,
 } from "../lib/db/freundeApi";
 import { getAllBooks, getBookByOsis } from "../lib/db/bibleDb";
 import { getCurrentStreakCount, getLeseFortschritt, getSettings } from "../lib/db/userDb";
@@ -22,14 +25,17 @@ import FotoStoryModal, { type FotoStoryEintrag } from "../components/FotoStoryMo
 import FreundHinzufuegenModal from "../components/FreundHinzufuegenModal";
 import LesegruppeErstellenModal from "../components/LesegruppeErstellenModal";
 import Glyph from "../components/Glyphs";
+import NotizKarte from "../components/NotizKarte";
 import type {
   BookMeta,
   FreundeFotoFeedEintrag,
   FreundesListeEintrag,
   FreundesSucheEintrag,
   FreundGelesenesKapitel,
+  FreundNotiz,
   LesegruppeEintrag,
   MeinFreundeKonto,
+  WochenRanglistenEintrag,
 } from "../types";
 
 export default function FreundeScreen() {
@@ -54,6 +60,8 @@ export default function FreundeScreen() {
   const [meineStoryIndex, setMeineStoryIndex] = useState<number | null>(null);
   const [freundeStoryIndex, setFreundeStoryIndex] = useState<number | null>(null);
   const [meinStreak, setMeinStreak] = useState(0);
+  const [rangliste, setRangliste] = useState<WochenRanglistenEintrag[]>([]);
+  const [meineNotizen, setMeineNotizen] = useState<FreundNotiz[]>([]);
 
   async function ladeAlles() {
     const k = await getMeinFreundeKonto();
@@ -62,6 +70,8 @@ export default function FreundeScreen() {
       setFreunde(await freundeListe());
       setAnfragen(await anfrageListe());
       setGruppen(await lesegruppenListe());
+      wochenRangliste().then(setRangliste).catch(() => {});
+      meineGeteiltenNotizen().then(setMeineNotizen).catch(() => {});
       const [fotos, freundeFotosGeladen, alleBuecher] = await Promise.all([
         meinFortschritt(),
         freundeFotosListe(),
@@ -352,6 +362,28 @@ export default function FreundeScreen() {
             </>
           )}
 
+          {freunde.length > 0 && rangliste.length > 1 && (
+            <div className="card" style={{ marginBottom: 20 }}>
+              <p style={{ margin: "0 0 4px", fontWeight: 700 }}>Wochen-Challenge</p>
+              <p style={{ margin: "0 0 10px", fontSize: "0.8rem", color: "var(--text-muted)" }}>
+                Wer liest diese Woche die meisten Kapitel? Neue Runde jeden Montag.
+              </p>
+              {rangliste.slice(0, 8).map((r) => {
+                const platz = rangliste.findIndex((x) => x.kapitel === r.kapitel) + 1;
+                const ich = r.id === konto.id;
+                return (
+                  <div key={r.id} className={`rangliste-zeile${ich ? " ich" : ""}`}>
+                    <span className={`rangliste-platz${platz === 1 && r.kapitel > 0 ? " erster" : ""}`}>{platz}</span>
+                    <span style={{ flex: 1, fontWeight: ich ? 700 : 500 }}>{ich ? "Du" : r.name}</span>
+                    <span style={{ fontSize: "0.88rem" }}>
+                      {r.kapitel} Kapitel
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
           <h3 style={{ marginBottom: 8 }}>Deine Freunde</h3>
           {freunde.length === 0 && (
             <p style={{ color: "var(--text-muted)" }}>
@@ -372,6 +404,11 @@ export default function FreundeScreen() {
                   {f.streakTage !== null && f.streakTage > 0 && (
                     <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
                       <Glyph name="flame" size={13} /> {f.streakTage}
+                    </span>
+                  )}
+                  {gemeinsameSerie(f.gemeinsameTage).tage > 0 && (
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 3, color: "var(--gold)", fontWeight: 600 }}>
+                      <Glyph name="flame" size={13} /> {gemeinsameSerie(f.gemeinsameTage).tage} gemeinsam
                     </span>
                   )}
                 </p>
@@ -408,6 +445,21 @@ export default function FreundeScreen() {
               <span style={{ color: "var(--text-muted)" }}>›</span>
             </div>
           ))}
+
+          {meineNotizen.length > 0 && (
+            <>
+              <h3 style={{ margin: "20px 0 8px" }}>Deine geteilten Gedanken</h3>
+              {meineNotizen.slice(0, 5).map((n) => (
+                <NotizKarte
+                  key={n.id}
+                  notiz={n}
+                  titel={`${buchName(n.osis)} ${n.kapitel}`}
+                  eigene
+                  onAktualisiert={() => meineGeteiltenNotizen().then(setMeineNotizen).catch(() => {})}
+                />
+              ))}
+            </>
+          )}
 
           <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginTop: 16 }}>
             Deine Freunde sehen nur, welche Kapitel du gelesen hast und Notizen, die du bewusst

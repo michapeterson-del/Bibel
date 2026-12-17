@@ -7,8 +7,19 @@ import {
   getMeinFreundeKonto,
   lesegruppeDetails,
   lesegruppeMitgliedHinzufuegen,
+  lesegruppePlanSetzen,
   lesegruppeVerlassen,
 } from "../lib/db/freundeApi";
+import {
+  LESEPLAENE,
+  getAktiverPlan,
+  kapitelSchluessel,
+  planStarten,
+  planTage,
+  portionText,
+  tageSeit,
+  type KapitelRef,
+} from "../lib/lesePlaene";
 import { getAllBooks } from "../lib/db/bibleDb";
 import { useConfirm } from "../lib/ConfirmContext";
 import Glyph from "../components/Glyphs";
@@ -28,6 +39,10 @@ export default function LesegruppeDetailScreen() {
   const [storyIndex, setStoryIndex] = useState<number | null>(null);
   const [zeigeMitgliedHinzufuegen, setZeigeMitgliedHinzufuegen] = useState(false);
   const [hinzufuegenLaedt, setHinzufuegenLaedt] = useState<string | null>(null);
+  const [gruppenTage, setGruppenTage] = useState<KapitelRef[][] | null>(null);
+  const [planWahl, setPlanWahl] = useState(LESEPLAENE[0].id);
+  const [planLaedt, setPlanLaedt] = useState(false);
+  const [meinPlanGleich, setMeinPlanGleich] = useState(false);
 
   async function laden() {
     if (!id) return;
@@ -53,6 +68,43 @@ export default function LesegruppeDetailScreen() {
     laden();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  useEffect(() => {
+    const plan = LESEPLAENE.find((p) => p.id === gruppe?.planId);
+    if (!plan) {
+      setGruppenTage(null);
+      return;
+    }
+    planTage(plan).then(setGruppenTage);
+    getAktiverPlan().then((a) => setMeinPlanGleich(a?.planId === plan.id && a.start === gruppe?.planStart));
+  }, [gruppe?.planId, gruppe?.planStart]);
+
+  async function gruppenPlanStarten() {
+    if (!id) return;
+    const plan = LESEPLAENE.find((p) => p.id === planWahl);
+    setPlanLaedt(true);
+    try {
+      await lesegruppePlanSetzen(id, planWahl, plan?.titel);
+      await laden();
+    } catch (e) {
+      setFehler(e instanceof Error ? e.message : "Plan konnte nicht gestartet werden.");
+    } finally {
+      setPlanLaedt(false);
+    }
+  }
+
+  async function gruppenPlanBeenden() {
+    if (!id) return;
+    if (!(await confirm("Den gemeinsamen Leseplan für alle beenden?", { destructive: true, confirmLabel: "Beenden" }))) return;
+    await lesegruppePlanSetzen(id, null);
+    await laden();
+  }
+
+  async function alsMeinenPlan() {
+    if (!gruppe?.planId || !gruppe.planStart) return;
+    await planStarten(gruppe.planId, gruppe.planStart);
+    setMeinPlanGleich(true);
+  }
 
   function buchName(osis: string): string {
     return buecher.find((b) => b.osis === osis)?.name_de ?? osis;
@@ -158,6 +210,79 @@ export default function LesegruppeDetailScreen() {
           </span>
         ))}
       </div>
+
+      <h3 style={{ marginBottom: 8, display: "flex", alignItems: "center", gap: 8 }}>
+        <Glyph name="book" size={20} /> Gemeinsamer Leseplan
+      </h3>
+      {(() => {
+        const plan = LESEPLAENE.find((p) => p.id === gruppe.planId);
+        if (!plan || !gruppe.planStart) {
+          return (
+            <div className="card" style={{ marginBottom: 20 }}>
+              <p style={{ marginTop: 0, color: "var(--text-muted)", fontSize: "0.88rem" }}>
+                Lest alle zusammen denselben Plan – jeder sieht, wer den heutigen Abschnitt schon geschafft hat.
+              </p>
+              <select value={planWahl} onChange={(e) => setPlanWahl(e.target.value)}>
+                {LESEPLAENE.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.titel} ({p.tage} Tage)
+                  </option>
+                ))}
+              </select>
+              <button className="btn" style={{ width: "100%", marginTop: 10 }} onClick={gruppenPlanStarten} disabled={planLaedt}>
+                {planLaedt ? "Startet…" : "Für die Gruppe starten"}
+              </button>
+            </div>
+          );
+        }
+        if (!gruppenTage) return <p>Lädt…</p>;
+        const tagIndex = Math.min(Math.max(tageSeit(gruppe.planStart), 0), gruppenTage.length - 1);
+        const heute = gruppenTage[tagIndex];
+        const alle = gruppenTage.flat();
+        const meinSet = new Set(gruppe.planGelesen[meinId ?? ""] ?? []);
+        const ersterOffener = heute.find((k) => !meinSet.has(kapitelSchluessel(k)));
+        return (
+          <div className="card" style={{ marginBottom: 20 }}>
+            <p style={{ margin: 0, fontWeight: 700 }}>{plan.titel}</p>
+            <p style={{ margin: "2px 0 10px", fontSize: "0.85rem", color: "var(--text-muted)" }}>
+              Tag {tagIndex + 1} von {gruppenTage.length} · Heute: {portionText(heute, buchName)}
+            </p>
+            {gruppe.mitglieder.map((m) => {
+              const set = new Set(gruppe.planGelesen[m.id] ?? []);
+              const heuteFertig = heute.every((k) => set.has(kapitelSchluessel(k)));
+              const gesamt = alle.filter((k) => set.has(kapitelSchluessel(k))).length;
+              return (
+                <div key={m.id} className="rangliste-zeile">
+                  <span className={`rangliste-platz${heuteFertig ? " erster" : ""}`}>{heuteFertig ? "✓" : ""}</span>
+                  <span style={{ flex: 1, fontWeight: m.id === meinId ? 700 : 500 }}>{m.id === meinId ? "Du" : m.name}</span>
+                  <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
+                    {Math.round((gesamt / alle.length) * 100)} %
+                  </span>
+                </div>
+              );
+            })}
+            {ersterOffener && (
+              <button
+                className="btn"
+                style={{ width: "100%", marginTop: 10 }}
+                onClick={() => navigate(`/lesen/${ersterOffener.osis}/${ersterOffener.kapitel}`)}
+              >
+                <Glyph name="book" size={15} /> Heutigen Abschnitt lesen
+              </button>
+            )}
+            <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+              {!meinPlanGleich && (
+                <button className="btn secondary" style={{ flex: 1 }} onClick={alsMeinenPlan}>
+                  Als meinen Plan übernehmen
+                </button>
+              )}
+              <button className="btn secondary" style={{ flex: 1 }} onClick={gruppenPlanBeenden}>
+                Plan beenden
+              </button>
+            </div>
+          </div>
+        );
+      })()}
 
       <h3 style={{ marginBottom: 8, display: "flex", alignItems: "center", gap: 8 }}>
         <Glyph name="camera" size={20} /> Gemeinsamer Foto-Feed

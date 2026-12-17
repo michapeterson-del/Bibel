@@ -15,8 +15,9 @@ import type {
   LesegruppeDetail,
   LesegruppeEintrag,
   MeinFreundeKonto,
+  WochenRanglistenEintrag,
 } from "../../types";
-import { kvGet, kvSet } from "./userDb";
+import { datumLokal, kvGet, kvSet } from "./userDb";
 
 const KV_SCHLUESSEL = "freunde_konto";
 
@@ -258,7 +259,7 @@ export async function kapitelGelesenMelden(
     await fetch("/api/freunde/kapitel-gelesen", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nutzerId: mein.id, osis, kapitel, gelesen, fotoId }),
+      body: JSON.stringify({ nutzerId: mein.id, osis, kapitel, gelesen, fotoId, datum: datumLokal() }),
     });
   } catch {
     // Melden an den Freunde-Space ist nur eine Zusatzfunktion - bei Fehler
@@ -422,6 +423,82 @@ export async function benachrichtigungenAktivieren(): Promise<boolean> {
   });
   if (!res.ok) throw new Error(await leseFehler(res));
   return true;
+}
+
+export async function meineGeteiltenNotizen(): Promise<FreundNotiz[]> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) return [];
+  const res = await fetch(`/api/freunde/meine-notizen?nutzerId=${encodeURIComponent(mein.id)}`);
+  if (!res.ok) throw new Error(await leseFehler(res));
+  return ((await res.json()) as { notizen: FreundNotiz[] }).notizen;
+}
+
+export const NOTIZ_REAKTIONEN = ["🙏", "❤️", "💡", "🙌", "Amen"] as const;
+
+export async function notizReaktionSetzen(notizId: string, emoji: string | null): Promise<void> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) throw new Error("Kein Freunde-Konto");
+  const res = await fetch("/api/freunde/notiz-reaktion", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nutzerId: mein.id, notizId, emoji }),
+  });
+  if (!res.ok) throw new Error(await leseFehler(res));
+}
+
+export async function notizKommentieren(notizId: string, text: string): Promise<void> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) throw new Error("Kein Freunde-Konto");
+  const res = await fetch("/api/freunde/notiz-kommentar", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nutzerId: mein.id, notizId, text }),
+  });
+  if (!res.ok) throw new Error(await leseFehler(res));
+}
+
+/** Montag 00:00 Uhr dieser Woche in lokaler Zeit */
+export function wochenBeginn(jetzt = new Date()): Date {
+  const d = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d;
+}
+
+export async function wochenRangliste(): Promise<WochenRanglistenEintrag[]> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) return [];
+  const res = await fetch(
+    `/api/freunde/wochen-rangliste?nutzerId=${encodeURIComponent(mein.id)}&seit=${encodeURIComponent(wochenBeginn().toISOString())}`
+  );
+  if (!res.ok) throw new Error(await leseFehler(res));
+  return ((await res.json()) as { rangliste: WochenRanglistenEintrag[] }).rangliste;
+}
+
+export async function lesegruppePlanSetzen(gruppeId: string, planId: string | null, planTitel = ""): Promise<void> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) throw new Error("Kein Freunde-Konto");
+  const res = await fetch("/api/freunde/lesegruppe-plan", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nutzerId: mein.id, gruppeId, planId, start: datumLokal(), planTitel }),
+  });
+  if (!res.ok) throw new Error(await leseFehler(res));
+}
+
+/** Gemeinsame Serie: aufeinanderfolgende Tage, an denen beide gelesen haben.
+ * Heute zaehlt mit, wenn beide schon gelesen haben - sonst endet die Serie
+ * erst, wenn auch gestern fehlt (heute ist ja noch Zeit). */
+export function gemeinsameSerie(tage: string[]): { tage: number; heuteGeschafft: boolean } {
+  const set = new Set(tage);
+  const d = new Date();
+  const heuteGeschafft = set.has(datumLokal(d));
+  if (!heuteGeschafft) d.setDate(d.getDate() - 1);
+  let n = 0;
+  while (set.has(datumLokal(d))) {
+    n++;
+    d.setDate(d.getDate() - 1);
+  }
+  return { tage: n, heuteGeschafft };
 }
 
 export async function notizTeilen(osis: string, kapitel: number, text: string): Promise<void> {

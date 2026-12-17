@@ -181,6 +181,7 @@ export default function HomeScreen() {
 
       <div className="chip-row" style={{ marginTop: 10 }}>
         <button className="chip" onClick={() => navigate("/landkarte")}>Landkarte</button>
+        <button className="chip" onClick={() => navigate("/zeitstrahl")}>Zeitstrahl</button>
         <button className="chip" onClick={() => navigate("/abzeichen")}>Abzeichen</button>
         <button className="chip" onClick={() => navigate("/rueckblick")}>Jahresrückblick</button>
       </div>

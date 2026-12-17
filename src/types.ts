@@ -91,6 +91,7 @@ export interface Einstellungen {
   leseFarbe: "papier" | "klassisch";
   standardUebersetzung: Translation;
   versnummernAn: boolean;
+  namenAntippbar: boolean;
   klarheitsstufe: Klarheitsstufe;
   konfessionelleVarianten: boolean;
   aiProvider: AiProvider;
@@ -214,6 +215,8 @@ export interface FreundesListeEintrag {
   name: string;
   gelesenAnzahl: number;
   streakTage: number | null;
+  /** Tage (YYYY-MM-DD), an denen du und dieser Freund beide gelesen habt */
+  gemeinsameTage: string[];
 }
 
 export interface FreundesSucheEintrag {
@@ -238,6 +241,30 @@ export interface LesegruppeDetail {
   erstellerId: string;
   mitglieder: LesegruppeMitglied[];
   fotos: FreundeFotoFeedEintrag[];
+  planId: string | null;
+  planStart: string | null;
+  /** Mitglieds-ID -> "OSIS:Kapitel" seit Planstart gelesen */
+  planGelesen: Record<string, string[]>;
+}
+
+export interface WochenRanglistenEintrag {
+  id: string;
+  name: string;
+  kapitel: number;
+}
+
+export interface NotizReaktion {
+  emoji: string;
+  anzahl: number;
+  ich: boolean;
+}
+
+export interface NotizKommentar {
+  id: string;
+  text: string;
+  erstellt_am: string;
+  von_id: string;
+  von_name: string;
 }
 
 export interface FreundGelesenesKapitel {
@@ -248,10 +275,13 @@ export interface FreundGelesenesKapitel {
 }
 
 export interface FreundNotiz {
+  id: string;
   osis: string;
   kapitel: number;
   text: string;
   erstellt_am: string;
+  reaktionen: NotizReaktion[];
+  kommentare: NotizKommentar[];
 }
 
 /** Ein Eintrag im zusammengefassten Foto-Feed ueber alle Freunde hinweg. */

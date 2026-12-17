@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useFlipNavigate } from "../lib/pageFlip";
-import { freundeListe, freundFortschritt, freundNotizen, getMeinFreundeKonto } from "../lib/db/freundeApi";
+import { freundeListe, freundFortschritt, freundNotizen, gemeinsameSerie, getMeinFreundeKonto } from "../lib/db/freundeApi";
 import { getAllBooks } from "../lib/db/bibleDb";
 import Glyph from "../components/Glyphs";
 import FotoStoryModal, { type FotoStoryEintrag } from "../components/FotoStoryModal";
+import NotizKarte from "../components/NotizKarte";
 import type { BookMeta, FreundGelesenesKapitel, FreundNotiz } from "../types";
 
 export default function FreundDetailScreen() {
   const { id } = useParams();
   const navigate = useFlipNavigate();
   const [name, setName] = useState("");
+  const [gemeinsameTage, setGemeinsameTage] = useState<string[]>([]);
   const [gelesen, setGelesen] = useState<FreundGelesenesKapitel[]>([]);
   const [notizen, setNotizen] = useState<FreundNotiz[]>([]);
   const [buecher, setBuecher] = useState<BookMeta[]>([]);
@@ -18,6 +20,10 @@ export default function FreundDetailScreen() {
   const [fehler, setFehler] = useState("");
   const [geladen, setGeladen] = useState(false);
   const [storyIndex, setStoryIndex] = useState<number | null>(null);
+
+  async function notizenNeuLaden() {
+    if (id) setNotizen(await freundNotizen(id));
+  }
 
   useEffect(() => {
     if (!id) return;
@@ -30,7 +36,9 @@ export default function FreundDetailScreen() {
           getAllBooks(),
           getMeinFreundeKonto(),
         ]);
-        setName(liste.find((f) => f.id === id)?.name ?? "Freund");
+        const freund = liste.find((f) => f.id === id);
+        setName(freund?.name ?? "Freund");
+        setGemeinsameTage(freund?.gemeinsameTage ?? []);
         setGelesen(fortschritt);
         setNotizen(meineNotizen);
         setBuecher(alleBuecher);
@@ -82,6 +90,27 @@ export default function FreundDetailScreen() {
 
       {fehler && <p style={{ color: "var(--fehler-fg)" }}>{fehler}</p>}
 
+      {(() => {
+        const serie = gemeinsameSerie(gemeinsameTage);
+        return (
+          <div className="card" style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
+            <span style={{ color: "var(--gold)", display: "inline-flex" }}>
+              <Glyph name="flame" size={26} />
+            </span>
+            <div>
+              <p style={{ margin: 0, fontWeight: 700 }}>
+                Gemeinsame Serie: {serie.tage} {serie.tage === 1 ? "Tag" : "Tage"}
+              </p>
+              <p style={{ margin: "2px 0 0", fontSize: "0.82rem", color: "var(--text-muted)" }}>
+                {serie.heuteGeschafft
+                  ? "Heute habt ihr beide gelesen – stark!"
+                  : "Wächst nur an Tagen, an denen ihr beide lest. Heute fehlt noch jemand."}
+              </p>
+            </div>
+          </div>
+        );
+      })()}
+
       <h3>Gelesene Kapitel ({gelesen.length})</h3>
       {gelesen.length === 0 && <p style={{ color: "var(--text-muted)" }}>Noch nichts als gelesen markiert.</p>}
       <div className="chip-row" style={{ flexWrap: "wrap", marginBottom: 16 }}>
@@ -127,18 +156,16 @@ export default function FreundDetailScreen() {
         />
       )}
 
-      <h3>Geteilte Notizen</h3>
-      {notizen.length === 0 && <p style={{ color: "var(--text-muted)" }}>Noch keine Notizen geteilt.</p>}
-      {notizen.map((n, i) => (
-        <div key={i} className="card" style={{ marginBottom: 8 }}>
-          <p style={{ margin: "0 0 6px", fontWeight: 700 }}>
-            {buchName(n.osis)} {n.kapitel}
-          </p>
-          <p style={{ margin: 0 }}>{n.text}</p>
-          <p style={{ margin: "6px 0 0", fontSize: "0.78rem", color: "var(--text-muted)" }}>
-            {new Date(n.erstellt_am).toLocaleDateString("de-DE")}
-          </p>
-        </div>
+      <h3>Geteilte Gedanken</h3>
+      {notizen.length === 0 && <p style={{ color: "var(--text-muted)" }}>Noch keine Gedanken geteilt.</p>}
+      {notizen.map((n) => (
+        <NotizKarte
+          key={n.id}
+          notiz={n}
+          titel={`${buchName(n.osis)} ${n.kapitel}`}
+          eigene={false}
+          onAktualisiert={notizenNeuLaden}
+        />
       ))}
     </div>
   );

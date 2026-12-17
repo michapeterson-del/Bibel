@@ -222,6 +222,7 @@ const DEFAULT_SETTINGS: Einstellungen = {
   leseFarbe: "papier",
   standardUebersetzung: "LUT1912",
   versnummernAn: true,
+  namenAntippbar: true,
   klarheitsstufe: "normal",
   konfessionelleVarianten: true,
   aiProvider: "aus",
