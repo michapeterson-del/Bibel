@@ -377,7 +377,12 @@ export default function ReaderScreen() {
     const neuerStatus = !fertigMsg;
     await setKapitelGelesen(book!.osis, chapter, neuerStatus);
     kapitelGelesenMelden(book!.osis, chapter, neuerStatus);
-    if (neuerStatus) await addAktivMinuten(5);
+    if (neuerStatus) {
+      await addAktivMinuten(5);
+      // Beim Fertigmelden wird immer kurz nach den Gedanken zum Text gefragt -
+      // aber nur das eine Feld, nicht das ganze Stille-Zeit-Formular.
+      setZeigeGedanken(true);
+    }
     setFertigMsg(neuerStatus);
   }
 
@@ -604,17 +609,20 @@ export default function ReaderScreen() {
       )}
       {zeigeGedanken ? (
         <div className="card" style={{ marginTop: 10 }}>
+          <p style={{ margin: "0 0 8px", fontWeight: 600, fontSize: "0.88rem" }}>
+            Gedanken zum Text <span style={{ fontWeight: 400, color: "var(--text-muted)" }}>(nur für dich, privat)</span>
+          </p>
           <textarea
             autoFocus
             value={gedankenText}
             onChange={(e) => setGedankenText(e.target.value)}
             rows={3}
-            placeholder="Was ist dir beim Lesen aufgefallen? (nur für dich, privat)"
+            placeholder="Was ist dir beim Lesen aufgefallen?"
             style={{ width: "100%", resize: "vertical" }}
           />
           <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
             <button className="btn secondary" style={{ flex: 1 }} onClick={() => { setZeigeGedanken(false); setGedankenText(""); }}>
-              Abbrechen
+              Überspringen
             </button>
             <button className="btn" style={{ flex: 1 }} onClick={gedankenSpeichern} disabled={!gedankenText.trim()}>
               Speichern
