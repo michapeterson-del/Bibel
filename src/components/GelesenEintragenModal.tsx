@@ -4,21 +4,26 @@ import { getAllBooks, getChapterCount } from "../lib/db/bibleDb";
 import {
   addAktivMinuten,
   getLeseFortschritt,
+  getSettings,
+  istKapitelGelesen,
+  saveLeseFortschritt,
   saveStilleZeit,
   setKapitelGelesen,
 } from "../lib/db/userDb";
-import {
-  getMeinFreundeKonto,
-  kapitelGelesenMelden,
-  notizTeilen,
-} from "../lib/db/freundeApi";
+import { fotoHochladen, getMeinFreundeKonto, kapitelGelesenMelden, notizTeilen } from "../lib/db/freundeApi";
+import { erzeugeLeseBild } from "../lib/leseBild";
+import { bufferZuBase64 } from "../lib/bildKompression";
 import { useModalClose } from "../lib/useModalClose";
 import Glyph from "./Glyphs";
 
+const ueberschrift = { fontWeight: 600, margin: "16px 0 6px", fontSize: "0.92rem" } as const;
+const hinweis = { fontWeight: 400, color: "var(--text-muted)" } as const;
+
 /** Fragt nach jedem Lesen: was gelesen wurde, was fuer Freunde sichtbar sein
- * soll (optional) und was nur privat bleibt. Mit `vorauswahl` (aus dem
- * Lesebildschirm) ist das Kapitel schon markiert; ohne (z.B. in der
- * gedruckten Bibel gelesen) waehlt man Buch und Kapitel hier selbst. */
+ * soll (optional) und was nur privat bleibt - danach (mit Freunde-Konto)
+ * ein Bild zum Posten im Freunde-Space. Mit `vorauswahl` (aus dem Lesebildschirm) ist das
+ * Kapitel schon markiert; ohne (z.B. in der gedruckten Bibel gelesen) waehlt
+ * man Buch und Kapitel hier selbst. */
 export default function GelesenEintragenModal({
   vorauswahl,
   onClose,
@@ -39,32 +44,42 @@ export default function GelesenEintragenModal({
   const [privat, setPrivat] = useState("");
   const [laedt, setLaedt] = useState(false);
   const [fehler, setFehler] = useState("");
+  const [bild, setBild] = useState<{ blob: Blob; url: string } | null>(null);
+  const [postStatus, setPostStatus] = useState<"" | "laedt" | "fertig">("");
 
   useEffect(() => {
     getMeinFreundeKonto().then((k) => setHatFreundeKonto(!!k));
     if (vorauswahl) return;
-    Promise.all([getAllBooks(), getLeseFortschritt()]).then(
-      ([b, fortschritt]) => {
-        setBooks(b);
-        const start = fortschritt?.osis ?? b[0]?.osis ?? "";
-        setOsis(start);
-        if (fortschritt) {
-          setVon(fortschritt.kapitel);
-          setBis(fortschritt.kapitel);
-        }
-      },
-    );
+    (async () => {
+      const [b, fortschritt] = await Promise.all([getAllBooks(), getLeseFortschritt()]);
+      setBooks(b);
+      if (!fortschritt) {
+        setOsis(b[0]?.osis ?? "");
+        return;
+      }
+      // Vorschlag: das Kapitel nach dem zuletzt gelesenen
+      let kapitel = fortschritt.kapitel;
+      if (await istKapitelGelesen(fortschritt.osis, kapitel)) {
+        kapitel = Math.min(kapitel + 1, await getChapterCount(fortschritt.osis));
+      }
+      setOsis(fortschritt.osis);
+      setVon(kapitel);
+      setBis(kapitel);
+    })();
   }, [vorauswahl]);
 
   useEffect(() => {
     if (osis && !vorauswahl) getChapterCount(osis).then(setKapitelAnzahl);
   }, [osis, vorauswahl]);
 
-  const bookName =
-    vorauswahl?.bookName ?? books.find((b) => b.osis === osis)?.name_de ?? "";
+  useEffect(() => () => {
+    if (bild) URL.revokeObjectURL(bild.url);
+  }, [bild]);
+
+  const bookName = vorauswahl?.bookName ?? books.find((b) => b.osis === osis)?.name_de ?? "";
   const kapitelListe = Array.from({ length: kapitelAnzahl }, (_, i) => i + 1);
 
-  async function speichern() {
+  async function speichern(mitNotizen: boolean) {
     if (!osis) return;
     setLaedt(true);
     setFehler("");
@@ -75,8 +90,13 @@ export default function GelesenEintragenModal({
           kapitelGelesenMelden(osis, k, true);
         }
         await addAktivMinuten(5);
+        // "Weiterlesen" in der App setzt dann direkt nach dem eingetragenen
+        // Kapitel an (der Lesebildschirm springt bei einem schon gelesenen
+        // Fortschritts-Kapitel automatisch eins weiter).
+        const einstellungen = await getSettings();
+        await saveLeseFortschritt({ osis, kapitel: bis, vers: 1, uebersetzung: einstellungen.standardUebersetzung });
       }
-      if (privat.trim()) {
+      if (mitNotizen && privat.trim()) {
         await saveStilleZeit({
           osis,
           bookName,
@@ -91,185 +111,171 @@ export default function GelesenEintragenModal({
           handeln: "",
         });
       }
-      if (oeffentlich.trim()) await notizTeilen(osis, von, oeffentlich.trim());
+      if (mitNotizen && oeffentlich.trim()) await notizTeilen(osis, von, oeffentlich.trim());
       onGespeichert?.();
-      requestClose();
+      // Das Bild ist nur zum Posten im Freunde-Space da - ohne Konto direkt fertig.
+      if (!hatFreundeKonto) {
+        requestClose();
+        return;
+      }
+      const blob = await erzeugeLeseBild({ bookName, von, bis });
+      setBild({ blob, url: URL.createObjectURL(blob) });
     } catch (e) {
-      setFehler(
-        e instanceof Error ? e.message : "Konnte nicht gespeichert werden.",
-      );
+      setFehler(e instanceof Error ? e.message : "Konnte nicht gespeichert werden.");
     } finally {
       setLaedt(false);
     }
   }
 
-  const titelStelle = vorauswahl
+  async function imFreundeSpacePosten() {
+    if (!bild) return;
+    setPostStatus("laedt");
+    setFehler("");
+    try {
+      const base64 = bufferZuBase64(await bild.blob.arrayBuffer());
+      await fotoHochladen(osis, bis, base64);
+      setPostStatus("fertig");
+    } catch (e) {
+      setPostStatus("");
+      setFehler(e instanceof Error ? e.message : "Konnte nicht gepostet werden.");
+    }
+  }
+
+  const stelle = vorauswahl
     ? `${vorauswahl.bookName} ${vorauswahl.kapitel}`
     : `${bookName} ${von}${bis > von ? `–${bis}` : ""}`;
 
   return (
-    <div
-      className={`modal-overlay${schliesst ? " modal-overlay--schliesst" : ""}`}
-      onClick={requestClose}
-    >
-      <div
-        className={`modal-sheet card${schliesst ? " modal-sheet--schliesst" : ""}`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}
-        >
-          <h3 style={{ margin: 0 }}>
-            {vorauswahl ? "✓ Gelesen" : "Gelesen eintragen"}
-          </h3>
-          <button
-            className="icon-btn"
-            onClick={requestClose}
-            aria-label="Schließen"
-          >
+    <div className={`modal-overlay${schliesst ? " modal-overlay--schliesst" : ""}`} onClick={requestClose}>
+      <div className={`modal-sheet card${schliesst ? " modal-sheet--schliesst" : ""}`} onClick={(e) => e.stopPropagation()}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <h3 style={{ margin: 0 }}>{bild ? "Dein Bild" : vorauswahl ? "✓ Gelesen" : "Gelesen eintragen"}</h3>
+          <button className="icon-btn" onClick={requestClose} aria-label="Schließen">
             <Glyph name="close" size={18} />
           </button>
         </div>
 
-        <p
-          style={{ fontWeight: 600, margin: "14px 0 6px", fontSize: "0.92rem" }}
-        >
-          Was hast du gelesen?
-        </p>
-        {vorauswahl ? (
-          <p style={{ margin: 0 }}>{titelStelle}</p>
+        {bild ? (
+          <>
+            <img
+              src={bild.url}
+              alt={`Bild zu ${stelle}`}
+              style={{ display: "block", margin: "14px auto 0", maxHeight: "50vh", maxWidth: "100%", borderRadius: 12 }}
+            />
+            {fehler && <p style={{ color: "var(--fehler-fg)", margin: "8px 0 0" }}>{fehler}</p>}
+            <button
+              className="btn"
+              style={{ width: "100%", marginTop: 14 }}
+              onClick={imFreundeSpacePosten}
+              disabled={postStatus !== ""}
+            >
+              {postStatus === "fertig"
+                ? "✓ Im Freunde-Space gepostet"
+                : postStatus === "laedt"
+                  ? "Postet…"
+                  : "Im Freunde-Space posten"}
+            </button>
+            <button className="btn secondary" style={{ width: "100%", marginTop: 8 }} onClick={requestClose}>
+              Fertig
+            </button>
+          </>
         ) : (
           <>
-            <select
-              value={osis}
-              onChange={(e) => {
-                setOsis(e.target.value);
-                setVon(1);
-                setBis(1);
-              }}
-            >
-              {books.map((b) => (
-                <option key={b.osis} value={b.osis}>
-                  {b.name_de}
-                </option>
-              ))}
-            </select>
-            <div
-              style={{
-                display: "flex",
-                gap: 8,
-                alignItems: "center",
-                marginTop: 8,
-              }}
-            >
-              <select
-                value={von}
-                onChange={(e) => {
-                  const v = Number(e.target.value);
-                  setVon(v);
-                  if (bis < v) setBis(v);
-                }}
-                aria-label="Von Kapitel"
-                style={{ flex: 1, width: "auto" }}
-              >
-                {kapitelListe.map((k) => (
-                  <option key={k} value={k}>
-                    {k}
-                  </option>
-                ))}
-              </select>
-              <span style={{ color: "var(--text-muted)" }}>bis</span>
-              <select
-                value={bis}
-                onChange={(e) => setBis(Number(e.target.value))}
-                aria-label="Bis Kapitel"
-                style={{ flex: 1, width: "auto" }}
-              >
-                {kapitelListe
-                  .filter((k) => k >= von)
-                  .map((k) => (
-                    <option key={k} value={k}>
-                      {k}
+            <p style={{ ...ueberschrift, marginTop: 14 }}>Was hast du gelesen?</p>
+            {vorauswahl ? (
+              <p style={{ margin: 0 }}>{stelle}</p>
+            ) : (
+              <>
+                <select
+                  value={osis}
+                  onChange={(e) => {
+                    setOsis(e.target.value);
+                    setVon(1);
+                    setBis(1);
+                  }}
+                >
+                  {books.map((b) => (
+                    <option key={b.osis} value={b.osis}>
+                      {b.name_de}
                     </option>
                   ))}
-              </select>
+                </select>
+                <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 8 }}>
+                  <select
+                    value={von}
+                    onChange={(e) => {
+                      const v = Number(e.target.value);
+                      setVon(v);
+                      if (bis < v) setBis(v);
+                    }}
+                    aria-label="Von Kapitel"
+                    style={{ flex: 1, width: "auto" }}
+                  >
+                    {kapitelListe.map((k) => (
+                      <option key={k} value={k}>
+                        {k}
+                      </option>
+                    ))}
+                  </select>
+                  <span style={{ color: "var(--text-muted)" }}>bis</span>
+                  <select
+                    value={bis}
+                    onChange={(e) => setBis(Number(e.target.value))}
+                    aria-label="Bis Kapitel"
+                    style={{ flex: 1, width: "auto" }}
+                  >
+                    {kapitelListe
+                      .filter((k) => k >= von)
+                      .map((k) => (
+                        <option key={k} value={k}>
+                          {k}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              </>
+            )}
+
+            {hatFreundeKonto && (
+              <>
+                <p style={ueberschrift}>
+                  Was ist dir aufgefallen? <span style={hinweis}>(sehen deine Freunde, optional)</span>
+                </p>
+                <textarea
+                  value={oeffentlich}
+                  onChange={(e) => setOeffentlich(e.target.value)}
+                  rows={2}
+                  placeholder="Leer lassen, wenn du nichts teilen willst"
+                  style={{ width: "100%", resize: "vertical" }}
+                />
+              </>
+            )}
+
+            <p style={ueberschrift}>
+              Nur für dich <span style={hinweis}>(privat, sieht niemand)</span>
+            </p>
+            <textarea
+              value={privat}
+              onChange={(e) => setPrivat(e.target.value)}
+              rows={2}
+              placeholder="Deine Gedanken zum Text"
+              style={{ width: "100%", resize: "vertical" }}
+            />
+
+            {fehler && <p style={{ color: "var(--fehler-fg)", margin: "8px 0 0" }}>{fehler}</p>}
+
+            <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
+              {vorauswahl && (
+                <button className="btn secondary" style={{ flex: 1 }} onClick={() => speichern(false)} disabled={laedt}>
+                  Überspringen
+                </button>
+              )}
+              <button className="btn" style={{ flex: 1 }} onClick={() => speichern(true)} disabled={laedt || !osis}>
+                {laedt ? "Speichert…" : vorauswahl ? "Speichern" : "Als gelesen eintragen"}
+              </button>
             </div>
           </>
         )}
-
-        {hatFreundeKonto && (
-          <>
-            <p
-              style={{
-                fontWeight: 600,
-                margin: "16px 0 6px",
-                fontSize: "0.92rem",
-              }}
-            >
-              Was ist dir aufgefallen?{" "}
-              <span style={{ fontWeight: 400, color: "var(--text-muted)" }}>
-                (sehen deine Freunde, optional)
-              </span>
-            </p>
-            <textarea
-              value={oeffentlich}
-              onChange={(e) => setOeffentlich(e.target.value)}
-              rows={2}
-              placeholder="Leer lassen, wenn du nichts teilen willst"
-              style={{ width: "100%", resize: "vertical" }}
-            />
-          </>
-        )}
-
-        <p
-          style={{ fontWeight: 600, margin: "16px 0 6px", fontSize: "0.92rem" }}
-        >
-          Nur für dich{" "}
-          <span style={{ fontWeight: 400, color: "var(--text-muted)" }}>
-            (privat, sieht niemand)
-          </span>
-        </p>
-        <textarea
-          value={privat}
-          onChange={(e) => setPrivat(e.target.value)}
-          rows={2}
-          placeholder="Deine Gedanken zum Text"
-          style={{ width: "100%", resize: "vertical" }}
-        />
-
-        {fehler && (
-          <p style={{ color: "var(--fehler-fg)", margin: "8px 0 0" }}>
-            {fehler}
-          </p>
-        )}
-
-        <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
-          {vorauswahl && (
-            <button
-              className="btn secondary"
-              style={{ flex: 1 }}
-              onClick={requestClose}
-            >
-              Überspringen
-            </button>
-          )}
-          <button
-            className="btn"
-            style={{ flex: 1 }}
-            onClick={speichern}
-            disabled={laedt || !osis}
-          >
-            {laedt
-              ? "Speichert…"
-              : vorauswahl
-                ? "Speichern"
-                : "Als gelesen eintragen"}
-          </button>
-        </div>
       </div>
     </div>
   );
