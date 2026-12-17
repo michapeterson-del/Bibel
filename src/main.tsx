@@ -13,13 +13,18 @@ import UpdatePrompt from "./components/UpdatePrompt.tsx";
 // fixed" (z.B. Bottom-Sheet-Modals) sich bezieht - darum rutschen Modals mit
 // Texteingabe hinter die Tastatur und wirken "unsichtbar/verbuggt". --app-vh
 // haelt die tatsaechlich sichtbare Hoehe nach, .modal-overlay nutzt sie statt
-// der vollen (ungeschrumpften) Seitenhoehe.
+// der vollen (ungeschrumpften) Seitenhoehe. Zusaetzlich schiebt iOS den
+// sichtbaren Ausschnitt beim Fokussieren nach oben (offsetTop) - ohne
+// --app-vv-top saesse das Overlay dann teils ueber dem Bildschirmrand und
+// unten schaute die Seite zwischen Fenster und Tastatur durch.
 function aktualisiereSichtbareHoehe() {
-  const hoehe = window.visualViewport?.height ?? window.innerHeight;
-  document.documentElement.style.setProperty("--app-vh", `${hoehe}px`);
+  const vv = window.visualViewport;
+  document.documentElement.style.setProperty("--app-vh", `${vv?.height ?? window.innerHeight}px`);
+  document.documentElement.style.setProperty("--app-vv-top", `${vv?.offsetTop ?? 0}px`);
 }
 aktualisiereSichtbareHoehe();
 window.visualViewport?.addEventListener("resize", aktualisiereSichtbareHoehe);
+window.visualViewport?.addEventListener("scroll", aktualisiereSichtbareHoehe);
 window.addEventListener("resize", aktualisiereSichtbareHoehe);
 
 createRoot(document.getElementById("root")!).render(
