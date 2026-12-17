@@ -6,6 +6,7 @@ import { anzahlGeleseneKapitel, createChat, getGeleseneKapitel, saveChat } from 
 import type { ChatGespraech } from "../types";
 import { useVerseDetail } from "../lib/VerseDetailContext";
 import Glyph from "../components/Glyphs";
+import GelesenEintragenModal from "../components/GelesenEintragenModal";
 
 function greeting(name: string): string {
   const h = new Date().getHours();
@@ -35,17 +36,22 @@ export default function HomeScreen() {
   const [fortschritt, setFortschritt] = useState<{ gelesen: number; gesamt: number } | null>(null);
   const [stilleZeitAnzahl, setStilleZeitAnzahl] = useState(0);
   const [markierungenAnzahl, setMarkierungenAnzahl] = useState(0);
+  const [zeigeEintragen, setZeigeEintragen] = useState(false);
 
-  useEffect(() => {
-    getSettings().then((s) => setName(s.profilName));
-    getDailyVerse().then(setDaily);
+  function fortschrittLaden() {
     getCurrentStreakCount().then(setStreak);
-    listChats().then((chats) => setRecentChats(chats.slice(0, 3)));
     Promise.all([getChapterCountsAllBooks(), getGeleseneKapitel()]).then(([counts, gelesen]) => {
       const gesamt = Object.values(counts).reduce((s, n) => s + n, 0);
       setFortschritt({ gelesen: anzahlGeleseneKapitel(gelesen), gesamt });
     });
     listStilleZeit().then((all) => setStilleZeitAnzahl(all.length));
+  }
+
+  useEffect(() => {
+    getSettings().then((s) => setName(s.profilName));
+    getDailyVerse().then(setDaily);
+    listChats().then((chats) => setRecentChats(chats.slice(0, 3)));
+    fortschrittLaden();
     listLesezeichen().then((all) => setMarkierungenAnzahl(all.filter((i) => i.typ === "markierung").length));
   }, []);
 
@@ -138,6 +144,13 @@ export default function HomeScreen() {
           </div>
           <span style={{ marginLeft: 10, color: "var(--text-muted)" }}>›</span>
         </div>
+      )}
+
+      <button className="btn secondary" style={{ width: "100%", marginTop: 10 }} onClick={() => setZeigeEintragen(true)}>
+        ✓ In der Bibel gelesen? Eintragen
+      </button>
+      {zeigeEintragen && (
+        <GelesenEintragenModal onClose={() => setZeigeEintragen(false)} onGespeichert={fortschrittLaden} />
       )}
 
       {stilleZeitAnzahl > 0 && (
