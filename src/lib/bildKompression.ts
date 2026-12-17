@@ -19,7 +19,7 @@ export async function komprimiereBild(datei: File): Promise<string> {
   return bufferZuBase64(buffer);
 }
 
-function bufferZuBase64(buffer: ArrayBuffer): string {
+export function bufferZuBase64(buffer: ArrayBuffer): string {
   let binaer = "";
   const bytes = new Uint8Array(buffer);
   const chunkGroesse = 0x8000;
