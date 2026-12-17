@@ -101,6 +101,10 @@ function stelleSchemaSicher() {
         );
         ALTER TABLE freunde_nutzer ADD COLUMN IF NOT EXISTS streak_tage INTEGER NOT NULL DEFAULT 0;
         ALTER TABLE freunde_nutzer ADD COLUMN IF NOT EXISTS streak_sichtbar BOOLEAN NOT NULL DEFAULT true;
+        ALTER TABLE freunde_nutzer ADD COLUMN IF NOT EXISTS erinnerung_zeit TEXT;
+        ALTER TABLE freunde_nutzer ADD COLUMN IF NOT EXISTS erinnerung_zeitzone TEXT;
+        ALTER TABLE freunde_nutzer ADD COLUMN IF NOT EXISTS erinnerung_gesendet_datum TEXT;
+        ALTER TABLE freunde_nutzer ADD COLUMN IF NOT EXISTS zuletzt_gelesen_am TIMESTAMPTZ;
         CREATE TABLE IF NOT EXISTS freunde_freundschaften (
           nutzer_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
           freund_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
@@ -1156,6 +1160,88 @@ async function benachrichtigeEinzelnenNutzer(empfaengerId, titel, text, url) {
   );
 }
 
+const ZEIT_MUSTER = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+function istGueltigeZeitzone(tz) {
+  try {
+    new Intl.DateTimeFormat("de-DE", { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Taegliche Lese-Erinnerung: Uhrzeit (HH:MM, lokale Zeit des Nutzers) oder
+ * null zum Abschalten. Liegt die Uhrzeit heute schon hinter uns, gilt der
+ * heutige Tag als erledigt - sonst kaeme die Erinnerung direkt beim
+ * Einschalten. */
+async function erinnerungSetzen(req, res, origin) {
+  let eingang;
+  try {
+    eingang = await leseJson(req);
+  } catch {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("Ungueltiges JSON");
+    return;
+  }
+  const nutzerId = String(eingang?.nutzerId ?? "").trim();
+  const zeit = eingang?.zeit === null ? null : String(eingang?.zeit ?? "").trim();
+  const zeitzone = String(eingang?.zeitzone ?? "").trim();
+  if (!nutzerId || (zeit !== null && !ZEIT_MUSTER.test(zeit)) || (zeit !== null && !istGueltigeZeitzone(zeitzone))) {
+    res.writeHead(400, corsHeaders(origin));
+    res.end("nutzerId, zeit (HH:MM oder null) und eine gueltige zeitzone sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  if (!(await pruefeNutzerExistiert(nutzerId))) {
+    res.writeHead(404, corsHeaders(origin));
+    res.end("Unbekannter Nutzer");
+    return;
+  }
+  if (zeit === null) {
+    await pool.query("UPDATE freunde_nutzer SET erinnerung_zeit = NULL WHERE id = $1", [nutzerId]);
+  } else {
+    await pool.query(
+      `UPDATE freunde_nutzer SET erinnerung_zeit = $2, erinnerung_zeitzone = $3,
+         erinnerung_gesendet_datum = CASE
+           WHEN to_char(now() AT TIME ZONE $3, 'HH24:MI') >= $2 THEN to_char(now() AT TIME ZONE $3, 'YYYY-MM-DD')
+           ELSE NULL END
+       WHERE id = $1`,
+      [nutzerId, zeit, zeitzone]
+    );
+  }
+  sendeJson(res, 200, corsHeaders(origin), { ok: true });
+}
+
+/** Laeuft jede Minute: wer seine Erinnerungszeit erreicht hat, heute noch
+ * keine Erinnerung bekam und heute noch kein Kapitel abgehakt hat, bekommt
+ * einen Push. Der Tag wird vor dem Senden markiert, damit es nie doppelt
+ * kommt. */
+async function erinnerungenPruefen() {
+  if (!pool || !pushAktiv) return;
+  await stelleSchemaSicher();
+  const r = await pool.query(
+    `UPDATE freunde_nutzer SET erinnerung_gesendet_datum = to_char(now() AT TIME ZONE erinnerung_zeitzone, 'YYYY-MM-DD')
+     WHERE erinnerung_zeit IS NOT NULL
+       AND to_char(now() AT TIME ZONE erinnerung_zeitzone, 'HH24:MI') >= erinnerung_zeit
+       AND erinnerung_gesendet_datum IS DISTINCT FROM to_char(now() AT TIME ZONE erinnerung_zeitzone, 'YYYY-MM-DD')
+       AND (zuletzt_gelesen_am IS NULL
+            OR to_char(zuletzt_gelesen_am AT TIME ZONE erinnerung_zeitzone, 'YYYY-MM-DD')
+               < to_char(now() AT TIME ZONE erinnerung_zeitzone, 'YYYY-MM-DD'))
+     RETURNING id, streak_tage`
+  );
+  for (const row of r.rows) {
+    const serie = Number(row.streak_tage);
+    const text =
+      serie > 0
+        ? `Heute noch nicht gelesen – deine Serie: ${serie} ${serie === 1 ? "Tag" : "Tage"}. Bleib dran!`
+        : "Heute noch nicht gelesen – nimm dir ein paar Minuten für Gottes Wort.";
+    benachrichtigeEinzelnenNutzer(row.id, "Zeit für deine Bibel", text, "/#/lesen").catch((err) =>
+      console.error("Erinnerung fehlgeschlagen:", err)
+    );
+  }
+}
+
 async function vapidPublicKeyAbrufen(res, origin) {
   sendeJson(res, 200, corsHeaders(origin), { key: VAPID_OEFFENTLICH, aktiv: pushAktiv });
 }
@@ -1245,6 +1331,7 @@ async function kapitelGelesenSetzen(req, res, origin) {
        ON CONFLICT (nutzer_id, osis, kapitel) DO UPDATE SET foto_id = EXCLUDED.foto_id`,
       [nutzerId, osis, kapitel, fotoId]
     );
+    await pool.query("UPDATE freunde_nutzer SET zuletzt_gelesen_am = now() WHERE id = $1", [nutzerId]);
   } else {
     await pool.query("DELETE FROM freunde_gelesen WHERE nutzer_id = $1 AND osis = $2 AND kapitel = $3", [nutzerId, osis, kapitel]);
   }
@@ -1318,6 +1405,7 @@ async function freundeRouten(req, res, origin, pathname, query) {
   if (unterpfad === "/foto-loeschen" && req.method === "POST") return fotoLoeschen(req, res, origin);
   if (unterpfad === "/vapid-public-key" && req.method === "GET") return vapidPublicKeyAbrufen(res, origin);
   if (unterpfad === "/push-abo" && req.method === "POST") return pushAboSpeichern(req, res, origin);
+  if (unterpfad === "/erinnerung" && req.method === "POST") return erinnerungSetzen(req, res, origin);
   if (unterpfad === "/suche" && req.method === "GET") return freundeSuchen(res, origin, query);
   if (unterpfad === "/anfrage" && req.method === "POST") return anfrageSenden(req, res, origin);
   if (unterpfad === "/anfragen" && req.method === "GET") return anfrageListe(res, origin, query);
@@ -1581,6 +1669,12 @@ const server = http.createServer(async (req, res) => {
     }
   }
 });
+
+if (pool && pushAktiv) {
+  setInterval(() => {
+    erinnerungenPruefen().catch((err) => console.error("Erinnerungs-Pruefung fehlgeschlagen:", err));
+  }, 60_000);
+}
 
 server.listen(PORT, () => {
   console.log(`Amibel-Server laeuft auf Port ${PORT}`);

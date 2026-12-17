@@ -6,7 +6,7 @@ import { decryptSecret, encryptSecret, maskSecret } from "../lib/crypto";
 import { clearAllChats, clearFeedback, getCurrentStreakCount, kvGet, kvSet, listFeedback, resetStreak } from "../lib/db/userDb";
 import { testConnection } from "../lib/ai/provider";
 import { listVoices, type ElevenLabsVoice } from "../lib/tts/elevenlabs";
-import { streakMelden } from "../lib/db/freundeApi";
+import { benachrichtigungenAktivieren, erinnerungSetzen, streakMelden } from "../lib/db/freundeApi";
 import { useConfirm } from "../lib/ConfirmContext";
 import Glyph from "../components/Glyphs";
 
@@ -43,6 +43,44 @@ export default function SettingsScreen() {
   const { settings, update } = useSettings();
   const navigate = useFlipNavigate();
   const confirm = useConfirm();
+  const [erinnerungMsg, setErinnerungMsg] = useState("");
+  const [erinnerungLaedt, setErinnerungLaedt] = useState(false);
+
+  async function leseErinnerungUmschalten(an: boolean) {
+    if (!settings) return;
+    setErinnerungLaedt(true);
+    setErinnerungMsg("");
+    try {
+      if (an) {
+        if (!(await benachrichtigungenAktivieren())) {
+          setErinnerungMsg("Benachrichtigungen wurden nicht erlaubt – bitte in den Geräte-Einstellungen freigeben.");
+          return;
+        }
+        await erinnerungSetzen(settings.tagesErinnerungZeit);
+        await update({ tagesErinnerungAn: true });
+        setErinnerungMsg(`Aktiv: täglich um ${settings.tagesErinnerungZeit} Uhr, wenn du bis dahin noch nicht gelesen hast.`);
+      } else {
+        // Ohne Freunde-Konto gibt es serverseitig nichts abzuschalten
+        await erinnerungSetzen(null).catch(() => {});
+        await update({ tagesErinnerungAn: false });
+      }
+    } catch (e) {
+      setErinnerungMsg(e instanceof Error ? e.message : "Hat nicht geklappt.");
+    } finally {
+      setErinnerungLaedt(false);
+    }
+  }
+
+  async function leseErinnerungZeit(zeit: string) {
+    await update({ tagesErinnerungZeit: zeit });
+    if (!zeit) return;
+    try {
+      await erinnerungSetzen(zeit);
+      setErinnerungMsg(`Aktiv: täglich um ${zeit} Uhr, wenn du bis dahin noch nicht gelesen hast.`);
+    } catch (e) {
+      setErinnerungMsg(e instanceof Error ? e.message : "Hat nicht geklappt.");
+    }
+  }
   const [apiKeyInput, setApiKeyInput] = useState("");
   const [savedKeyMasked, setSavedKeyMasked] = useState("");
   const [testMsg, setTestMsg] = useState("");
@@ -344,14 +382,23 @@ export default function SettingsScreen() {
             }}
           />
         </Row>
-        <Row label="Tageserinnerung">
-          <input type="checkbox" checked={settings.tagesErinnerungAn} onChange={(e) => update({ tagesErinnerungAn: e.target.checked })} />
+        <Row label="Lese-Erinnerung">
+          <input
+            type="checkbox"
+            checked={settings.tagesErinnerungAn}
+            disabled={erinnerungLaedt}
+            onChange={(e) => leseErinnerungUmschalten(e.target.checked)}
+          />
         </Row>
         {settings.tagesErinnerungAn && (
           <Row label="Uhrzeit">
-            <input type="time" value={settings.tagesErinnerungZeit} onChange={(e) => update({ tagesErinnerungZeit: e.target.value })} />
+            <input type="time" value={settings.tagesErinnerungZeit} onChange={(e) => leseErinnerungZeit(e.target.value)} />
           </Row>
         )}
+        <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", margin: "4px 0 0" }}>
+          {erinnerungMsg ||
+            "Push-Nachricht zu deiner Uhrzeit – aber nur, wenn du an dem Tag noch nichts abgehakt hast. Braucht ein Freunde-Konto."}
+        </p>
         <Row label="Lern-Erinnerung">
           <input type="checkbox" checked={settings.lernErinnerungAn} onChange={(e) => update({ lernErinnerungAn: e.target.checked })} />
         </Row>

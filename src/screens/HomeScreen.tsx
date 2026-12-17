@@ -7,6 +7,9 @@ import type { ChatGespraech } from "../types";
 import { useVerseDetail } from "../lib/VerseDetailContext";
 import Glyph from "../components/Glyphs";
 import GelesenEintragenModal from "../components/GelesenEintragenModal";
+import { getPlanStand, portionText, type PlanStand } from "../lib/lesePlaene";
+import { getAllBooks } from "../lib/db/bibleDb";
+import { abzeichenInitialisieren } from "../lib/abzeichen";
 
 function greeting(name: string): string {
   const h = new Date().getHours();
@@ -22,6 +25,7 @@ const TILES = [
   { to: "/lesen", titel: "Bibel lesen", sub: "Weiterlesen" },
   { to: "/suche", titel: "Eine Stelle finden", sub: "Volltextsuche" },
   { to: "/spiele", titel: "BibelSpiele", sub: "Quiz, Tabu, Spion" },
+  { to: "/leseplan", titel: "Lesepläne", sub: "Mit Hintergrundinfos" },
   { to: "/lernen", titel: "Bibelverse lernen", sub: "Merkverse üben" },
   { to: "/erforschen", titel: "Erforschen", sub: "Themen-Aufsätze" },
 ];
@@ -37,6 +41,8 @@ export default function HomeScreen() {
   const [stilleZeitAnzahl, setStilleZeitAnzahl] = useState(0);
   const [markierungenAnzahl, setMarkierungenAnzahl] = useState(0);
   const [zeigeEintragen, setZeigeEintragen] = useState(false);
+  const [planStand, setPlanStand] = useState<PlanStand | null>(null);
+  const [buchNamen, setBuchNamen] = useState<Record<string, string>>({});
 
   function fortschrittLaden() {
     getCurrentStreakCount().then(setStreak);
@@ -45,6 +51,7 @@ export default function HomeScreen() {
       setFortschritt({ gelesen: anzahlGeleseneKapitel(gelesen), gesamt });
     });
     listStilleZeit().then((all) => setStilleZeitAnzahl(all.length));
+    getPlanStand().then(setPlanStand);
   }
 
   useEffect(() => {
@@ -52,6 +59,8 @@ export default function HomeScreen() {
     getDailyVerse().then(setDaily);
     listChats().then((chats) => setRecentChats(chats.slice(0, 3)));
     fortschrittLaden();
+    abzeichenInitialisieren();
+    getAllBooks().then((b) => setBuchNamen(Object.fromEntries(b.map((x) => [x.osis, x.name_de]))));
     listLesezeichen().then((all) => setMarkierungenAnzahl(all.filter((i) => i.typ === "markierung").length));
   }, []);
 
@@ -109,7 +118,31 @@ export default function HomeScreen() {
         </div>
       )}
 
-      <div className="card" style={{ marginTop: 16, display: "flex", alignItems: "center", gap: 10 }}>
+      {planStand && (
+        <div
+          className="card tappable"
+          style={{ marginTop: 16, cursor: "pointer", display: "flex", alignItems: "center", gap: 10 }}
+          onClick={() => navigate("/leseplan")}
+        >
+          <span style={{ color: "var(--gold)", display: "inline-flex" }}>
+            <Glyph name="book" size={20} />
+          </span>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--text-muted)" }}>
+              {planStand.plan.titel}
+              {!planStand.fertig && ` · Tag ${planStand.aktuellerTag + 1}/${planStand.tage.length}`}
+            </p>
+            <p style={{ margin: "2px 0 0", fontWeight: 600 }}>
+              {planStand.fertig
+                ? "Plan geschafft!"
+                : `Heute: ${portionText(planStand.tage[planStand.aktuellerTag], (o) => buchNamen[o] ?? o)}`}
+            </p>
+          </div>
+          <span style={{ color: "var(--text-muted)" }}>›</span>
+        </div>
+      )}
+
+      <div className="card" style={{ marginTop: planStand ? 10 : 16, display: "flex", alignItems: "center", gap: 10 }}>
         <span style={{ color: "var(--gold)", display: "inline-flex" }}>
           <Glyph name="flame" size={20} />
         </span>
@@ -146,6 +179,11 @@ export default function HomeScreen() {
         </div>
       )}
 
+      <div className="chip-row" style={{ marginTop: 10 }}>
+        <button className="chip" onClick={() => navigate("/landkarte")}>Landkarte</button>
+        <button className="chip" onClick={() => navigate("/abzeichen")}>Abzeichen</button>
+        <button className="chip" onClick={() => navigate("/rueckblick")}>Jahresrückblick</button>
+      </div>
       <button className="btn secondary" style={{ width: "100%", marginTop: 10 }} onClick={() => setZeigeEintragen(true)}>
         ✓ In der Bibel gelesen? Eintragen
       </button>
