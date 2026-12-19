@@ -84,7 +84,7 @@ export default function GelesenEintragenModal({
   const bookName = vorauswahl?.bookName ?? books.find((b) => b.osis === osis)?.name_de ?? "";
   const kapitelListe = Array.from({ length: kapitelAnzahl }, (_, i) => i + 1);
 
-  async function speichern(mitNotizen: boolean) {
+  async function speichern() {
     if (!osis) return;
     setLaedt(true);
     setFehler("");
@@ -101,7 +101,7 @@ export default function GelesenEintragenModal({
         const einstellungen = await getSettings();
         await saveLeseFortschritt({ osis, kapitel: bis, vers: 1, uebersetzung: einstellungen.standardUebersetzung });
       }
-      if (mitNotizen && privat.trim()) {
+      if (privat.trim()) {
         await saveStilleZeit({
           osis,
           bookName,
@@ -116,7 +116,7 @@ export default function GelesenEintragenModal({
           handeln: "",
         });
       }
-      if (mitNotizen && oeffentlich.trim()) await notizTeilen(osis, von, oeffentlich.trim());
+      if (oeffentlich.trim()) await notizTeilen(osis, von, oeffentlich.trim());
       onGespeichert?.();
       if (hatFreundeKonto) {
         Promise.all([getCurrentStreakCount(), getSettings()])
@@ -297,12 +297,7 @@ export default function GelesenEintragenModal({
             {fehler && <p style={{ color: "var(--fehler-fg)", margin: "8px 0 0" }}>{fehler}</p>}
 
             <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
-              {vorauswahl && (
-                <button className="btn secondary" style={{ flex: 1 }} onClick={() => speichern(false)} disabled={laedt}>
-                  Überspringen
-                </button>
-              )}
-              <button className="btn" style={{ flex: 1 }} onClick={() => speichern(true)} disabled={laedt || !osis}>
+              <button className="btn" style={{ flex: 1 }} onClick={speichern} disabled={laedt || !osis}>
                 {laedt ? "Speichert…" : vorauswahl ? "Speichern" : "Als gelesen eintragen"}
               </button>
             </div>
