@@ -755,8 +755,10 @@ input[type="text"], input[type="search"], input[type="password"], input[type="nu
 .modal-overlay {
   position: fixed;
   inset: 0;
+  top: var(--app-vv-top, 0px);
   bottom: auto;
   height: var(--app-vh, 100dvh);
+  overscroll-behavior: contain;
   background: rgba(0, 0, 0, 0.4);
   display: flex;
   align-items: flex-end;
@@ -772,7 +774,10 @@ input[type="text"], input[type="search"], input[type="password"], input[type="nu
 .modal-sheet {
   width: 100%;
   max-width: 640px;
-  max-height: 85vh;
+  /* An der sichtbaren Hoehe ausrichten - 85vh waere bei offener Tastatur auf
+     iOS hoeher als der Platz darueber */
+  max-height: calc(var(--app-vh, 100dvh) * 0.92);
+  overscroll-behavior: contain;
   overflow-y: auto;
   background: var(--glass-bg);
   backdrop-filter: var(--glass-blur);
