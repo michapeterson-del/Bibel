@@ -27,6 +27,8 @@ export default function ExploreScreen() {
   const [stichwort, setStichwort] = useState("");
   const [stil, setStil] = useState<"text" | "stichworte">("text");
   const versAusReaderVerarbeitet = useRef(false);
+  // Gewaehltes Thema/Vers - geschrieben wird erst nach "Los", nie automatisch
+  const [vorauswahl, setVorauswahl] = useState<{ thema: string; topicId?: number; verseOverride?: VerseRow[] } | null>(null);
 
   useEffect(() => {
     getTopics().then(setTopics);
@@ -35,8 +37,8 @@ export default function ExploreScreen() {
   }, []);
 
   // Kommt man mit einem konkreten Vers aus dem Lese-Bildschirm hierher
-  // (VerseDetailModal -> "Erforschen"), direkt einen Aufsatz zu genau
-  // diesem Vers schreiben, statt per Stichwortsuche passende Verse zu suchen.
+  // (VerseDetailModal -> "Erforschen"), wird der Vers als Thema vorgemerkt -
+  // der Aufsatz nutzt dann genau diesen Vers statt einer Stichwortsuche.
   useEffect(() => {
     if (versAusReaderVerarbeitet.current || !settings) return;
     const osis = searchParams.get("osis");
@@ -61,7 +63,8 @@ export default function ExploreScreen() {
         erster.verse === letzter.verse
           ? `${erster.bookName} ${erster.chapter},${erster.verse}`
           : `${erster.bookName} ${erster.chapter},${erster.verse}-${letzter.verse}`;
-      erstelleAufsatz(thema, { verseOverride: verse });
+      setCustomThema(thema);
+      setVorauswahl({ thema, verseOverride: verse });
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, settings]);
@@ -136,6 +139,15 @@ export default function ExploreScreen() {
     }
   }
 
+  function los() {
+    const thema = customThema.trim();
+    if (vorauswahl && vorauswahl.thema === thema) {
+      erstelleAufsatz(thema, { topicId: vorauswahl.topicId, verseOverride: vorauswahl.verseOverride });
+    } else {
+      erstelleAufsatz(thema);
+    }
+  }
+
   async function share() {
     if (!essay) return;
     const text = `${essay.thema}\n\n${essay.text}`;
@@ -152,7 +164,7 @@ export default function ExploreScreen() {
         <h1 style={{ fontSize: "1.3rem" }}>Erforschen</h1>
       </div>
 
-      <p style={{ color: "var(--text-muted)" }}>Wähle ein Thema oder gib ein eigenes ein – Amibel schreibt dir dazu einen Aufsatz mit Bibelzitaten.</p>
+      <p style={{ color: "var(--text-muted)" }}>Wähle ein Thema oder gib ein eigenes ein und tippe auf „Los“ – Amibel schreibt dir dazu einen Aufsatz mit Bibelzitaten.</p>
 
       <div className="chip-row" style={{ marginBottom: 10 }}>
         <button className={`chip ${stil === "text" ? "active" : ""}`} onClick={() => stilWaehlen("text")}>
@@ -165,7 +177,15 @@ export default function ExploreScreen() {
 
       <div className="chip-row" style={{ marginBottom: 14 }}>
         {topics.map((t) => (
-          <button key={t.id} className="chip" onClick={() => erstelleAufsatz(t.name, { topicId: t.id })} disabled={busy}>
+          <button
+            key={t.id}
+            className={`chip ${vorauswahl?.topicId === t.id ? "active" : ""}`}
+            onClick={() => {
+              setCustomThema(t.name);
+              setVorauswahl({ thema: t.name, topicId: t.id });
+            }}
+            disabled={busy}
+          >
             {t.name}
           </button>
         ))}
@@ -176,9 +196,12 @@ export default function ExploreScreen() {
           type="text"
           placeholder="Eigenes Thema…"
           value={customThema}
-          onChange={(e) => setCustomThema(e.target.value)}
+          onChange={(e) => {
+            setCustomThema(e.target.value);
+            if (vorauswahl && e.target.value.trim() !== vorauswahl.thema) setVorauswahl(null);
+          }}
         />
-        <button className="btn" disabled={busy || !customThema.trim()} onClick={() => erstelleAufsatz(customThema.trim())}>
+        <button className="btn" disabled={busy || !customThema.trim()} onClick={los}>
           Los
         </button>
       </div>
