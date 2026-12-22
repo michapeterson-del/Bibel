@@ -201,6 +201,44 @@ function stelleSchemaSicher() {
         );
         ALTER TABLE freunde_lesegruppen ADD COLUMN IF NOT EXISTS plan_id TEXT;
         ALTER TABLE freunde_lesegruppen ADD COLUMN IF NOT EXISTS plan_start TEXT;
+        ALTER TABLE freunde_lesegruppen ADD COLUMN IF NOT EXISTS vers_osis TEXT;
+        ALTER TABLE freunde_lesegruppen ADD COLUMN IF NOT EXISTS vers_kapitel INTEGER;
+        ALTER TABLE freunde_lesegruppen ADD COLUMN IF NOT EXISTS vers_von INTEGER;
+        ALTER TABLE freunde_lesegruppen ADD COLUMN IF NOT EXISTS vers_bis INTEGER;
+        ALTER TABLE freunde_lesegruppen ADD COLUMN IF NOT EXISTS vers_seit TEXT;
+        CREATE TABLE IF NOT EXISTS freunde_gruppen_gebete (
+          id UUID PRIMARY KEY,
+          gruppe_id UUID NOT NULL REFERENCES freunde_lesegruppen(id) ON DELETE CASCADE,
+          von_nutzer_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
+          text TEXT NOT NULL,
+          erstellt_am TIMESTAMPTZ NOT NULL DEFAULT now(),
+          erhoert_am TIMESTAMPTZ
+        );
+        CREATE TABLE IF NOT EXISTS freunde_gruppen_beter (
+          gebet_id UUID NOT NULL REFERENCES freunde_gruppen_gebete(id) ON DELETE CASCADE,
+          nutzer_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
+          PRIMARY KEY (gebet_id, nutzer_id)
+        );
+        CREATE TABLE IF NOT EXISTS freunde_gruppen_fragen (
+          id UUID PRIMARY KEY,
+          gruppe_id UUID NOT NULL REFERENCES freunde_lesegruppen(id) ON DELETE CASCADE,
+          von_nutzer_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
+          text TEXT NOT NULL,
+          erstellt_am TIMESTAMPTZ NOT NULL DEFAULT now()
+        );
+        CREATE TABLE IF NOT EXISTS freunde_gruppen_antworten (
+          id UUID PRIMARY KEY,
+          frage_id UUID NOT NULL REFERENCES freunde_gruppen_fragen(id) ON DELETE CASCADE,
+          von_nutzer_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
+          text TEXT NOT NULL,
+          erstellt_am TIMESTAMPTZ NOT NULL DEFAULT now()
+        );
+        CREATE TABLE IF NOT EXISTS freunde_gruppen_vers_gelernt (
+          gruppe_id UUID NOT NULL REFERENCES freunde_lesegruppen(id) ON DELETE CASCADE,
+          nutzer_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
+          seit TEXT NOT NULL,
+          PRIMARY KEY (gruppe_id, nutzer_id, seit)
+        );
         CREATE TABLE IF NOT EXISTS freunde_lesetage (
           nutzer_id UUID NOT NULL REFERENCES freunde_nutzer(id) ON DELETE CASCADE,
           datum TEXT NOT NULL,
@@ -1390,6 +1428,293 @@ async function wochenRangliste(res, origin, query) {
   sendeJson(res, 200, corsHeadersFreunde(origin), { rangliste: r.rows });
 }
 
+// ---------- Lesegruppe: Gebetsanliegen, Fragen, Vers der Woche ----------
+
+async function gruppeAndereBenachrichtigen(gruppeId, nutzerId, titelFn, text) {
+  const r = await pool.query(
+    `SELECT g.name AS gruppe, n.name AS von FROM freunde_lesegruppen g, freunde_nutzer n WHERE g.id = $1 AND n.id = $2`,
+    [gruppeId, nutzerId]
+  );
+  const { gruppe, von } = r.rows[0] ?? {};
+  const andere = await pool.query("SELECT nutzer_id FROM freunde_lesegruppen_mitglieder WHERE gruppe_id = $1 AND nutzer_id <> $2", [
+    gruppeId,
+    nutzerId,
+  ]);
+  for (const row of andere.rows) {
+    benachrichtigeEinzelnenNutzer(row.nutzer_id, titelFn(von ?? "Jemand", gruppe ?? "deiner Gruppe"), text, `/#/freunde/gruppen/${gruppeId}`).catch(
+      (err) => console.error("Benachrichtigung fehlgeschlagen:", err)
+    );
+  }
+}
+
+/** Liest JSON und prueft Gruppenmitgliedschaft - liefert eingang oder null (Antwort schon gesendet). */
+async function gruppenAnfrage(req, res, origin, gruppeIdAus) {
+  let eingang;
+  try {
+    eingang = await leseJson(req);
+  } catch {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("Ungueltiges JSON");
+    return null;
+  }
+  await stelleSchemaSicher();
+  const nutzerId = String(eingang?.nutzerId ?? "").trim();
+  const gruppeId = await gruppeIdAus(eingang);
+  if (!nutzerId || !gruppeId || !(await pruefeGruppenMitgliedschaft(nutzerId, gruppeId))) {
+    res.writeHead(403, corsHeadersFreunde(origin));
+    res.end("Kein Mitglied dieser Gruppe");
+    return null;
+  }
+  return { eingang, nutzerId, gruppeId };
+}
+
+function textOk(text, max = 500) {
+  return typeof text === "string" && text.trim().length > 0 && text.trim().length <= max;
+}
+
+async function gruppeExtras(res, origin, query) {
+  const nutzerId = query.get("nutzerId");
+  const gruppeId = query.get("gruppeId");
+  if (!nutzerId || !gruppeId) {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("nutzerId und gruppeId sind erforderlich");
+    return;
+  }
+  await stelleSchemaSicher();
+  if (!(await pruefeGruppenMitgliedschaft(nutzerId, gruppeId))) {
+    res.writeHead(403, corsHeadersFreunde(origin));
+    res.end("Kein Mitglied dieser Gruppe");
+    return;
+  }
+  const [gebete, fragen, antworten, gruppe] = await Promise.all([
+    pool.query(
+      `SELECT g.id, g.von_nutzer_id AS von_id, n.name AS von_name, g.text, g.erstellt_am, g.erhoert_am,
+         (SELECT COUNT(*)::int FROM freunde_gruppen_beter b WHERE b.gebet_id = g.id) AS beter_anzahl,
+         EXISTS (SELECT 1 FROM freunde_gruppen_beter b WHERE b.gebet_id = g.id AND b.nutzer_id = $2) AS ich_bete
+       FROM freunde_gruppen_gebete g JOIN freunde_nutzer n ON n.id = g.von_nutzer_id
+       WHERE g.gruppe_id = $1 ORDER BY g.erhoert_am IS NOT NULL, g.erstellt_am DESC LIMIT 50`,
+      [gruppeId, nutzerId]
+    ),
+    pool.query(
+      `SELECT f.id, f.von_nutzer_id AS von_id, n.name AS von_name, f.text, f.erstellt_am
+       FROM freunde_gruppen_fragen f JOIN freunde_nutzer n ON n.id = f.von_nutzer_id
+       WHERE f.gruppe_id = $1 ORDER BY f.erstellt_am DESC LIMIT 30`,
+      [gruppeId]
+    ),
+    pool.query(
+      `SELECT a.id, a.frage_id, a.von_nutzer_id AS von_id, n.name AS von_name, a.text, a.erstellt_am
+       FROM freunde_gruppen_antworten a JOIN freunde_nutzer n ON n.id = a.von_nutzer_id
+       JOIN freunde_gruppen_fragen f ON f.id = a.frage_id
+       WHERE f.gruppe_id = $1 ORDER BY a.erstellt_am`,
+      [gruppeId]
+    ),
+    pool.query("SELECT vers_osis, vers_kapitel, vers_von, vers_bis, vers_seit FROM freunde_lesegruppen WHERE id = $1", [gruppeId]),
+  ]);
+  const v = gruppe.rows[0];
+  let vers = null;
+  if (v?.vers_osis) {
+    const gelernt = await pool.query("SELECT nutzer_id FROM freunde_gruppen_vers_gelernt WHERE gruppe_id = $1 AND seit = $2", [
+      gruppeId,
+      v.vers_seit,
+    ]);
+    vers = {
+      osis: v.vers_osis,
+      kapitel: v.vers_kapitel,
+      von: v.vers_von,
+      bis: v.vers_bis,
+      seit: v.vers_seit,
+      gelernt: gelernt.rows.map((r) => r.nutzer_id),
+    };
+  }
+  sendeJson(res, 200, corsHeadersFreunde(origin), {
+    gebete: gebete.rows,
+    fragen: fragen.rows.map((f) => ({
+      ...f,
+      antworten: antworten.rows.filter((a) => a.frage_id === f.id).map(({ frage_id: _, ...a }) => a),
+    })),
+    vers,
+  });
+}
+
+async function gruppeGebetErstellen(req, res, origin) {
+  const a = await gruppenAnfrage(req, res, origin, (e) => String(e?.gruppeId ?? "").trim());
+  if (!a) return;
+  if (!textOk(a.eingang?.text)) {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("text (max. 500 Zeichen) ist erforderlich");
+    return;
+  }
+  const id = randomUUID();
+  const text = a.eingang.text.trim();
+  await pool.query("INSERT INTO freunde_gruppen_gebete (id, gruppe_id, von_nutzer_id, text) VALUES ($1, $2, $3, $4)", [
+    id,
+    a.gruppeId,
+    a.nutzerId,
+    text,
+  ]);
+  gruppeAndereBenachrichtigen(a.gruppeId, a.nutzerId, (von) => `${von} bittet um Gebet`, text.length > 80 ? `${text.slice(0, 80)}…` : text);
+  sendeJson(res, 200, corsHeadersFreunde(origin), { id });
+}
+
+async function gebetGruppe(gebetId) {
+  const r = await pool.query("SELECT gruppe_id, von_nutzer_id FROM freunde_gruppen_gebete WHERE id = $1", [gebetId]);
+  return r.rows[0] ?? null;
+}
+
+async function gruppeGebetBeten(req, res, origin) {
+  let gebet = null;
+  const a = await gruppenAnfrage(req, res, origin, async (e) => {
+    gebet = await gebetGruppe(String(e?.gebetId ?? ""));
+    return gebet?.gruppe_id ?? null;
+  });
+  if (!a) return;
+  const gebetId = String(a.eingang.gebetId);
+  if (a.eingang?.an === false) {
+    await pool.query("DELETE FROM freunde_gruppen_beter WHERE gebet_id = $1 AND nutzer_id = $2", [gebetId, a.nutzerId]);
+  } else {
+    const r = await pool.query("INSERT INTO freunde_gruppen_beter (gebet_id, nutzer_id) VALUES ($1, $2) ON CONFLICT DO NOTHING", [
+      gebetId,
+      a.nutzerId,
+    ]);
+    if (r.rowCount > 0 && gebet.von_nutzer_id !== a.nutzerId) {
+      const n = await pool.query("SELECT name FROM freunde_nutzer WHERE id = $1", [a.nutzerId]);
+      benachrichtigeEinzelnenNutzer(gebet.von_nutzer_id, `${n.rows[0]?.name ?? "Jemand"} betet für dich`, "Für dein Anliegen in der Lesegruppe.", `/#/freunde/gruppen/${a.gruppeId}`).catch(
+        (err) => console.error("Benachrichtigung fehlgeschlagen:", err)
+      );
+    }
+  }
+  sendeJson(res, 200, corsHeadersFreunde(origin), { ok: true });
+}
+
+async function gruppeGebetErhoert(req, res, origin) {
+  let gebet = null;
+  const a = await gruppenAnfrage(req, res, origin, async (e) => {
+    gebet = await gebetGruppe(String(e?.gebetId ?? ""));
+    return gebet?.gruppe_id ?? null;
+  });
+  if (!a) return;
+  if (gebet.von_nutzer_id !== a.nutzerId) {
+    res.writeHead(403, corsHeadersFreunde(origin));
+    res.end("Nur wer das Anliegen geteilt hat, kann es als erhört markieren");
+    return;
+  }
+  await pool.query("UPDATE freunde_gruppen_gebete SET erhoert_am = CASE WHEN erhoert_am IS NULL THEN now() ELSE NULL END WHERE id = $1", [
+    String(a.eingang.gebetId),
+  ]);
+  sendeJson(res, 200, corsHeadersFreunde(origin), { ok: true });
+}
+
+async function gruppeFrageErstellen(req, res, origin) {
+  const a = await gruppenAnfrage(req, res, origin, (e) => String(e?.gruppeId ?? "").trim());
+  if (!a) return;
+  if (!textOk(a.eingang?.text)) {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("text (max. 500 Zeichen) ist erforderlich");
+    return;
+  }
+  const id = randomUUID();
+  const text = a.eingang.text.trim();
+  await pool.query("INSERT INTO freunde_gruppen_fragen (id, gruppe_id, von_nutzer_id, text) VALUES ($1, $2, $3, $4)", [
+    id,
+    a.gruppeId,
+    a.nutzerId,
+    text,
+  ]);
+  gruppeAndereBenachrichtigen(a.gruppeId, a.nutzerId, (von, gruppe) => `${von} fragt in „${gruppe}“`, text.length > 80 ? `${text.slice(0, 80)}…` : text);
+  sendeJson(res, 200, corsHeadersFreunde(origin), { id });
+}
+
+async function gruppeAntworten(req, res, origin) {
+  let frage = null;
+  const a = await gruppenAnfrage(req, res, origin, async (e) => {
+    const r = await pool.query("SELECT gruppe_id, von_nutzer_id FROM freunde_gruppen_fragen WHERE id = $1", [String(e?.frageId ?? "")]);
+    frage = r.rows[0] ?? null;
+    return frage?.gruppe_id ?? null;
+  });
+  if (!a) return;
+  if (!textOk(a.eingang?.text)) {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("text (max. 500 Zeichen) ist erforderlich");
+    return;
+  }
+  const id = randomUUID();
+  const text = a.eingang.text.trim();
+  await pool.query("INSERT INTO freunde_gruppen_antworten (id, frage_id, von_nutzer_id, text) VALUES ($1, $2, $3, $4)", [
+    id,
+    String(a.eingang.frageId),
+    a.nutzerId,
+    text,
+  ]);
+  if (frage.von_nutzer_id !== a.nutzerId) {
+    const n = await pool.query("SELECT name FROM freunde_nutzer WHERE id = $1", [a.nutzerId]);
+    benachrichtigeEinzelnenNutzer(frage.von_nutzer_id, `${n.rows[0]?.name ?? "Jemand"} hat geantwortet`, text.length > 80 ? `${text.slice(0, 80)}…` : text, `/#/freunde/gruppen/${a.gruppeId}`).catch(
+      (err) => console.error("Benachrichtigung fehlgeschlagen:", err)
+    );
+  }
+  sendeJson(res, 200, corsHeadersFreunde(origin), { id });
+}
+
+async function gruppeEintragLoeschen(req, res, origin) {
+  let besitzer = null;
+  let tabelle = null;
+  const a = await gruppenAnfrage(req, res, origin, async (e) => {
+    tabelle = e?.typ === "gebet" ? "freunde_gruppen_gebete" : e?.typ === "frage" ? "freunde_gruppen_fragen" : null;
+    if (!tabelle) return null;
+    const r = await pool.query(`SELECT gruppe_id, von_nutzer_id FROM ${tabelle} WHERE id = $1`, [String(e?.id ?? "")]);
+    besitzer = r.rows[0]?.von_nutzer_id ?? null;
+    return r.rows[0]?.gruppe_id ?? null;
+  });
+  if (!a) return;
+  if (besitzer !== a.nutzerId) {
+    res.writeHead(403, corsHeadersFreunde(origin));
+    res.end("Nur eigene Einträge können gelöscht werden");
+    return;
+  }
+  await pool.query(`DELETE FROM ${tabelle} WHERE id = $1`, [String(a.eingang.id)]);
+  sendeJson(res, 200, corsHeadersFreunde(origin), { ok: true });
+}
+
+async function gruppeVersSetzen(req, res, origin) {
+  const a = await gruppenAnfrage(req, res, origin, (e) => String(e?.gruppeId ?? "").trim());
+  if (!a) return;
+  const { osis, kapitel, von, bis, seit, versText } = a.eingang ?? {};
+  const zahl = (n) => Number.isInteger(n) && n > 0 && n < 200;
+  if (!/^[0-9A-Z]{3}$/.test(String(osis)) || !zahl(kapitel) || !zahl(von) || !zahl(bis) || bis < von || !DATUM_MUSTER.test(String(seit))) {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("osis, kapitel, von, bis und seit (YYYY-MM-DD) sind erforderlich");
+    return;
+  }
+  await pool.query(
+    "UPDATE freunde_lesegruppen SET vers_osis = $2, vers_kapitel = $3, vers_von = $4, vers_bis = $5, vers_seit = $6 WHERE id = $1",
+    [a.gruppeId, osis, kapitel, von, bis, `${seit}-${randomUUID().slice(0, 8)}`]
+  );
+  const hinweis = typeof versText === "string" ? versText.slice(0, 80) : "";
+  gruppeAndereBenachrichtigen(a.gruppeId, a.nutzerId, (_, gruppe) => `Neuer Vers der Woche in „${gruppe}“`, hinweis || "Lernt ihn gemeinsam!");
+  sendeJson(res, 200, corsHeadersFreunde(origin), { ok: true });
+}
+
+async function gruppeVersGelernt(req, res, origin) {
+  const a = await gruppenAnfrage(req, res, origin, (e) => String(e?.gruppeId ?? "").trim());
+  if (!a) return;
+  const g = await pool.query("SELECT vers_seit FROM freunde_lesegruppen WHERE id = $1", [a.gruppeId]);
+  const seit = g.rows[0]?.vers_seit;
+  if (!seit) {
+    res.writeHead(400, corsHeadersFreunde(origin));
+    res.end("Diese Gruppe hat gerade keinen Vers der Woche");
+    return;
+  }
+  if (a.eingang?.gelernt === false) {
+    await pool.query("DELETE FROM freunde_gruppen_vers_gelernt WHERE gruppe_id = $1 AND nutzer_id = $2 AND seit = $3", [a.gruppeId, a.nutzerId, seit]);
+  } else {
+    await pool.query("INSERT INTO freunde_gruppen_vers_gelernt (gruppe_id, nutzer_id, seit) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING", [
+      a.gruppeId,
+      a.nutzerId,
+      seit,
+    ]);
+  }
+  sendeJson(res, 200, corsHeadersFreunde(origin), { ok: true });
+}
+
 /** Gemeinsamer Leseplan einer Lesegruppe (planId = id aus der App, null = beenden). */
 async function lesegruppePlanSetzen(req, res, origin) {
   let eingang;
@@ -1697,6 +2022,15 @@ async function freundeRouten(req, res, origin, pathname, query) {
   if (unterpfad === "/notiz-kommentar" && req.method === "POST") return notizKommentieren(req, res, origin);
   if (unterpfad === "/wochen-rangliste" && req.method === "GET") return wochenRangliste(res, origin, query);
   if (unterpfad === "/lesegruppe-plan" && req.method === "POST") return lesegruppePlanSetzen(req, res, origin);
+  if (unterpfad === "/gruppe-extras" && req.method === "GET") return gruppeExtras(res, origin, query);
+  if (unterpfad === "/gruppe-gebet" && req.method === "POST") return gruppeGebetErstellen(req, res, origin);
+  if (unterpfad === "/gruppe-gebet-beten" && req.method === "POST") return gruppeGebetBeten(req, res, origin);
+  if (unterpfad === "/gruppe-gebet-erhoert" && req.method === "POST") return gruppeGebetErhoert(req, res, origin);
+  if (unterpfad === "/gruppe-frage" && req.method === "POST") return gruppeFrageErstellen(req, res, origin);
+  if (unterpfad === "/gruppe-antwort" && req.method === "POST") return gruppeAntworten(req, res, origin);
+  if (unterpfad === "/gruppe-eintrag-loeschen" && req.method === "POST") return gruppeEintragLoeschen(req, res, origin);
+  if (unterpfad === "/gruppe-vers" && req.method === "POST") return gruppeVersSetzen(req, res, origin);
+  if (unterpfad === "/gruppe-vers-gelernt" && req.method === "POST") return gruppeVersGelernt(req, res, origin);
   if (unterpfad === "/suche" && req.method === "GET") return freundeSuchen(res, origin, query);
   if (unterpfad === "/anfrage" && req.method === "POST") return anfrageSenden(req, res, origin);
   if (unterpfad === "/anfragen" && req.method === "GET") return anfrageListe(res, origin, query);

@@ -6,6 +6,8 @@ const QUELLEN = [
   { inhalt: "Menge 1939 (Hermann Menge)", quelle: "scrollmapper/bible_databases (GerMenge)", lizenz: "Public Domain" },
   { inhalt: "Bibelbuch-Struktur / OSIS-Zuordnung", quelle: "eigene Aufbereitung", lizenz: "–" },
   { inhalt: "Themen & Vers-des-Tages-Auswahl", quelle: "eigene Kuratierung (reine Referenzen)", lizenz: "–" },
+  { inhalt: "Querverweise (Passende Stellen)", quelle: "OpenBible.info Cross References", lizenz: "CC BY" },
+  { inhalt: "Karten", quelle: "© OpenStreetMap-Mitwirkende (über Leaflet)", lizenz: "ODbL" },
 ];
 
 export default function AboutScreen() {

@@ -47,6 +47,14 @@ export default defineConfig({
             },
           },
           {
+            urlPattern: /\/bible-data\/querverweise\/[A-Z0-9]+\.json$/,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "querverweise",
+              expiration: { maxEntries: 70, maxAgeSeconds: 60 * 60 * 24 * 365 },
+            },
+          },
+          {
             urlPattern: /\/sqljs\/.*\.wasm$/,
             handler: "CacheFirst",
             options: { cacheName: "sqljs-wasm" },
