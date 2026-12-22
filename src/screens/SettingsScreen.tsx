@@ -9,6 +9,8 @@ import { listVoices, type ElevenLabsVoice } from "../lib/tts/elevenlabs";
 import { benachrichtigungenAktivieren, erinnerungSetzen, streakMelden } from "../lib/db/freundeApi";
 import { useConfirm } from "../lib/ConfirmContext";
 import Glyph from "../components/Glyphs";
+import { alleFreischalten } from "../lib/entdecken";
+import { useEntdecken } from "../lib/EntdeckenContext";
 
 const PROVIDER_LABEL: Record<AiProvider, string> = {
   gemeinsam: "Gemeinsam (kein eigener Schlüssel nötig)",
@@ -43,6 +45,8 @@ export default function SettingsScreen() {
   const { settings, update } = useSettings();
   const navigate = useFlipNavigate();
   const confirm = useConfirm();
+  const { pruefen } = useEntdecken();
+  const [alleFrei, setAlleFrei] = useState(false);
   const [erinnerungMsg, setErinnerungMsg] = useState("");
   const [erinnerungLaedt, setErinnerungLaedt] = useState(false);
 
@@ -364,6 +368,24 @@ export default function SettingsScreen() {
           ElevenLabs gesendet. Ohne eigenen Schlüssel kannst du direkt auf „Stimmen laden" tippen - falls
           ein gemeinsamer Zugang eingerichtet ist, funktioniert Vorlesen auch so.
         </p>
+      </Section>
+
+      <Section title="Funktionen entdecken">
+        <p style={{ fontSize: "0.85rem", color: "var(--text-muted)", margin: "0 0 8px" }}>
+          Damit es am Anfang nicht zu viel wird, schaltet die App beim Lesen nach und nach neue Funktionen frei –
+          höchstens eine pro Tag.
+        </p>
+        <button
+          className="btn secondary"
+          disabled={alleFrei}
+          onClick={async () => {
+            await alleFreischalten();
+            pruefen();
+            setAlleFrei(true);
+          }}
+        >
+          {alleFrei ? "✓ Alle Funktionen freigeschaltet" : "Alle Funktionen sofort anzeigen"}
+        </button>
       </Section>
 
       <Section title="Serie & Erinnerungen">

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { getAllBooks } from "../lib/db/bibleDb";
-import { fotoHochladen, getMeinFreundeKonto } from "../lib/db/freundeApi";
+import { fotoHochladen, getMeinFreundeKonto, kapitelGelesenMelden } from "../lib/db/freundeApi";
 import { berechneRueckblick, verfuegbareJahre, type Rueckblick } from "../lib/rueckblick";
 import { erzeugeRueckblickBild } from "../lib/leseBild";
 import { bufferZuBase64 } from "../lib/bildKompression";
@@ -137,7 +137,10 @@ export default function RueckblickScreen() {
         buecher: daten.buecher,
         buchDesJahres: topName || undefined,
       });
-      await fotoHochladen(daten.topBuch?.osis ?? "GEN", daten.topBuch?.ersterKapitel ?? 1, bufferZuBase64(await blob.arrayBuffer()));
+      const osis = daten.topBuch?.osis ?? "GEN";
+      const kapitel = daten.topBuch?.ersterKapitel ?? 1;
+      const fotoId = await fotoHochladen(osis, kapitel, bufferZuBase64(await blob.arrayBuffer()), true);
+      await kapitelGelesenMelden(osis, kapitel, true, fotoId);
       setPostStatus("fertig");
     } catch (e) {
       setPostStatus("");

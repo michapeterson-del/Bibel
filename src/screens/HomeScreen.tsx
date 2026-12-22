@@ -10,6 +10,10 @@ import GelesenEintragenModal from "../components/GelesenEintragenModal";
 import { getPlanStand, portionText, type PlanStand } from "../lib/lesePlaene";
 import { getAllBooks } from "../lib/db/bibleDb";
 import { abzeichenInitialisieren } from "../lib/abzeichen";
+import { useEntdecken } from "../lib/EntdeckenContext";
+import type { FunktionId } from "../lib/entdecken";
+import NeuEntdecktKarte from "../components/NeuEntdecktKarte";
+import EntdeckteLinks from "../components/EntdeckteLinks";
 
 function greeting(name: string): string {
   const h = new Date().getHours();
@@ -21,17 +25,19 @@ function greeting(name: string): string {
 // war im Dark Mode gegen die (ebenfalls bordeauxfarbene) Kartenfarbe praktisch
 // unsichtbar - deshalb hier bewusst nur noch eine Akzentfarbe statt Petrol/Gold
 // im Wechsel.
-const TILES = [
+const TILES: { to: string; titel: string; sub: string; funktion?: FunktionId }[] = [
   { to: "/lesen", titel: "Bibel lesen", sub: "Weiterlesen" },
   { to: "/suche", titel: "Eine Stelle finden", sub: "Volltextsuche" },
   { to: "/spiele", titel: "BibelSpiele", sub: "Quiz, Tabu, Spion" },
-  { to: "/leseplan", titel: "Lesepläne", sub: "Mit Hintergrundinfos" },
+  { to: "/leseplan", titel: "Lesepläne", sub: "Mit Hintergrundinfos", funktion: "leseplaene" },
+  { to: "/gebet", titel: "Gebetsliste", sub: "Anliegen und Erhörungen", funktion: "gebet" },
   { to: "/lernen", titel: "Bibelverse lernen", sub: "Merkverse üben" },
   { to: "/erforschen", titel: "Erforschen", sub: "Themen-Aufsätze" },
 ];
 
 export default function HomeScreen() {
   const navigate = useFlipNavigate();
+  const { hat } = useEntdecken();
   const { open: openVerseDetail } = useVerseDetail();
   const [name, setName] = useState("");
   const [daily, setDaily] = useState<DailyVerseInfo | null>(null);
@@ -77,6 +83,8 @@ export default function HomeScreen() {
         <p>{greeting(name)}</p>
       </div>
 
+      <NeuEntdecktKarte />
+
       <button className="tile" style={{ marginBottom: 14 }} onClick={() => startChat("alltag", "Etwas beschäftigt mich")}>
         <span className="tile-title">Etwas beschäftigt mich</span>
         <span className="tile-sub">Alltagsfragen, Rat und ein offenes Ohr</span>
@@ -87,7 +95,7 @@ export default function HomeScreen() {
           <span className="tile-title">Einen Vers verstehen</span>
           <span className="tile-sub">Frag nach einer Stelle</span>
         </button>
-        {TILES.map((t) => (
+        {TILES.filter((t) => !t.funktion || hat(t.funktion)).map((t) => (
           <button key={t.titel} className="tile" onClick={() => navigate(t.to)}>
             <span className="tile-title">{t.titel}</span>
             <span className="tile-sub">{t.sub}</span>
@@ -179,12 +187,7 @@ export default function HomeScreen() {
         </div>
       )}
 
-      <div className="chip-row" style={{ marginTop: 10 }}>
-        <button className="chip" onClick={() => navigate("/landkarte")}>Landkarte</button>
-        <button className="chip" onClick={() => navigate("/zeitstrahl")}>Zeitstrahl</button>
-        <button className="chip" onClick={() => navigate("/abzeichen")}>Abzeichen</button>
-        <button className="chip" onClick={() => navigate("/rueckblick")}>Jahresrückblick</button>
-      </div>
+      <EntdeckteLinks style={{ marginTop: 10 }} />
       <button className="btn secondary" style={{ width: "100%", marginTop: 10 }} onClick={() => setZeigeEintragen(true)}>
         ✓ In der Bibel gelesen? Eintragen
       </button>

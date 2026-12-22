@@ -9,6 +9,9 @@ import TranslationSwitch from "./TranslationSwitch";
 import { useSettings } from "../lib/SettingsContext";
 import { useModalClose } from "../lib/useModalClose";
 import Glyph from "./Glyphs";
+import PassendeStellen from "./PassendeStellen";
+import { erzeugeVersBild } from "../lib/leseBild";
+import { useEntdecken } from "../lib/EntdeckenContext";
 
 const FARBEN: { value: Farbe; hex: string }[] = [
   { value: "gelb", hex: "#EFE5BC" },
@@ -23,6 +26,8 @@ export default function VerseDetailModal() {
   const { schliesst, requestClose } = useModalClose(close);
   const { settings } = useSettings();
   const navigate = useFlipNavigate();
+  const { hat } = useEntdecken();
+  const [bildLaedt, setBildLaedt] = useState(false);
   const [translation, setTranslation] = useState<Translation>(settings?.standardUebersetzung ?? "LUT1912");
   const [text, setText] = useState<string>("");
   const [zeigeFarbauswahl, setZeigeFarbauswahl] = useState(false);
@@ -188,6 +193,27 @@ export default function VerseDetailModal() {
     navigate(`/chat/${chat.id}?ask=1&osis=${target.osis}&kapitel=${target.chapter}&von=${target.verseVon}&bis=${target.verseBis}`);
   }
 
+  async function alsBild() {
+    if (!text) return;
+    setBildLaedt(true);
+    try {
+      const blob = await erzeugeVersBild({ text, stelle: label });
+      const datei = new File([blob], "vers.jpg", { type: "image/jpeg" });
+      if (navigator.canShare?.({ files: [datei] })) {
+        await navigator.share({ files: [datei] }).catch(() => {});
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = datei.name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    } finally {
+      setBildLaedt(false);
+    }
+  }
+
   function readChapter() {
     if (!target) return;
     close();
@@ -262,6 +288,11 @@ export default function VerseDetailModal() {
           <button className="chip" onClick={erforschenVers}>
             <Glyph name="search" size={15} /> Erforschen
           </button>
+          {hat("versbild") && (
+            <button className="chip" onClick={alsBild} disabled={bildLaedt}>
+              <Glyph name="camera" size={15} /> {bildLaedt ? "Einen Moment…" : "Als Bild"}
+            </button>
+          )}
           <button className={`chip ${bestehenderLernVers ? "active" : ""}`} onClick={lernenUmschalten}>
             <Glyph name="brain" size={15} /> {bestehenderLernVers ? "In Lernliste" : "Lernen"}
           </button>
@@ -312,6 +343,19 @@ export default function VerseDetailModal() {
               )}
             </div>
           </div>
+        )}
+
+        {hat("querverweise") && target && (
+          <PassendeStellen
+            osis={target.osis}
+            kapitel={target.chapter}
+            vers={target.verseVon}
+            uebersetzung={translation}
+            onOeffnen={(ziel) => {
+              close();
+              navigate(`/lesen/${ziel.osis}/${ziel.kapitel}`);
+            }}
+          />
         )}
       </div>
     </div>

@@ -31,7 +31,8 @@ type GlyphName =
   | "pause"
   | "stop"
   | "flame"
-  | "pin";
+  | "pin"
+  | "moon";
 
 const PFADE: Record<GlyphName, ReactElement> = {
   speaker: (
@@ -199,6 +200,7 @@ const PFADE: Record<GlyphName, ReactElement> = {
     </>
   ),
   stop: <rect x="5.5" y="5.5" width="13" height="13" rx="2" />,
+  moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />,
   pin: (
     <>
       <path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z" />

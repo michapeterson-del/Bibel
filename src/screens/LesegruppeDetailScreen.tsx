@@ -5,6 +5,7 @@ import {
   freundeListe,
   freundFotoUrl,
   getMeinFreundeKonto,
+  gruppeExtras,
   lesegruppeDetails,
   lesegruppeMitgliedHinzufuegen,
   lesegruppePlanSetzen,
@@ -24,7 +25,10 @@ import { getAllBooks } from "../lib/db/bibleDb";
 import { useConfirm } from "../lib/ConfirmContext";
 import Glyph from "../components/Glyphs";
 import FotoStoryModal, { type FotoStoryEintrag } from "../components/FotoStoryModal";
-import type { BookMeta, FreundesListeEintrag, LesegruppeDetail } from "../types";
+import GruppeGebet from "../components/gruppe/GruppeGebet";
+import GruppeFragen from "../components/gruppe/GruppeFragen";
+import GruppeVers from "../components/gruppe/GruppeVers";
+import type { BookMeta, FreundesListeEintrag, GruppenExtras, LesegruppeDetail } from "../types";
 
 export default function LesegruppeDetailScreen() {
   const { id } = useParams();
@@ -43,6 +47,18 @@ export default function LesegruppeDetailScreen() {
   const [planWahl, setPlanWahl] = useState(LESEPLAENE[0].id);
   const [planLaedt, setPlanLaedt] = useState(false);
   const [meinPlanGleich, setMeinPlanGleich] = useState(false);
+  // Reiter halten die Gruppenseite uebersichtlich statt alles untereinander
+  const [reiter, setReiter] = useState<"lesen" | "gebet" | "fragen" | "vers">("lesen");
+  const [extras, setExtras] = useState<GruppenExtras | null>(null);
+
+  async function extrasLaden() {
+    if (!id) return;
+    try {
+      setExtras(await gruppeExtras(id));
+    } catch (e) {
+      setFehler(e instanceof Error ? e.message : "Konnte nicht geladen werden.");
+    }
+  }
 
   async function laden() {
     if (!id) return;
@@ -66,6 +82,7 @@ export default function LesegruppeDetailScreen() {
 
   useEffect(() => {
     laden();
+    extrasLaden();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
@@ -211,106 +228,143 @@ export default function LesegruppeDetailScreen() {
         ))}
       </div>
 
-      <h3 style={{ marginBottom: 8, display: "flex", alignItems: "center", gap: 8 }}>
-        <Glyph name="book" size={20} /> Gemeinsamer Leseplan
-      </h3>
-      {(() => {
-        const plan = LESEPLAENE.find((p) => p.id === gruppe.planId);
-        if (!plan || !gruppe.planStart) {
-          return (
-            <div className="card" style={{ marginBottom: 20 }}>
-              <p style={{ marginTop: 0, color: "var(--text-muted)", fontSize: "0.88rem" }}>
-                Lest alle zusammen denselben Plan – jeder sieht, wer den heutigen Abschnitt schon geschafft hat.
-              </p>
-              <select value={planWahl} onChange={(e) => setPlanWahl(e.target.value)}>
-                {LESEPLAENE.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.titel} ({p.tage} Tage)
-                  </option>
-                ))}
-              </select>
-              <button className="btn" style={{ width: "100%", marginTop: 10 }} onClick={gruppenPlanStarten} disabled={planLaedt}>
-                {planLaedt ? "Startet…" : "Für die Gruppe starten"}
-              </button>
-            </div>
-          );
-        }
-        if (!gruppenTage) return <p>Lädt…</p>;
-        const tagIndex = Math.min(Math.max(tageSeit(gruppe.planStart), 0), gruppenTage.length - 1);
-        const heute = gruppenTage[tagIndex];
-        const alle = gruppenTage.flat();
-        const meinSet = new Set(gruppe.planGelesen[meinId ?? ""] ?? []);
-        const ersterOffener = heute.find((k) => !meinSet.has(kapitelSchluessel(k)));
-        return (
-          <div className="card" style={{ marginBottom: 20 }}>
-            <p style={{ margin: 0, fontWeight: 700 }}>{plan.titel}</p>
-            <p style={{ margin: "2px 0 10px", fontSize: "0.85rem", color: "var(--text-muted)" }}>
-              Tag {tagIndex + 1} von {gruppenTage.length} · Heute: {portionText(heute, buchName)}
-            </p>
-            {gruppe.mitglieder.map((m) => {
-              const set = new Set(gruppe.planGelesen[m.id] ?? []);
-              const heuteFertig = heute.every((k) => set.has(kapitelSchluessel(k)));
-              const gesamt = alle.filter((k) => set.has(kapitelSchluessel(k))).length;
+      <div className="chip-row" style={{ marginBottom: 16 }}>
+        {(
+          [
+            ["lesen", "Lesen"],
+            ["gebet", "Gebet"],
+            ["fragen", "Fragen"],
+            ["vers", "Vers der Woche"],
+          ] as const
+        ).map(([wert, text]) => (
+          <button key={wert} className={`chip ${reiter === wert ? "active" : ""}`} onClick={() => setReiter(wert)}>
+            {text}
+          </button>
+        ))}
+      </div>
+
+      {reiter === "lesen" && (
+        <>
+          <h3 style={{ marginBottom: 8, display: "flex", alignItems: "center", gap: 8 }}>
+            <Glyph name="book" size={20} /> Gemeinsamer Leseplan
+          </h3>
+          {(() => {
+            const plan = LESEPLAENE.find((p) => p.id === gruppe.planId);
+            if (!plan || !gruppe.planStart) {
               return (
-                <div key={m.id} className="rangliste-zeile">
-                  <span className={`rangliste-platz${heuteFertig ? " erster" : ""}`}>{heuteFertig ? "✓" : ""}</span>
-                  <span style={{ flex: 1, fontWeight: m.id === meinId ? 700 : 500 }}>{m.id === meinId ? "Du" : m.name}</span>
-                  <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                    {Math.round((gesamt / alle.length) * 100)} %
-                  </span>
+                <div className="card" style={{ marginBottom: 20 }}>
+                  <p style={{ marginTop: 0, color: "var(--text-muted)", fontSize: "0.88rem" }}>
+                    Lest alle zusammen denselben Plan – jeder sieht, wer den heutigen Abschnitt schon geschafft hat.
+                  </p>
+                  <select value={planWahl} onChange={(e) => setPlanWahl(e.target.value)}>
+                    {LESEPLAENE.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.titel} ({p.tage} Tage)
+                      </option>
+                    ))}
+                  </select>
+                  <button className="btn" style={{ width: "100%", marginTop: 10 }} onClick={gruppenPlanStarten} disabled={planLaedt}>
+                    {planLaedt ? "Startet…" : "Für die Gruppe starten"}
+                  </button>
                 </div>
               );
-            })}
-            {ersterOffener && (
-              <button
-                className="btn"
-                style={{ width: "100%", marginTop: 10 }}
-                onClick={() => navigate(`/lesen/${ersterOffener.osis}/${ersterOffener.kapitel}`)}
-              >
-                <Glyph name="book" size={15} /> Heutigen Abschnitt lesen
-              </button>
-            )}
-            <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-              {!meinPlanGleich && (
-                <button className="btn secondary" style={{ flex: 1 }} onClick={alsMeinenPlan}>
-                  Als meinen Plan übernehmen
-                </button>
-              )}
-              <button className="btn secondary" style={{ flex: 1 }} onClick={gruppenPlanBeenden}>
-                Plan beenden
-              </button>
-            </div>
-          </div>
-        );
-      })()}
+            }
+            if (!gruppenTage) return <p>Lädt…</p>;
+            const tagIndex = Math.min(Math.max(tageSeit(gruppe.planStart), 0), gruppenTage.length - 1);
+            const heute = gruppenTage[tagIndex];
+            const alle = gruppenTage.flat();
+            const meinSet = new Set(gruppe.planGelesen[meinId ?? ""] ?? []);
+            const ersterOffener = heute.find((k) => !meinSet.has(kapitelSchluessel(k)));
+            return (
+              <div className="card" style={{ marginBottom: 20 }}>
+                <p style={{ margin: 0, fontWeight: 700 }}>{plan.titel}</p>
+                <p style={{ margin: "2px 0 10px", fontSize: "0.85rem", color: "var(--text-muted)" }}>
+                  Tag {tagIndex + 1} von {gruppenTage.length} · Heute: {portionText(heute, buchName)}
+                </p>
+                {gruppe.mitglieder.map((m) => {
+                  const set = new Set(gruppe.planGelesen[m.id] ?? []);
+                  const heuteFertig = heute.every((k) => set.has(kapitelSchluessel(k)));
+                  const gesamt = alle.filter((k) => set.has(kapitelSchluessel(k))).length;
+                  return (
+                    <div key={m.id} className="rangliste-zeile">
+                      <span className={`rangliste-platz${heuteFertig ? " erster" : ""}`}>{heuteFertig ? "✓" : ""}</span>
+                      <span style={{ flex: 1, fontWeight: m.id === meinId ? 700 : 500 }}>{m.id === meinId ? "Du" : m.name}</span>
+                      <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
+                        {Math.round((gesamt / alle.length) * 100)} %
+                      </span>
+                    </div>
+                  );
+                })}
+                {ersterOffener && (
+                  <button
+                    className="btn"
+                    style={{ width: "100%", marginTop: 10 }}
+                    onClick={() => navigate(`/lesen/${ersterOffener.osis}/${ersterOffener.kapitel}`)}
+                  >
+                    <Glyph name="book" size={15} /> Heutigen Abschnitt lesen
+                  </button>
+                )}
+                <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                  {!meinPlanGleich && (
+                    <button className="btn secondary" style={{ flex: 1 }} onClick={alsMeinenPlan}>
+                      Als meinen Plan übernehmen
+                    </button>
+                  )}
+                  <button className="btn secondary" style={{ flex: 1 }} onClick={gruppenPlanBeenden}>
+                    Plan beenden
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
 
-      <h3 style={{ marginBottom: 8, display: "flex", alignItems: "center", gap: 8 }}>
-        <Glyph name="camera" size={20} /> Gemeinsamer Foto-Feed
-      </h3>
-      {gruppe.fotos.length === 0 && (
-        <p style={{ color: "var(--text-muted)" }}>Noch niemand in dieser Gruppe hat ein Foto geteilt.</p>
+          <h3 style={{ marginBottom: 8, display: "flex", alignItems: "center", gap: 8 }}>
+            <Glyph name="camera" size={20} /> Gemeinsamer Foto-Feed
+          </h3>
+          {gruppe.fotos.length === 0 && (
+            <p style={{ color: "var(--text-muted)" }}>Noch niemand in dieser Gruppe hat ein Foto geteilt.</p>
+          )}
+          {gruppe.fotos.length > 0 && (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 20 }}>
+              {gruppe.fotos.map((f, i) => (
+                <button
+                  key={`${f.owner_id}-${f.osis}-${f.kapitel}`}
+                  className="foto-thumb-btn"
+                  onClick={() => setStoryIndex(i)}
+                  aria-label={`Foto von ${f.owner_name}, ${buchName(f.osis)} ${f.kapitel} ansehen`}
+                >
+                  <img
+                    src={meinId ? freundFotoUrl(meinId, f.owner_id, f.foto_id) : ""}
+                    alt={`${f.owner_name}: ${buchName(f.osis)} ${f.kapitel}`}
+                    style={{ width: "100%", aspectRatio: "1", objectFit: "cover", borderRadius: 10 }}
+                  />
+                  <p style={{ fontSize: "0.7rem", margin: "4px 0 0", color: "var(--text-muted)", textAlign: "center" }}>
+                    {f.owner_name}
+                  </p>
+                </button>
+              ))}
+            </div>
+          )}
+        </>
       )}
-      {gruppe.fotos.length > 0 && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 20 }}>
-          {gruppe.fotos.map((f, i) => (
-            <button
-              key={`${f.owner_id}-${f.osis}-${f.kapitel}`}
-              className="foto-thumb-btn"
-              onClick={() => setStoryIndex(i)}
-              aria-label={`Foto von ${f.owner_name}, ${buchName(f.osis)} ${f.kapitel} ansehen`}
-            >
-              <img
-                src={meinId ? freundFotoUrl(meinId, f.owner_id, f.foto_id) : ""}
-                alt={`${f.owner_name}: ${buchName(f.osis)} ${f.kapitel}`}
-                style={{ width: "100%", aspectRatio: "1", objectFit: "cover", borderRadius: 10 }}
-              />
-              <p style={{ fontSize: "0.7rem", margin: "4px 0 0", color: "var(--text-muted)", textAlign: "center" }}>
-                {f.owner_name}
-              </p>
-            </button>
-          ))}
-        </div>
+      {reiter !== "lesen" && !extras && <p>Lädt…</p>}
+      {reiter === "gebet" && extras && meinId && (
+        <GruppeGebet gruppeId={gruppe.id} gebete={extras.gebete} meinId={meinId} onAktualisiert={extrasLaden} />
       )}
+      {reiter === "fragen" && extras && meinId && (
+        <GruppeFragen gruppeId={gruppe.id} fragen={extras.fragen} meinId={meinId} onAktualisiert={extrasLaden} />
+      )}
+      {reiter === "vers" && extras && meinId && (
+        <GruppeVers
+          gruppeId={gruppe.id}
+          vers={extras.vers}
+          mitglieder={gruppe.mitglieder}
+          meinId={meinId}
+          buecher={buecher}
+          onAktualisiert={extrasLaden}
+        />
+      )}
+      <div style={{ height: 20 }} />
 
       {storyIndex !== null && (
         <FotoStoryModal

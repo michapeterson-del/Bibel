@@ -247,6 +247,49 @@ export interface LesegruppeDetail {
   planGelesen: Record<string, string[]>;
 }
 
+export interface GruppenGebet {
+  id: string;
+  von_id: string;
+  von_name: string;
+  text: string;
+  erstellt_am: string;
+  erhoert_am: string | null;
+  beter_anzahl: number;
+  ich_bete: boolean;
+}
+
+export interface GruppenAntwort {
+  id: string;
+  von_id: string;
+  von_name: string;
+  text: string;
+  erstellt_am: string;
+}
+
+export interface GruppenFrage {
+  id: string;
+  von_id: string;
+  von_name: string;
+  text: string;
+  erstellt_am: string;
+  antworten: GruppenAntwort[];
+}
+
+export interface GruppenVers {
+  osis: string;
+  kapitel: number;
+  von: number;
+  bis: number;
+  seit: string;
+  gelernt: string[];
+}
+
+export interface GruppenExtras {
+  gebete: GruppenGebet[];
+  fragen: GruppenFrage[];
+  vers: GruppenVers | null;
+}
+
 export interface WochenRanglistenEintrag {
   id: string;
   name: string;

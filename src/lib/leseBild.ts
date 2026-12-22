@@ -118,10 +118,10 @@ async function schriftenLaden() {
   ]).catch(() => undefined);
 }
 
-function leinwand(): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } {
+function leinwand(breite = BREITE, hoehe = HOEHE): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } {
   const canvas = document.createElement("canvas");
-  canvas.width = BREITE;
-  canvas.height = HOEHE;
+  canvas.width = breite;
+  canvas.height = hoehe;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas nicht verfügbar");
   return { canvas, ctx };
@@ -134,20 +134,70 @@ function alsJpeg(canvas: HTMLCanvasElement): Promise<Blob> {
 }
 
 /** Bordeaux-Hintergrund, Goldrahmen und "Bibel"-Schriftzug wie das App-Cover */
-function rahmenZeichnen(ctx: CanvasRenderingContext2D) {
-  const hintergrund = ctx.createLinearGradient(0, 0, BREITE * 0.4, HOEHE);
+function rahmenZeichnen(ctx: CanvasRenderingContext2D, breite = BREITE, hoehe = HOEHE, titelY = 170) {
+  const hintergrund = ctx.createLinearGradient(0, 0, breite * 0.4, hoehe);
   hintergrund.addColorStop(0, BORDEAUX_HELL);
   hintergrund.addColorStop(0.55, BORDEAUX);
   hintergrund.addColorStop(1, BORDEAUX_DUNKEL);
   ctx.fillStyle = hintergrund;
-  ctx.fillRect(0, 0, BREITE, HOEHE);
+  ctx.fillRect(0, 0, breite, hoehe);
   ctx.strokeStyle = GOLD;
   ctx.lineWidth = 3;
-  ctx.strokeRect(48, 48, BREITE - 96, HOEHE - 96);
+  ctx.strokeRect(48, 48, breite - 96, hoehe - 96);
   ctx.textAlign = "center";
   ctx.fillStyle = GOLD;
   ctx.font = `700 58px ${SCHRIFT_TITEL}`;
-  ctx.fillText("Bibel", BREITE / 2, 170);
+  ctx.fillText("Bibel", breite / 2, titelY);
+}
+
+function zeilenUmbrechen(ctx: CanvasRenderingContext2D, text: string, maxBreite: number): string[] {
+  const zeilen: string[] = [];
+  let aktuell = "";
+  for (const wort of text.split(/\s+/).filter(Boolean)) {
+    const probe = aktuell ? `${aktuell} ${wort}` : wort;
+    if (ctx.measureText(probe).width <= maxBreite || !aktuell) aktuell = probe;
+    else {
+      zeilen.push(aktuell);
+      aktuell = wort;
+    }
+  }
+  if (aktuell) zeilen.push(aktuell);
+  return zeilen;
+}
+
+/** Vers als Hochformat-Bild (9:16, z. B. fuer den Sperrbildschirm). Die
+ * Schrift wird so lange verkleinert, bis der Vers in den mittleren Bereich
+ * passt - oben bleibt Platz fuer die Uhrzeit des Sperrbildschirms. */
+export async function erzeugeVersBild(d: { text: string; stelle: string }): Promise<Blob> {
+  const B = 1080;
+  const H = 1920;
+  await schriftenLaden();
+  const { canvas, ctx } = leinwand(B, H);
+  rahmenZeichnen(ctx, B, H, H - 150);
+  const mitte = B / 2;
+  const maxBreite = B - 220;
+  const bereichOben = 640;
+  const bereichUnten = H - 380;
+  let groesse = 76;
+  let zeilen: string[] = [];
+  for (; groesse >= 36; groesse -= 4) {
+    ctx.font = `italic 400 ${groesse}px ${SCHRIFT_TEXT}`;
+    zeilen = zeilenUmbrechen(ctx, `„${d.text}“`, maxBreite);
+    if (zeilen.length * groesse * 1.32 <= bereichUnten - bereichOben) break;
+  }
+  const zeilenHoehe = groesse * 1.32;
+  let y = bereichOben + (bereichUnten - bereichOben - zeilen.length * zeilenHoehe) / 2 + groesse;
+  ctx.fillStyle = CREME;
+  for (const z of zeilen) {
+    ctx.fillText(z, mitte, y);
+    y += zeilenHoehe;
+  }
+  ctx.fillStyle = GOLD;
+  ctx.fillRect(mitte - 60, y + 10, 120, 3);
+  ctx.fillStyle = GOLD_HELL;
+  ctx.font = `600 52px ${SCHRIFT_TEXT}`;
+  ctx.fillText(d.stelle, mitte, y + 90);
+  return alsJpeg(canvas);
 }
 
 /** Zeichnet das Bild fuer den Freunde-Space zum gerade Gelesenen: eine

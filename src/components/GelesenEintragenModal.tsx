@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { BookMeta } from "../types";
 import { getAllBooks, getChapterCount } from "../lib/db/bibleDb";
 import {
@@ -15,8 +15,10 @@ import { fotoHochladen, getMeinFreundeKonto, kapitelGelesenMelden, notizTeilen, 
 import { erzeugeLeseBild } from "../lib/leseBild";
 import { neueAbzeichen, type AbzeichenStand } from "../lib/abzeichen";
 import { AbzeichenMedaille } from "../screens/AbzeichenScreen";
-import { bufferZuBase64 } from "../lib/bildKompression";
+import { bufferZuBase64, komprimiereBild } from "../lib/bildKompression";
 import { useModalClose } from "../lib/useModalClose";
+import { useEntdecken } from "../lib/EntdeckenContext";
+import { frageFuerKapitel } from "../lib/fragen";
 import Glyph from "./Glyphs";
 
 const ueberschrift = { fontWeight: 600, margin: "16px 0 6px", fontSize: "0.92rem" } as const;
@@ -37,6 +39,7 @@ export default function GelesenEintragenModal({
   onGespeichert?: () => void;
 }) {
   const { schliesst, requestClose } = useModalClose(onClose);
+  const { pruefen, hat } = useEntdecken();
   const [books, setBooks] = useState<BookMeta[]>([]);
   const [osis, setOsis] = useState(vorauswahl?.osis ?? "");
   const [kapitelAnzahl, setKapitelAnzahl] = useState(0);
@@ -48,6 +51,9 @@ export default function GelesenEintragenModal({
   const [laedt, setLaedt] = useState(false);
   const [fehler, setFehler] = useState("");
   const [bild, setBild] = useState<{ blob: Blob; url: string } | null>(null);
+  // Eigenes Kamerafoto (z. B. von der gedruckten Bibel) statt des erzeugten Bildes
+  const [eigenesFoto, setEigenesFoto] = useState<string | null>(null);
+  const kameraRef = useRef<HTMLInputElement>(null);
   const [postStatus, setPostStatus] = useState<"" | "laedt" | "fertig">("");
   const [abgeschlossen, setAbgeschlossen] = useState(false);
   const [neue, setNeue] = useState<AbzeichenStand[]>([]);
@@ -107,7 +113,7 @@ export default function GelesenEintragenModal({
           bookName,
           kapitel: von,
           betenUm: "",
-          gedanken: privat.trim(),
+          gedanken: frage ? `${frage}\n\n${privat.trim()}` : privat.trim(),
           dank: "",
           suenden: "",
           sorgen: "",
@@ -118,6 +124,7 @@ export default function GelesenEintragenModal({
       }
       if (oeffentlich.trim()) await notizTeilen(osis, von, oeffentlich.trim());
       onGespeichert?.();
+      pruefen();
       if (hatFreundeKonto) {
         Promise.all([getCurrentStreakCount(), getSettings()])
           .then(([serie, einstellungen]) => streakMelden(serie, einstellungen.streakFuerFreundeSichtbar))
@@ -143,13 +150,26 @@ export default function GelesenEintragenModal({
     }
   }
 
+  async function fotoGewaehlt(datei: File | undefined) {
+    if (!datei) return;
+    setFehler("");
+    try {
+      setEigenesFoto(await komprimiereBild(datei));
+      setPostStatus("");
+    } catch {
+      setFehler("Das Foto konnte nicht geladen werden.");
+    }
+  }
+
   async function imFreundeSpacePosten() {
-    if (!bild) return;
+    if (!bild && !eigenesFoto) return;
     setPostStatus("laedt");
     setFehler("");
     try {
-      const base64 = bufferZuBase64(await bild.blob.arrayBuffer());
-      await fotoHochladen(osis, bis, base64);
+      const base64 = eigenesFoto ?? bufferZuBase64(await bild!.blob.arrayBuffer());
+      // Erst die Verknuepfung mit dem Kapitel macht das Foto im Freunde-Feed sichtbar
+      const fotoId = await fotoHochladen(osis, bis, base64, true);
+      await kapitelGelesenMelden(osis, bis, true, fotoId);
       setPostStatus("fertig");
     } catch (e) {
       setPostStatus("");
@@ -157,6 +177,7 @@ export default function GelesenEintragenModal({
     }
   }
 
+  const frage = hat("frage") && osis ? frageFuerKapitel(osis, von) : null;
   const stelle = vorauswahl
     ? `${vorauswahl.bookName} ${vorauswahl.kapitel}`
     : `${bookName} ${von}${bis > von ? `–${bis}` : ""}`;
@@ -188,14 +209,36 @@ export default function GelesenEintragenModal({
             {bild && (
               <>
                 <img
-                  src={bild.url}
+                  src={eigenesFoto ? `data:image/jpeg;base64,${eigenesFoto}` : bild.url}
                   alt={`Bild zu ${stelle}`}
-                  style={{ display: "block", margin: "14px auto 0", maxHeight: "50vh", maxWidth: "100%", borderRadius: 12 }}
+                  style={{ display: "block", margin: "14px auto 0", maxHeight: "45vh", maxWidth: "100%", borderRadius: 12 }}
                 />
                 {fehler && <p style={{ color: "var(--fehler-fg)", margin: "8px 0 0" }}>{fehler}</p>}
+                <input
+                  ref={kameraRef}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  style={{ display: "none" }}
+                  onChange={(e) => {
+                    fotoGewaehlt(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
+                {postStatus !== "fertig" && (
+                  // Wer in der gedruckten Bibel gelesen hat, hat sie meist vor sich liegen
+                  <button
+                    className={!vorauswahl && !eigenesFoto ? "btn" : "btn secondary"}
+                    style={{ width: "100%", marginTop: 14 }}
+                    onClick={() => kameraRef.current?.click()}
+                    disabled={postStatus === "laedt"}
+                  >
+                    <Glyph name="camera" size={15} /> {eigenesFoto ? "Anderes Foto machen" : "Foto von deiner Bibel machen"}
+                  </button>
+                )}
                 <button
-                  className="btn"
-                  style={{ width: "100%", marginTop: 14 }}
+                  className={!vorauswahl && !eigenesFoto && postStatus !== "fertig" ? "btn secondary" : "btn"}
+                  style={{ width: "100%", marginTop: 8 }}
                   onClick={imFreundeSpacePosten}
                   disabled={postStatus !== ""}
                 >
@@ -286,11 +329,12 @@ export default function GelesenEintragenModal({
             <p style={ueberschrift}>
               Nur für dich <span style={hinweis}>(privat, sieht niemand)</span>
             </p>
+            {frage && <p className="nachdenk-frage">{frage}</p>}
             <textarea
               value={privat}
               onChange={(e) => setPrivat(e.target.value)}
               rows={2}
-              placeholder="Deine Gedanken zum Text"
+              placeholder={frage ? "Deine Antwort (optional)" : "Deine Gedanken zum Text"}
               style={{ width: "100%", resize: "vertical" }}
             />
 
