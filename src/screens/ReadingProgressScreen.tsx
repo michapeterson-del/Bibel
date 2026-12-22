@@ -8,9 +8,12 @@ import { kapitelGelesenMelden } from "../lib/db/freundeApi";
 import Header from "../components/Header";
 import GelesenEintragenModal from "../components/GelesenEintragenModal";
 import Glyph from "../components/Glyphs";
+import EntdeckteLinks from "../components/EntdeckteLinks";
+import { useEntdecken } from "../lib/EntdeckenContext";
 
 export default function ReadingProgressScreen() {
   const navigate = useFlipNavigate();
+  const { pruefen } = useEntdecken();
   const [books, setBooks] = useState<BookMeta[]>([]);
   const [chapterCounts, setChapterCounts] = useState<Record<string, number>>({});
   const [gelesen, setGelesen] = useState<GeleseneKapitel>({});
@@ -19,6 +22,8 @@ export default function ReadingProgressScreen() {
     (location.state as { buch?: string } | null)?.buch ?? null
   );
   const [showPicker, setShowPicker] = useState(false);
+  // Abhaken nur bewusst im eigenen Modus - sonst oeffnet Antippen das Kapitel
+  const [abhakModus, setAbhakModus] = useState(false);
 
   async function refresh() {
     const [b, c, g] = await Promise.all([getAllBooks(), getChapterCountsAllBooks(), getGeleseneKapitel()]);
@@ -46,6 +51,7 @@ export default function ReadingProgressScreen() {
     const neuerStatus = !bisherGelesen;
     setGelesen(await setKapitelGelesen(osis, kapitel, neuerStatus));
     kapitelGelesenMelden(osis, kapitel, neuerStatus);
+    pruefen();
   }
 
   function summe(liste: BookMeta[], quelle: Record<string, number> | GeleseneKapitel, laenge: boolean) {
@@ -87,7 +93,8 @@ export default function ReadingProgressScreen() {
                     key={k}
                     onClick={(e) => {
                       e.stopPropagation();
-                      kapitelUmschalten(b.osis, k);
+                      if (abhakModus) kapitelUmschalten(b.osis, k);
+                      else navigate(`/lesen/${b.osis}/${k}`);
                     }}
                     style={{
                       aspectRatio: "1",
@@ -144,22 +151,30 @@ export default function ReadingProgressScreen() {
         </p>
       </div>
 
-      <div className="chip-row" style={{ marginTop: -6, marginBottom: 14 }}>
-        <button className="chip" onClick={() => navigate("/landkarte")}>Landkarte</button>
-        <button className="chip" onClick={() => navigate("/zeitstrahl")}>Zeitstrahl</button>
-        <button className="chip" onClick={() => navigate("/abzeichen")}>Abzeichen</button>
-        <button className="chip" onClick={() => navigate("/rueckblick")}>Jahresrückblick</button>
-      </div>
+      <EntdeckteLinks style={{ marginTop: -6, marginBottom: 14 }} />
 
       <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginTop: 0, marginBottom: 16 }}>
-        Tipp: Auf ein Buch tippen öffnet die Kapitelübersicht. Auf ein Kapitel tippen
-        hakt es direkt als gelesen ab (auch mehrere hintereinander) - nochmal tippen
-        macht es rückgängig. Zum Lesen auf "Buch lesen" tippen.
+        Tipp: Auf ein Buch tippen öffnet die Kapitelübersicht, auf ein Kapitel tippen öffnet den
+        Text. Mehrere Kapitel auf einmal abhaken: unten auf „Kapitel abhaken“ tippen.
       </p>
 
       <button className="btn secondary" style={{ width: "100%", marginBottom: 16 }} onClick={() => setShowPicker(true)}>
         ✓ In der Bibel gelesen? Hier eintragen
       </button>
+
+      <button
+        className={`btn ${abhakModus ? "" : "secondary"}`}
+        style={{ width: "100%", marginBottom: abhakModus ? 6 : 16 }}
+        onClick={() => setAbhakModus((m) => !m)}
+        aria-pressed={abhakModus}
+      >
+        {abhakModus ? "Fertig mit Abhaken" : "Kapitel abhaken"}
+      </button>
+      {abhakModus && (
+        <p style={{ margin: "0 0 16px", fontSize: "0.82rem", textAlign: "center", color: "var(--text-2)", fontWeight: 600 }}>
+          Abhaken-Modus: Tippe Kapitel an, um sie als gelesen zu markieren (nochmal = rückgängig).
+        </p>
+      )}
 
       <h3>Altes Testament ({summe(at, gelesen, true)}/{summe(at, chapterCounts, false)})</h3>
       {at.map(renderBuch)}

@@ -31,6 +31,9 @@ import GelesenEintragenModal from "../components/GelesenEintragenModal";
 import PersonModal from "../components/PersonModal";
 import OrteKarteModal from "../components/OrteKarteModal";
 import { orteImText } from "../lib/orte";
+import { useEntdecken } from "../lib/EntdeckenContext";
+import NeuEntdecktKarte from "../components/NeuEntdecktKarte";
+import KapitelIntro from "../components/KapitelIntro";
 import { nameZerlegen, type Person } from "../lib/personen";
 import Glyph from "../components/Glyphs";
 
@@ -49,6 +52,7 @@ export default function ReaderScreen() {
   const navigate = useNavigate();
   const { settings, update } = useSettings();
   const { open: openVerseDetail, marksVersion } = useVerseDetail();
+  const { hat, pruefen } = useEntdecken();
 
   const [book, setBook] = useState<BookMeta | null>(null);
   const [chapter, setChapter] = useState<number>(kapitelParam ? parseInt(kapitelParam, 10) : 1);
@@ -95,7 +99,40 @@ export default function ReaderScreen() {
     };
   }, []);
 
+  // Einschlafmodus: nach Ablauf wird gestoppt - per Intervall und zusaetzlich
+  // an jeder Abschnittsgrenze, falls iOS Timer im Hintergrund drosselt
+  const [schlafMinuten, setSchlafMinuten] = useState(0);
+  const [schlafRest, setSchlafRest] = useState(0);
+  const schlafEndeRef = useRef<number | null>(null);
+
+  function schlafTimerWeiter() {
+    const optionen = [0, 15, 30, 60];
+    const naechste = optionen[(optionen.indexOf(schlafMinuten) + 1) % optionen.length];
+    setSchlafMinuten(naechste);
+    setSchlafRest(naechste);
+    schlafEndeRef.current = naechste ? Date.now() + naechste * 60000 : null;
+  }
+
+  function schlafZeitAbgelaufen() {
+    return schlafEndeRef.current !== null && Date.now() >= schlafEndeRef.current;
+  }
+
+  useEffect(() => {
+    if (!schlafMinuten) return;
+    const id = window.setInterval(() => {
+      if (schlafZeitAbgelaufen()) {
+        vorlesenStoppen();
+        return;
+      }
+      if (schlafEndeRef.current) setSchlafRest(Math.ceil((schlafEndeRef.current - Date.now()) / 60000));
+    }, 10000);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [schlafMinuten]);
+
   function vorlesenStoppen() {
+    schlafEndeRef.current = null;
+    setSchlafMinuten(0);
     audioRef.current?.pause();
     audioUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
     audioUrlsRef.current = [];
@@ -187,6 +224,10 @@ export default function ReaderScreen() {
   }
 
   function spieleChunk(index: number) {
+    if (schlafZeitAbgelaufen()) {
+      vorlesenStoppen();
+      return;
+    }
     const audio = audioRef.current;
     if (!audio || index >= audioUrlsRef.current.length) {
       kapitelEndeErreicht();
@@ -377,7 +418,7 @@ export default function ReaderScreen() {
   }
 
   function versText(text: string) {
-    if (!settings?.namenAntippbar || !book) return text;
+    if (!settings?.namenAntippbar || !hat("personen") || !book) return text;
     return nameZerlegen(text, book.testament).map((t, i) =>
       t.person ? (
         <span
@@ -400,6 +441,7 @@ export default function ReaderScreen() {
     const neuerStatus = !fertigMsg;
     await setKapitelGelesen(book!.osis, chapter, neuerStatus);
     kapitelGelesenMelden(book!.osis, chapter, neuerStatus);
+    pruefen();
     if (neuerStatus) {
       await addAktivMinuten(5);
       setZeigeGelesenFragen(true);
@@ -504,7 +546,12 @@ export default function ReaderScreen() {
             <Glyph name="stop" size={13} />
           </button>
         )}
-        {orte.length > 0 && (
+        {vorlesenStatus !== "aus" && hat("einschlaf") && (
+          <button className={`chip klein${schlafMinuten ? " active" : ""}`} onClick={schlafTimerWeiter} aria-label="Einschlaf-Timer">
+            <Glyph name="moon" size={13} /> {schlafMinuten ? `${schlafRest} Min` : "Timer"}
+          </button>
+        )}
+        {orte.length > 0 && hat("orte") && (
           <button className="chip klein" onClick={() => setZeigeOrte(true)}>
             <Glyph name="pin" size={13} /> Orte
           </button>
@@ -544,6 +591,14 @@ export default function ReaderScreen() {
         ref={audioRef}
         onEnded={() => spieleChunk(audioIndexRef.current + 1)}
         style={{ display: "none" }}
+      />
+
+      <KapitelIntro
+        osis={book.osis}
+        bookName={book.name_de}
+        kapitel={chapter}
+        verse={verses}
+        mitZusammenfassung={hat("darum")}
       />
 
       <div
@@ -607,6 +662,10 @@ export default function ReaderScreen() {
       >
         {fertigMsg ? "✓ Kapitel fertig gelesen" : "Als gelesen markieren"}
       </button>
+
+      <div style={{ marginTop: 12 }}>
+        <NeuEntdecktKarte />
+      </div>
 
       {person && <PersonModal person={person} onClose={() => setPerson(null)} />}
       {zeigeOrte && <OrteKarteModal titel={`${book.name_de} ${chapter}`} orte={orte} onClose={() => setZeigeOrte(false)} />}

@@ -349,3 +349,20 @@ export async function testConnection(opts: AiCallOptions): Promise<{ ok: boolean
     return { ok: false, message: e instanceof Error ? e.message : "Unbekannter Fehler." };
   }
 }
+
+const ZUSAMMENFASSUNG_PROMPT = `Fasse das vorgelegte Bibelkapitel in 2-3 kurzen, einfachen Saetzen
+zusammen (hoechstens 60 Woerter), so dass jemand vor dem Lesen weiss, worum es geht. Nur was im Text
+steht, keine Auslegung, keine Einleitung wie "In diesem Kapitel". Antworte NUR mit reinem Text (kein
+JSON, kein Markdown).`;
+
+export async function askKapitelZusammenfassung(opts: AiCallOptions, params: { stelle: string; text: string }): Promise<string> {
+  const raw = await callProviderRaw(
+    opts,
+    [
+      { role: "system", content: ZUSAMMENFASSUNG_PROMPT },
+      { role: "user", content: `${params.stelle}\n\n${params.text}` },
+    ],
+    false
+  );
+  return raw.replace(/\*\*(.*?)\*\*/g, "$1").trim();
+}

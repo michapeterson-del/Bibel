@@ -12,6 +12,7 @@ import type {
   FreundesSucheEintrag,
   FreundGelesenesKapitel,
   FreundNotiz,
+  GruppenExtras,
   LesegruppeDetail,
   LesegruppeEintrag,
   MeinFreundeKonto,
@@ -499,6 +500,39 @@ export function gemeinsameSerie(tage: string[]): { tage: number; heuteGeschafft:
     d.setDate(d.getDate() - 1);
   }
   return { tage: n, heuteGeschafft };
+}
+
+export async function gruppeExtras(gruppeId: string): Promise<GruppenExtras> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) throw new Error("Kein Freunde-Konto");
+  const res = await fetch(
+    `/api/freunde/gruppe-extras?nutzerId=${encodeURIComponent(mein.id)}&gruppeId=${encodeURIComponent(gruppeId)}`
+  );
+  if (!res.ok) throw new Error(await leseFehler(res));
+  return res.json();
+}
+
+/** Gemeinsamer Aufruf fuer Gebet/Fragen/Vers-der-Woche-Aktionen in Lesegruppen */
+export async function gruppeAktion(
+  pfad:
+    | "gruppe-gebet"
+    | "gruppe-gebet-beten"
+    | "gruppe-gebet-erhoert"
+    | "gruppe-frage"
+    | "gruppe-antwort"
+    | "gruppe-eintrag-loeschen"
+    | "gruppe-vers"
+    | "gruppe-vers-gelernt",
+  daten: Record<string, unknown>
+): Promise<void> {
+  const mein = await getMeinFreundeKonto();
+  if (!mein) throw new Error("Kein Freunde-Konto");
+  const res = await fetch(`/api/freunde/${pfad}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nutzerId: mein.id, ...daten }),
+  });
+  if (!res.ok) throw new Error(await leseFehler(res));
 }
 
 export async function notizTeilen(osis: string, kapitel: number, text: string): Promise<void> {
