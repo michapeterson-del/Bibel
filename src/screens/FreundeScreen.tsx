@@ -207,7 +207,6 @@ export default function FreundeScreen() {
   return (
     <div>
       <div className="header-bar">
-        <button className="icon-btn" onClick={() => navigate(-1)} aria-label="Zurück">←</button>
         <h2 style={{ flex: 1, margin: 0 }}>Freunde</h2>
         {konto && (
           <button className="icon-btn" onClick={() => setZeigeFreundHinzufuegen(true)} aria-label="Freund hinzufügen">
@@ -251,7 +250,7 @@ export default function FreundeScreen() {
             </div>
           )}
 
-          {(leseKontext || meineFotos.length > 0 || freundeFotos.length > 0) && (
+          {(meineFotos.length > 0 || freundeFotos.length > 0) && (
             <div className="story-leiste">
               <div className="story-leiste-scroll">
                 {(leseKontext || meineFotos.length > 0) && (
