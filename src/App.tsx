@@ -23,6 +23,7 @@ import QuizScreen from "./screens/games/QuizScreen";
 import TabuScreen from "./screens/games/TabuScreen";
 import HeadsUpScreen from "./screens/games/HeadsUpScreen";
 import SpionScreen from "./screens/games/SpionScreen";
+import FakeFaktScreen from "./screens/games/FakeFaktScreen";
 import ReadingProgressScreen from "./screens/ReadingProgressScreen";
 import StilleZeitScreen from "./screens/StilleZeitScreen";
 import StilleZeitListScreen from "./screens/StilleZeitListScreen";
@@ -51,6 +52,7 @@ export default function App() {
           <Route path="/spiele/tabu" element={<TabuScreen />} />
           <Route path="/spiele/headsup" element={<HeadsUpScreen />} />
           <Route path="/spiele/spion" element={<SpionScreen />} />
+          <Route path="/spiele/fakefakt" element={<FakeFaktScreen />} />
           <Route path="/fortschritt" element={<ReadingProgressScreen />} />
           <Route path="/stillezeit" element={<StilleZeitListScreen />} />
           <Route path="/stillezeit/kapitel/:osis/:kapitel" element={<StilleZeitListScreen />} />
