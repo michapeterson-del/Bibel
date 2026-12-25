@@ -339,6 +339,56 @@ span.notiz-reaktion { cursor: default; }
 .ff-knopf:active { transform: scale(0.96); }
 .ff-knopf.fake { background: var(--fehler-bg); color: var(--fehler-fg); border: 2px solid var(--fehler-fg); }
 .ff-knopf.fakt { background: var(--salbei-bg); color: var(--salbei-fg); border: 2px solid var(--salbei-fg); }
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.stepper button {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform var(--dur-feedback) var(--ease-out);
+}
+.stepper button:active { transform: scale(0.92); }
+.stepper button:disabled { opacity: 0.35; cursor: default; transform: none; }
+.stepper-wert {
+  flex: 1;
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.stepper-wert strong { font-size: 1.8rem; display: block; line-height: 1.1; }
+.ff-spieler-zeile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.ff-spieler-nr {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: rgba(201, 162, 39, 0.2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .stepper button { transition: none; }
+}
 .ff-party-buehne {
   min-height: 75vh;
   display: flex;
@@ -807,8 +857,10 @@ span.notiz-reaktion { cursor: default; }
   border: 1px solid var(--border);
 }
 
-input[type="text"], input[type="search"], input[type="password"], input[type="number"], textarea, select {
+/* input:not([type]) - Felder ohne Typ-Angabe zeigt iOS sonst im System-Schwarz */
+input:not([type]), input[type="text"], input[type="search"], input[type="password"], input[type="number"], textarea, select {
   background: var(--card);
+  color: var(--text);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 10px 12px;
