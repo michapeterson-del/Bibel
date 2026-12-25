@@ -339,6 +339,46 @@ span.notiz-reaktion { cursor: default; }
 .ff-knopf:active { transform: scale(0.96); }
 .ff-knopf.fake { background: var(--fehler-bg); color: var(--fehler-fg); border: 2px solid var(--fehler-fg); }
 .ff-knopf.fakt { background: var(--salbei-bg); color: var(--salbei-fg); border: 2px solid var(--salbei-fg); }
+.ff-party-buehne {
+  min-height: 75vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+.ff-party-karte {
+  width: 100%;
+  padding: 24px 20px;
+  background: var(--bibel-bg);
+  color: var(--bibel-fg);
+  border-color: transparent;
+  animation: abzeichen-pop 0.35s var(--ease-out);
+}
+.ff-party-karte.fake {
+  background: var(--fehler-bg);
+  color: var(--fehler-fg);
+  border: 2px solid var(--fehler-fg);
+}
+.ff-party-name {
+  min-height: 56px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ff-party-name.gewaehlt {
+  border-color: var(--fehler-fg);
+  background: var(--fehler-bg);
+  color: var(--fehler-fg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ff-party-karte { animation: none; }
+}
 .ff-beleg {
   margin: 10px 0 0;
   padding: 8px 10px;
