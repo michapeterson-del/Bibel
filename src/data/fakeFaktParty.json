@@ -91,16 +91,6 @@
  },
  {
   "id": "p10",
-  "fakt": "Simson erschlug 1000 Männer mit dem Kinnbacken eines Esels.",
-  "stelle": {
-   "osis": "JDG",
-   "kapitel": 15,
-   "von": 15,
-   "bis": 15
-  }
- },
- {
-  "id": "p11",
   "fakt": "Simson riss die Stadttore von Gaza samt Pfosten heraus und trug sie auf einen Berg.",
   "stelle": {
    "osis": "JDG",
@@ -110,7 +100,7 @@
   }
  },
  {
-  "id": "p12",
+  "id": "p11",
   "fakt": "Absaloms Haar war so dicht, dass es jedes Jahr beim Scheren 200 Lot wog – mehr als zwei Kilo.",
   "stelle": {
    "osis": "2SA",
@@ -120,7 +110,7 @@
   }
  },
  {
-  "id": "p13",
+  "id": "p12",
   "fakt": "Elia rannte schneller als der Wagen von König Ahab – bis nach Jesreel.",
   "stelle": {
    "osis": "1KI",
@@ -130,7 +120,7 @@
   }
  },
  {
-  "id": "p14",
+  "id": "p13",
   "fakt": "König Salomo dichtete 3000 Sprüche und 1005 Lieder.",
   "stelle": {
    "osis": "1KI",
@@ -140,7 +130,7 @@
   }
  },
  {
-  "id": "p15",
+  "id": "p14",
   "fakt": "Salomos Schiffe brachten unter anderem Affen und Pfauen nach Israel.",
   "stelle": {
    "osis": "1KI",
@@ -150,17 +140,7 @@
   }
  },
  {
-  "id": "p16",
-  "fakt": "Mose ließ eine Schlange aus Kupfer machen – wer von einer Schlange gebissen war und sie ansah, wurde gesund.",
-  "stelle": {
-   "osis": "NUM",
-   "kapitel": 21,
-   "von": 9,
-   "bis": 9
-  }
- },
- {
-  "id": "p17",
+  "id": "p15",
   "fakt": "Jahrhunderte später zerschlug König Hiskia genau diese Kupferschlange, weil das Volk sie anbetete.",
   "stelle": {
    "osis": "2KI",
@@ -170,7 +150,7 @@
   }
  },
  {
-  "id": "p18",
+  "id": "p16",
   "fakt": "Bei König Hiskia lief der Schatten an einer Sonnenuhr als Zeichen zehn Stufen zurück.",
   "stelle": {
    "osis": "2KI",
@@ -180,7 +160,7 @@
   }
  },
  {
-  "id": "p19",
+  "id": "p17",
   "fakt": "Gott sagte König Hiskia zu, sein Leben um genau 15 Jahre zu verlängern.",
   "stelle": {
    "osis": "2KI",
@@ -190,7 +170,7 @@
   }
  },
  {
-  "id": "p20",
+  "id": "p18",
   "fakt": "Der Prophet Jesaja lief auf Gottes Befehl drei Jahre lang nackt und barfuß herum.",
   "stelle": {
    "osis": "ISA",
@@ -200,7 +180,7 @@
   }
  },
  {
-  "id": "p21",
+  "id": "p19",
   "fakt": "Der Prophet Hesekiel sollte 390 Tage lang auf seiner linken Seite liegen.",
   "stelle": {
    "osis": "EZK",
@@ -210,7 +190,7 @@
   }
  },
  {
-  "id": "p22",
+  "id": "p20",
   "fakt": "Hesekiel bekam eine Buchrolle zu essen – sie schmeckte süß wie Honig.",
   "stelle": {
    "osis": "EZK",
@@ -220,7 +200,7 @@
   }
  },
  {
-  "id": "p23",
+  "id": "p21",
   "fakt": "In der Offenbarung isst Johannes ein kleines Buch: süß im Mund, aber bitter im Bauch.",
   "stelle": {
    "osis": "REV",
@@ -230,7 +210,7 @@
   }
  },
  {
-  "id": "p24",
+  "id": "p22",
   "fakt": "Der Prophet Hosea nannte eine seiner Töchter „Lo-Ruhama“ – das heißt „Nicht-Erbarmen“.",
   "stelle": {
    "osis": "HOS",
@@ -240,7 +220,7 @@
   }
  },
  {
-  "id": "p25",
+  "id": "p23",
   "fakt": "König Nebukadnezar aß eine Zeit lang Gras wie ein Ochse, und seine Haare wuchsen wie Adlerfedern.",
   "stelle": {
    "osis": "DAN",
@@ -250,7 +230,7 @@
   }
  },
  {
-  "id": "p26",
+  "id": "p24",
   "fakt": "Ein Engel tötete in einer einzigen Nacht 185.000 Soldaten des assyrischen Heeres.",
   "stelle": {
    "osis": "2KI",
@@ -260,7 +240,7 @@
   }
  },
  {
-  "id": "p27",
+  "id": "p25",
   "fakt": "Gott ließ für Jona eine Staude wachsen, die ihm Schatten gab – und am nächsten Morgen einen Wurm, der sie stach.",
   "stelle": {
    "osis": "JON",
@@ -270,7 +250,7 @@
   }
  },
  {
-  "id": "p28",
+  "id": "p26",
   "fakt": "Am Ende des Buches Jona erwähnt Gott ausdrücklich auch die vielen Tiere in Ninive.",
   "stelle": {
    "osis": "JON",
@@ -280,27 +260,7 @@
   }
  },
  {
-  "id": "p29",
-  "fakt": "Nach der Sintflut pflanzte Noah einen Weinberg und betrank sich.",
-  "stelle": {
-   "osis": "GEN",
-   "kapitel": 9,
-   "von": 20,
-   "bis": 21
-  }
- },
- {
-  "id": "p30",
-  "fakt": "Die Arche Noah war 300 Ellen lang – rund 150 Meter.",
-  "stelle": {
-   "osis": "GEN",
-   "kapitel": 6,
-   "von": 15,
-   "bis": 15
-  }
- },
- {
-  "id": "p31",
+  "id": "p27",
   "fakt": "Abraham zog mit 318 seiner eigenen Knechte in den Krieg und befreite seinen Neffen Lot.",
   "stelle": {
    "osis": "GEN",
@@ -310,7 +270,7 @@
   }
  },
  {
-  "id": "p32",
+  "id": "p28",
   "fakt": "Rebekka gab nicht nur Abrahams Knecht zu trinken, sondern tränkte auch alle seine zehn Kamele.",
   "stelle": {
    "osis": "GEN",
@@ -320,7 +280,7 @@
   }
  },
  {
-  "id": "p33",
+  "id": "p29",
   "fakt": "Jakob legte geschälte, gestreifte Stäbe vor die Tränke, damit die Tiere gestreifte Junge bekamen.",
   "stelle": {
    "osis": "GEN",
@@ -330,7 +290,7 @@
   }
  },
  {
-  "id": "p34",
+  "id": "p30",
   "fakt": "Rahel versteckte gestohlene Hausgötzen unter ihrem Kamelsattel und blieb einfach darauf sitzen.",
   "stelle": {
    "osis": "GEN",
@@ -340,7 +300,7 @@
   }
  },
  {
-  "id": "p35",
+  "id": "p31",
   "fakt": "Die Gebeine von Joseph wurden beim Auszug aus Ägypten mitgenommen und Jahrhunderte später in Sichem begraben.",
   "stelle": {
    "osis": "JOS",
@@ -350,7 +310,7 @@
   }
  },
  {
-  "id": "p36",
+  "id": "p32",
   "fakt": "Moses Mutter bekam Geld dafür, ihr eigenes Kind zu stillen.",
   "stelle": {
    "osis": "EXO",
@@ -360,7 +320,7 @@
   }
  },
  {
-  "id": "p37",
+  "id": "p33",
   "fakt": "Mose sagte von sich, er habe „eine schwere Sprache und eine schwere Zunge“ – er war kein guter Redner.",
   "stelle": {
    "osis": "EXO",
@@ -370,27 +330,7 @@
   }
  },
  {
-  "id": "p38",
-  "fakt": "Moses Gesicht glänzte nach den Gesprächen mit Gott so sehr, dass er eine Decke darüber tragen musste.",
-  "stelle": {
-   "osis": "EXO",
-   "kapitel": 34,
-   "von": 33,
-   "bis": 35
-  }
- },
- {
-  "id": "p39",
-  "fakt": "Mose konnte die Schlacht gegen Amalek nur gewinnen, solange Aaron und Hur seine Arme hochhielten.",
-  "stelle": {
-   "osis": "EXO",
-   "kapitel": 17,
-   "von": 12,
-   "bis": 12
-  }
- },
- {
-  "id": "p40",
+  "id": "p34",
   "fakt": "In der Wüste schickte Gott so viele Wachteln, dass sie rund um das Lager zwei Ellen hoch lagen.",
   "stelle": {
    "osis": "NUM",
@@ -400,7 +340,7 @@
   }
  },
  {
-  "id": "p41",
+  "id": "p35",
   "fakt": "Das Manna in der Wüste schmeckte laut Bibel wie Semmel mit Honig.",
   "stelle": {
    "osis": "EXO",
@@ -410,7 +350,7 @@
   }
  },
  {
-  "id": "p42",
+  "id": "p36",
   "fakt": "Laut 5. Mose zerrissen die Kleider der Israeliten in 40 Jahren Wüste nicht.",
   "stelle": {
    "osis": "DEU",
@@ -420,17 +360,7 @@
   }
  },
  {
-  "id": "p43",
-  "fakt": "Gott selbst begrub Mose – und niemand weiß bis heute, wo sein Grab ist.",
-  "stelle": {
-   "osis": "DEU",
-   "kapitel": 34,
-   "von": 6,
-   "bis": 6
-  }
- },
- {
-  "id": "p44",
+  "id": "p37",
   "fakt": "Der Erzengel Michael stritt mit dem Teufel um den Leichnam des Mose.",
   "stelle": {
    "osis": "JUD",
@@ -440,7 +370,7 @@
   }
  },
  {
-  "id": "p45",
+  "id": "p38",
   "fakt": "Aarons Stab trug über Nacht Blüten und reife Mandeln.",
   "stelle": {
    "osis": "NUM",
@@ -450,7 +380,7 @@
   }
  },
  {
-  "id": "p46",
+  "id": "p39",
   "fakt": "Die Erde tat sich auf und verschlang die Rebellen um Korach samt ihren Häusern.",
   "stelle": {
    "osis": "NUM",
@@ -460,7 +390,7 @@
   }
  },
  {
-  "id": "p47",
+  "id": "p40",
   "fakt": "Bei einer Schlacht unter Josua starben mehr Feinde durch riesige Hagelsteine als durch das Schwert.",
   "stelle": {
    "osis": "JOS",
@@ -470,7 +400,7 @@
   }
  },
  {
-  "id": "p48",
+  "id": "p41",
   "fakt": "Der Richter Jair hatte 30 Söhne, die auf 30 Eselsfüllen ritten.",
   "stelle": {
    "osis": "JDG",
@@ -480,7 +410,7 @@
   }
  },
  {
-  "id": "p49",
+  "id": "p42",
   "fakt": "Die Gileaditer erkannten Feinde daran, dass sie „Schibboleth“ nicht richtig aussprechen konnten.",
   "stelle": {
    "osis": "JDG",
@@ -490,7 +420,7 @@
   }
  },
  {
-  "id": "p50",
+  "id": "p43",
   "fakt": "Gideon durfte nur mit den Männern kämpfen, die das Wasser mit der Hand zum Mund schöpften und leckten wie ein Hund.",
   "stelle": {
    "osis": "JDG",
@@ -500,7 +430,7 @@
   }
  },
  {
-  "id": "p51",
+  "id": "p44",
   "fakt": "In der Bibel steht eine Fabel, in der die Bäume einen König über sich salben wollen.",
   "stelle": {
    "osis": "JDG",
@@ -510,17 +440,7 @@
   }
  },
  {
-  "id": "p52",
-  "fakt": "König Saul war einen ganzen Kopf größer als alle anderen im Volk.",
-  "stelle": {
-   "osis": "1SA",
-   "kapitel": 9,
-   "von": 2,
-   "bis": 2
-  }
- },
- {
-  "id": "p53",
+  "id": "p45",
   "fakt": "Saul wurde zum König gesalbt, während er eigentlich die verlaufenen Eselinnen seines Vaters suchte.",
   "stelle": {
    "osis": "1SA",
@@ -530,7 +450,7 @@
   }
  },
  {
-  "id": "p54",
+  "id": "p46",
   "fakt": "David stellte sich einmal wahnsinnig und ließ seinen Speichel in den Bart laufen.",
   "stelle": {
    "osis": "1SA",
@@ -540,7 +460,7 @@
   }
  },
  {
-  "id": "p55",
+  "id": "p47",
   "fakt": "Goliaths Speerspitze wog 600 Lot Eisen – etwa sieben Kilo.",
   "stelle": {
    "osis": "1SA",
@@ -550,7 +470,7 @@
   }
  },
  {
-  "id": "p56",
+  "id": "p48",
   "fakt": "Die Philister schickten die Bundeslade mit goldenen Mäusen als Sühnegabe zurück.",
   "stelle": {
    "osis": "1SA",
@@ -560,7 +480,7 @@
   }
  },
  {
-  "id": "p57",
+  "id": "p49",
   "fakt": "Usa starb, weil er die Bundeslade festhielt, als die Rinder stolperten.",
   "stelle": {
    "osis": "2SA",
@@ -570,7 +490,7 @@
   }
  },
  {
-  "id": "p58",
+  "id": "p50",
   "fakt": "Joas wurde schon mit sieben Jahren König von Juda.",
   "stelle": {
    "osis": "2KI",
@@ -580,7 +500,7 @@
   }
  },
  {
-  "id": "p59",
+  "id": "p51",
   "fakt": "Manasse regierte 55 Jahre – länger als jeder andere König von Juda.",
   "stelle": {
    "osis": "2KI",
@@ -590,7 +510,7 @@
   }
  },
  {
-  "id": "p60",
+  "id": "p52",
   "fakt": "Das Fest des Perserkönigs Ahasveros im Buch Esther dauerte 180 Tage.",
   "stelle": {
    "osis": "EST",
@@ -600,7 +520,7 @@
   }
  },
  {
-  "id": "p61",
+  "id": "p53",
   "fakt": "Bevor Esther zum König durfte, wurde sie zwölf Monate lang mit Ölen und Parfüm vorbereitet.",
   "stelle": {
    "osis": "EST",
@@ -610,17 +530,7 @@
   }
  },
  {
-  "id": "p62",
-  "fakt": "Haman ließ einen 50 Ellen hohen Galgen bauen – und wurde dann selbst daran aufgehängt.",
-  "stelle": {
-   "osis": "EST",
-   "kapitel": 7,
-   "von": 9,
-   "bis": 10
-  }
- },
- {
-  "id": "p63",
+  "id": "p54",
   "fakt": "Hiobs drei Töchter werden mit Namen genannt – eine hieß „Keren-Happuch“, auf Deutsch etwa „Schminkhorn“.",
   "stelle": {
    "osis": "JOB",
@@ -630,17 +540,7 @@
   }
  },
  {
-  "id": "p64",
-  "fakt": "Im Buch Hiob wird ein Seeungeheuer namens Leviathan beschrieben.",
-  "stelle": {
-   "osis": "JOB",
-   "kapitel": 41,
-   "von": 1,
-   "bis": 1
-  }
- },
- {
-  "id": "p65",
+  "id": "p55",
   "fakt": "Psalm 14 und Psalm 53 sind fast wortgleich.",
   "stelle": {
    "osis": "PSA",
@@ -650,7 +550,7 @@
   }
  },
  {
-  "id": "p66",
+  "id": "p56",
   "fakt": "Im Buch Prediger steht: „Des vielen Büchermachens ist kein Ende.“",
   "stelle": {
    "osis": "ECC",
@@ -660,7 +560,7 @@
   }
  },
  {
-  "id": "p67",
+  "id": "p57",
   "fakt": "Ein Prophet wurde von einem Löwen getötet – doch der Löwe fraß weder ihn noch seinen Esel und blieb einfach daneben stehen.",
   "stelle": {
    "osis": "1KI",
@@ -670,7 +570,7 @@
   }
  },
  {
-  "id": "p68",
+  "id": "p58",
   "fakt": "Auf Elias Wort hin fiel zweimal Feuer vom Himmel auf jeweils 50 Soldaten.",
   "stelle": {
    "osis": "2KI",
@@ -680,17 +580,7 @@
   }
  },
  {
-  "id": "p69",
-  "fakt": "Elia saß unter einem Wacholder und bat Gott, sterben zu dürfen.",
-  "stelle": {
-   "osis": "1KI",
-   "kapitel": 19,
-   "von": 4,
-   "bis": 4
-  }
- },
- {
-  "id": "p70",
+  "id": "p59",
   "fakt": "Moses Frau Zippora beschnitt ihren Sohn mit einem scharfen Stein.",
   "stelle": {
    "osis": "EXO",
@@ -700,17 +590,7 @@
   }
  },
  {
-  "id": "p71",
-  "fakt": "Gideons Männer gewannen eine Schlacht mit Posaunen, zerschlagenen Krügen und Fackeln.",
-  "stelle": {
-   "osis": "JDG",
-   "kapitel": 7,
-   "von": 20,
-   "bis": 20
-  }
- },
- {
-  "id": "p72",
+  "id": "p60",
   "fakt": "Jeremia vergrub auf Gottes Befehl einen Gürtel am Euphrat und grub ihn später verrottet wieder aus.",
   "stelle": {
    "osis": "JER",
@@ -720,7 +600,7 @@
   }
  },
  {
-  "id": "p73",
+  "id": "p61",
   "fakt": "Jeremia kaufte einen Acker, während seine Stadt gerade belagert wurde.",
   "stelle": {
    "osis": "JER",
@@ -730,7 +610,7 @@
   }
  },
  {
-  "id": "p74",
+  "id": "p62",
   "fakt": "König Jojakim schnitt die Buchrolle mit Jeremias Worten Stück für Stück ab und warf sie ins Feuer.",
   "stelle": {
    "osis": "JER",
@@ -740,17 +620,7 @@
   }
  },
  {
-  "id": "p75",
-  "fakt": "Daniel und seine Freunde aßen zehn Tage lang nur Gemüse und sahen danach gesünder aus als alle anderen.",
-  "stelle": {
-   "osis": "DAN",
-   "kapitel": 1,
-   "von": 12,
-   "bis": 15
-  }
- },
- {
-  "id": "p76",
+  "id": "p63",
   "fakt": "Beim Bau der Mauer in Jerusalem arbeiteten die Leute mit einer Hand und hielten mit der anderen eine Waffe.",
   "stelle": {
    "osis": "NEH",
@@ -760,7 +630,7 @@
   }
  },
  {
-  "id": "p77",
+  "id": "p64",
   "fakt": "Nehemia raufte Männern vor Zorn die Haare aus.",
   "stelle": {
    "osis": "NEH",
@@ -770,7 +640,7 @@
   }
  },
  {
-  "id": "p78",
+  "id": "p65",
   "fakt": "Jesus heilte einen Blinden, indem er ihm in die Augen spuckte.",
   "stelle": {
    "osis": "MRK",
@@ -780,27 +650,7 @@
   }
  },
  {
-  "id": "p79",
-  "fakt": "Petrus fand eine Münze im Maul eines Fisches – damit bezahlte er die Tempelsteuer.",
-  "stelle": {
-   "osis": "MAT",
-   "kapitel": 17,
-   "von": 27,
-   "bis": 27
-  }
- },
- {
-  "id": "p80",
-  "fakt": "Jesus ließ böse Geister in eine Herde von etwa 2000 Schweinen fahren, die sich in den See stürzten.",
-  "stelle": {
-   "osis": "MRK",
-   "kapitel": 5,
-   "von": 13,
-   "bis": 13
-  }
- },
- {
-  "id": "p81",
+  "id": "p66",
   "fakt": "Die Leute legten Kranke auf die Straße, damit wenigstens der Schatten des Petrus auf sie fiel.",
   "stelle": {
    "osis": "ACT",
@@ -810,7 +660,7 @@
   }
  },
  {
-  "id": "p82",
+  "id": "p67",
   "fakt": "Schweißtücher und Schürzen, die Paulus berührt hatte, wurden zu Kranken gebracht – und sie wurden gesund.",
   "stelle": {
    "osis": "ACT",
@@ -820,7 +670,7 @@
   }
  },
  {
-  "id": "p83",
+  "id": "p68",
   "fakt": "Sieben Söhne eines Hohepriesters wurden von einem besessenen Mann verprügelt und flohen nackt.",
   "stelle": {
    "osis": "ACT",
@@ -830,7 +680,7 @@
   }
  },
  {
-  "id": "p84",
+  "id": "p69",
   "fakt": "In Ephesus verbrannten neue Christen Zauberbücher im Wert von 50.000 Silbergroschen.",
   "stelle": {
    "osis": "ACT",
@@ -840,17 +690,7 @@
   }
  },
  {
-  "id": "p85",
-  "fakt": "Paulus floh aus Damaskus, indem man ihn in einem Korb über die Stadtmauer herunterließ.",
-  "stelle": {
-   "osis": "ACT",
-   "kapitel": 9,
-   "von": 25,
-   "bis": 25
-  }
- },
- {
-  "id": "p86",
+  "id": "p70",
   "fakt": "König Herodes Agrippa wurde von einem Engel geschlagen und von Würmern zerfressen.",
   "stelle": {
    "osis": "ACT",
@@ -860,17 +700,7 @@
   }
  },
  {
-  "id": "p87",
-  "fakt": "Petrus sah in einer Vision ein großes Tuch voller Tiere vom Himmel herunterkommen.",
-  "stelle": {
-   "osis": "ACT",
-   "kapitel": 10,
-   "von": 11,
-   "bis": 12
-  }
- },
- {
-  "id": "p88",
+  "id": "p71",
   "fakt": "Auf dem Schiff, mit dem Paulus Schiffbruch erlitt, waren genau 276 Menschen.",
   "stelle": {
    "osis": "ACT",
@@ -880,7 +710,7 @@
   }
  },
  {
-  "id": "p89",
+  "id": "p72",
   "fakt": "Nach der Auferstehung fingen die Jünger genau 153 große Fische.",
   "stelle": {
    "osis": "JHN",
@@ -890,7 +720,7 @@
   }
  },
  {
-  "id": "p90",
+  "id": "p73",
   "fakt": "Die Prophetin Hanna war 84 Jahre alt und verließ den Tempel praktisch nie.",
   "stelle": {
    "osis": "LUK",
@@ -900,7 +730,7 @@
   }
  },
  {
-  "id": "p91",
+  "id": "p74",
   "fakt": "Im Stammbaum Jesu bei Matthäus werden vier Frauen genannt, darunter Rahab aus Jericho.",
   "stelle": {
    "osis": "MAT",
@@ -910,17 +740,7 @@
   }
  },
  {
-  "id": "p92",
-  "fakt": "Bei Jesu Tod öffneten sich Gräber, und viele Verstorbene kamen in die Stadt.",
-  "stelle": {
-   "osis": "MAT",
-   "kapitel": 27,
-   "von": 52,
-   "bis": 53
-  }
- },
- {
-  "id": "p93",
+  "id": "p75",
   "fakt": "Die Frau von Pilatus hatte einen Traum über Jesus und warnte ihren Mann.",
   "stelle": {
    "osis": "MAT",
@@ -930,17 +750,7 @@
   }
  },
  {
-  "id": "p94",
-  "fakt": "Nach seiner Auferstehung aß Jesus vor den Jüngern ein Stück gebratenen Fisch.",
-  "stelle": {
-   "osis": "LUK",
-   "kapitel": 24,
-   "von": 42,
-   "bis": 43
-  }
- },
- {
-  "id": "p95",
+  "id": "p76",
   "fakt": "Jesus erschien nach seiner Auferstehung mehr als 500 Menschen auf einmal.",
   "stelle": {
    "osis": "1CO",
@@ -950,7 +760,7 @@
   }
  },
  {
-  "id": "p96",
+  "id": "p77",
   "fakt": "Paulus erlitt dreimal Schiffbruch und trieb einmal einen Tag und eine Nacht auf dem Meer.",
   "stelle": {
    "osis": "2CO",
@@ -960,7 +770,7 @@
   }
  },
  {
-  "id": "p97",
+  "id": "p78",
   "fakt": "Paulus bat Timotheus, ihm seinen Mantel mitzubringen, den er in Troas vergessen hatte.",
   "stelle": {
    "osis": "2TI",
@@ -970,7 +780,7 @@
   }
  },
  {
-  "id": "p98",
+  "id": "p79",
   "fakt": "Paulus riet Timotheus, wegen seines Magens nicht nur Wasser, sondern auch etwas Wein zu trinken.",
   "stelle": {
    "osis": "1TI",
@@ -980,7 +790,7 @@
   }
  },
  {
-  "id": "p99",
+  "id": "p80",
   "fakt": "Der Judasbrief zitiert eine Prophezeiung von Henoch, die in keinem anderen biblischen Buch steht.",
   "stelle": {
    "osis": "JUD",
@@ -990,7 +800,7 @@
   }
  },
  {
-  "id": "p100",
+  "id": "p81",
   "fakt": "Das neue Jerusalem in der Offenbarung ist ein Würfel – gleich lang, breit und hoch.",
   "stelle": {
    "osis": "REV",
@@ -1000,17 +810,7 @@
   }
  },
  {
-  "id": "p101",
-  "fakt": "Jedes Tor des neuen Jerusalem besteht aus einer einzigen Perle.",
-  "stelle": {
-   "osis": "REV",
-   "kapitel": 21,
-   "von": 21,
-   "bis": 21
-  }
- },
- {
-  "id": "p102",
+  "id": "p82",
   "fakt": "In der Offenbarung kommen Heuschrecken mit Menschengesichtern und Haaren wie Frauenhaar vor.",
   "stelle": {
    "osis": "REV",
@@ -1020,27 +820,7 @@
   }
  },
  {
-  "id": "p103",
-  "fakt": "Der neue Apostel Matthias wurde per Los bestimmt.",
-  "stelle": {
-   "osis": "ACT",
-   "kapitel": 1,
-   "von": 26,
-   "bis": 26
-  }
- },
- {
-  "id": "p104",
-  "fakt": "Rahabs Haus war direkt in die Stadtmauer von Jericho gebaut.",
-  "stelle": {
-   "osis": "JOS",
-   "kapitel": 2,
-   "von": 15,
-   "bis": 15
-  }
- },
- {
-  "id": "p105",
+  "id": "p83",
   "fakt": "Mordechai deckte einen Mordplan von zwei Türhütern gegen den König auf.",
   "stelle": {
    "osis": "EST",
@@ -1050,7 +830,7 @@
   }
  },
  {
-  "id": "p106",
+  "id": "p84",
   "fakt": "Pharaos Zauberer konnten die ersten Plagen mit ihrer Magie nachmachen.",
   "stelle": {
    "osis": "EXO",
@@ -1060,17 +840,7 @@
   }
  },
  {
-  "id": "p107",
-  "fakt": "Joseph ließ seinen silbernen Becher heimlich in Benjamins Getreidesack verstecken.",
-  "stelle": {
-   "osis": "GEN",
-   "kapitel": 44,
-   "von": 2,
-   "bis": 2
-  }
- },
- {
-  "id": "p108",
+  "id": "p85",
   "fakt": "Isaak war 60 Jahre alt, als seine Zwillinge geboren wurden.",
   "stelle": {
    "osis": "GEN",
@@ -1080,7 +850,7 @@
   }
  },
  {
-  "id": "p109",
+  "id": "p86",
   "fakt": "Joseph war 30 Jahre alt, als er vor dem Pharao stand.",
   "stelle": {
    "osis": "GEN",
@@ -1090,27 +860,7 @@
   }
  },
  {
-  "id": "p110",
-  "fakt": "Der Name „Babel“ wird in der Bibel mit „verwirren“ erklärt.",
-  "stelle": {
-   "osis": "GEN",
-   "kapitel": 11,
-   "von": 9,
-   "bis": 9
-  }
- },
- {
-  "id": "p111",
-  "fakt": "Von Henoch heißt es, er „ward nicht mehr gesehen“, weil Gott ihn wegnahm – er starb nicht.",
-  "stelle": {
-   "osis": "GEN",
-   "kapitel": 5,
-   "von": 24,
-   "bis": 24
-  }
- },
- {
-  "id": "p112",
+  "id": "p87",
   "fakt": "Die Philister bekamen schmerzhafte Beulen, solange sie die Bundeslade bei sich hatten.",
   "stelle": {
    "osis": "1SA",
@@ -1120,7 +870,7 @@
   }
  },
  {
-  "id": "p113",
+  "id": "p88",
   "fakt": "Hesekiel sah in einer Vision Räder voller Augen.",
   "stelle": {
    "osis": "EZK",
@@ -1130,7 +880,7 @@
   }
  },
  {
-  "id": "p114",
+  "id": "p89",
   "fakt": "Jesus nannte die Brüder Jakobus und Johannes „Donnerskinder“.",
   "stelle": {
    "osis": "MRK",
@@ -1140,7 +890,7 @@
   }
  },
  {
-  "id": "p115",
+  "id": "p90",
   "fakt": "Ein Engel bewegte von Zeit zu Zeit das Wasser im Teich Betesda – wer zuerst hineinstieg, wurde gesund.",
   "stelle": {
    "osis": "JHN",
@@ -1150,17 +900,7 @@
   }
  },
  {
-  "id": "p116",
-  "fakt": "Ein Zöllner namens Zachäus versprach, jedem, den er betrogen hatte, das Vierfache zurückzugeben.",
-  "stelle": {
-   "osis": "LUK",
-   "kapitel": 19,
-   "von": 8,
-   "bis": 8
-  }
- },
- {
-  "id": "p117",
+  "id": "p91",
   "fakt": "Bei der Hochzeit zu Kana verwandelte Jesus 500 bis 700 Liter Wasser in Wein – sechs große Steinkrüge voll.",
   "stelle": {
    "osis": "JHN",
@@ -1170,17 +910,7 @@
   }
  },
  {
-  "id": "p118",
-  "fakt": "Jael tötete den Feldherrn Sisera, indem sie ihm im Schlaf einen Zeltpflock durch die Schläfe schlug.",
-  "stelle": {
-   "osis": "JDG",
-   "kapitel": 4,
-   "von": 21,
-   "bis": 21
-  }
- },
- {
-  "id": "p119",
+  "id": "p92",
   "fakt": "Abimelech wurde von einer Frau mit einem Mühlstein getroffen – und ließ sich dann schnell von seinem Diener töten, damit niemand sagen konnte, eine Frau habe ihn umgebracht.",
   "stelle": {
    "osis": "JDG",
@@ -1190,7 +920,7 @@
   }
  },
  {
-  "id": "p120",
+  "id": "p93",
   "fakt": "Jephtha gelobte, das Erste zu opfern, was ihm aus seinem Haus entgegenkommt – es war seine eigene Tochter.",
   "stelle": {
    "osis": "JDG",
@@ -1200,7 +930,7 @@
   }
  },
  {
-  "id": "p121",
+  "id": "p94",
   "fakt": "In der Bibel bauen Bienen Honig im Kadaver eines toten Löwen.",
   "stelle": {
    "osis": "JDG",
@@ -1210,7 +940,7 @@
   }
  },
  {
-  "id": "p122",
+  "id": "p95",
   "fakt": "Simson gab auf seiner Hochzeit ein Rätsel auf, um 30 Hemden und 30 Feierkleider zu gewinnen.",
   "stelle": {
    "osis": "JDG",
@@ -1220,7 +950,7 @@
   }
  },
  {
-  "id": "p123",
+  "id": "p96",
   "fakt": "Michal legte ein Götzenbild mit einem Ziegenfell am Kopf ins Bett, damit es aussah, als läge David krank darin.",
   "stelle": {
    "osis": "1SA",
@@ -1230,17 +960,7 @@
   }
  },
  {
-  "id": "p124",
-  "fakt": "David schnitt König Saul in einer Höhle heimlich einen Zipfel vom Mantel ab.",
-  "stelle": {
-   "osis": "1SA",
-   "kapitel": 24,
-   "von": 5,
-   "bis": 5
-  }
- },
- {
-  "id": "p125",
+  "id": "p97",
   "fakt": "Nabal wurde „wie ein Stein“, als er hörte, was seine Frau Abigail getan hatte – zehn Tage später starb er.",
   "stelle": {
    "osis": "1SA",
@@ -1250,7 +970,7 @@
   }
  },
  {
-  "id": "p126",
+  "id": "p98",
   "fakt": "Asahel war so schnell, dass die Bibel ihn mit einem Reh auf dem Feld vergleicht.",
   "stelle": {
    "osis": "2SA",
@@ -1260,7 +980,7 @@
   }
  },
  {
-  "id": "p127",
+  "id": "p99",
   "fakt": "Mephiboseth war an beiden Füßen lahm, weil seine Amme ihn als Kind auf der Flucht fallen ließ.",
   "stelle": {
    "osis": "2SA",
@@ -1270,7 +990,7 @@
   }
  },
  {
-  "id": "p128",
+  "id": "p100",
   "fakt": "Feinde schoren Davids Boten den halben Bart ab und schnitten ihnen die Kleider bis an den Gürtel ab.",
   "stelle": {
    "osis": "2SA",
@@ -1280,7 +1000,7 @@
   }
  },
  {
-  "id": "p129",
+  "id": "p101",
   "fakt": "Salomos Thron hatte sechs Stufen mit zwölf Löwenfiguren.",
   "stelle": {
    "osis": "1KI",
@@ -1290,7 +1010,7 @@
   }
  },
  {
-  "id": "p130",
+  "id": "p102",
   "fakt": "Die Königin von Saba schenkte Salomo 120 Zentner Gold.",
   "stelle": {
    "osis": "1KI",
@@ -1300,7 +1020,7 @@
   }
  },
  {
-  "id": "p131",
+  "id": "p103",
   "fakt": "Beim Bau von Salomos Tempel hörte man vor Ort keinen Hammer – die Steine wurden vorher fertig behauen.",
   "stelle": {
    "osis": "1KI",
@@ -1310,7 +1030,7 @@
   }
  },
  {
-  "id": "p132",
+  "id": "p104",
   "fakt": "Im Tempel Salomos stand ein riesiges gegossenes Wasserbecken, das „das Meer“ genannt wurde.",
   "stelle": {
    "osis": "1KI",
@@ -1320,7 +1040,7 @@
   }
  },
  {
-  "id": "p133",
+  "id": "p105",
   "fakt": "Isebel schminkte sich und schmückte ihr Haar, kurz bevor sie aus dem Fenster gestürzt wurde.",
   "stelle": {
    "osis": "2KI",
@@ -1330,7 +1050,7 @@
   }
  },
  {
-  "id": "p134",
+  "id": "p106",
   "fakt": "König Jehu war bekannt dafür, seinen Wagen zu fahren „wie ein Unsinniger“.",
   "stelle": {
    "osis": "2KI",
@@ -1340,7 +1060,7 @@
   }
  },
  {
-  "id": "p135",
+  "id": "p107",
   "fakt": "Elisa machte einen giftigen Eintopf essbar, indem er Mehl hineinwarf.",
   "stelle": {
    "osis": "2KI",
@@ -1350,7 +1070,7 @@
   }
  },
  {
-  "id": "p136",
+  "id": "p108",
   "fakt": "Elisa machte eine verdorbene Quelle mit einer Schale Salz wieder gesund.",
   "stelle": {
    "osis": "2KI",
@@ -1360,7 +1080,7 @@
   }
  },
  {
-  "id": "p137",
+  "id": "p109",
   "fakt": "Elisa speiste 100 Männer mit nur 20 Gerstenbroten – und es blieb noch übrig.",
   "stelle": {
    "osis": "2KI",
@@ -1370,7 +1090,7 @@
   }
  },
  {
-  "id": "p138",
+  "id": "p110",
   "fakt": "Eine Witwe füllte auf Elisas Wort aus einem einzigen kleinen Ölkrug alle Gefäße, die sie sich bei den Nachbarn geliehen hatte.",
   "stelle": {
    "osis": "2KI",
@@ -1380,7 +1100,7 @@
   }
  },
  {
-  "id": "p139",
+  "id": "p111",
   "fakt": "Elisas Diener Gehasi wurde aussätzig, weil er heimlich Geschenke von Naeman annahm.",
   "stelle": {
    "osis": "2KI",
@@ -1390,7 +1110,7 @@
   }
  },
  {
-  "id": "p140",
+  "id": "p112",
   "fakt": "Gott öffnete Elisas Diener die Augen, und er sah den Berg voller feuriger Pferde und Wagen.",
   "stelle": {
    "osis": "2KI",
@@ -1400,7 +1120,7 @@
   }
  },
  {
-  "id": "p141",
+  "id": "p113",
   "fakt": "Bei einer Hungersnot in Samaria kostete ein Eselskopf 80 Silberlinge.",
   "stelle": {
    "osis": "2KI",
@@ -1410,7 +1130,7 @@
   }
  },
  {
-  "id": "p142",
+  "id": "p114",
   "fakt": "Vier Aussätzige entdeckten als Erste, dass das ganze syrische Heer geflohen war.",
   "stelle": {
    "osis": "2KI",
@@ -1420,7 +1140,7 @@
   }
  },
  {
-  "id": "p143",
+  "id": "p115",
   "fakt": "Hiskia zeigte Gesandten aus Babylon stolz alle seine Schätze – Jesaja sagte daraufhin, alles werde nach Babylon kommen.",
   "stelle": {
    "osis": "2KI",
@@ -1430,7 +1150,7 @@
   }
  },
  {
-  "id": "p144",
+  "id": "p116",
   "fakt": "Als Esra das Gesetz vorlas, weinte das ganze Volk.",
   "stelle": {
    "osis": "NEH",
@@ -1440,7 +1160,7 @@
   }
  },
  {
-  "id": "p145",
+  "id": "p117",
   "fakt": "Weil der Perserkönig nicht schlafen konnte, ließ er sich die Chronik vorlesen – so kam Mordechais gute Tat ans Licht.",
   "stelle": {
    "osis": "EST",
@@ -1450,17 +1170,7 @@
   }
  },
  {
-  "id": "p146",
-  "fakt": "Haman musste ausgerechnet seinen Feind Mordechai auf dem Pferd des Königs durch die Stadt führen.",
-  "stelle": {
-   "osis": "EST",
-   "kapitel": 6,
-   "von": 11,
-   "bis": 11
-  }
- },
- {
-  "id": "p147",
+  "id": "p118",
   "fakt": "Hiob kratzte sich mit einer Tonscherbe, während er in der Asche saß.",
   "stelle": {
    "osis": "JOB",
@@ -1470,7 +1180,7 @@
   }
  },
  {
-  "id": "p148",
+  "id": "p119",
   "fakt": "Hiobs Freunde saßen sieben Tage und Nächte schweigend neben ihm auf der Erde.",
   "stelle": {
    "osis": "JOB",
@@ -1480,7 +1190,7 @@
   }
  },
  {
-  "id": "p149",
+  "id": "p120",
   "fakt": "In Hiob wird beschrieben, dass der Strauß seine Eier einfach im Sand liegen lässt.",
   "stelle": {
    "osis": "JOB",
@@ -1490,7 +1200,7 @@
   }
  },
  {
-  "id": "p150",
+  "id": "p121",
   "fakt": "In den Sprüchen heißt es: Eine schöne Frau ohne Zucht ist wie eine Sau mit einem goldenen Haarband.",
   "stelle": {
    "osis": "PRO",
@@ -1500,7 +1210,7 @@
   }
  },
  {
-  "id": "p151",
+  "id": "p122",
   "fakt": "Laut Sprüchen ist es besser, in einer Ecke auf dem Dach zu wohnen als mit einer zänkischen Frau im Haus.",
   "stelle": {
    "osis": "PRO",
@@ -1510,17 +1220,7 @@
   }
  },
  {
-  "id": "p152",
-  "fakt": "Die Bibel schickt Faulpelze zur Ameise, um von ihr zu lernen.",
-  "stelle": {
-   "osis": "PRO",
-   "kapitel": 6,
-   "von": 6,
-   "bis": 6
-  }
- },
- {
-  "id": "p153",
+  "id": "p123",
   "fakt": "Im Buch Prediger steht: Ein lebender Hund ist besser als ein toter Löwe.",
   "stelle": {
    "osis": "ECC",
@@ -1530,7 +1230,7 @@
   }
  },
  {
-  "id": "p154",
+  "id": "p124",
   "fakt": "Im Hohelied werden Zähne mit einer Herde frisch geschorener Schafe verglichen.",
   "stelle": {
    "osis": "SNG",
@@ -1540,7 +1240,7 @@
   }
  },
  {
-  "id": "p155",
+  "id": "p125",
   "fakt": "Im Hohelied wird ein Hals mit dem Turm Davids verglichen.",
   "stelle": {
    "osis": "SNG",
@@ -1550,7 +1250,7 @@
   }
  },
  {
-  "id": "p156",
+  "id": "p126",
   "fakt": "Die Seraphim bei Jesaja haben jeweils sechs Flügel.",
   "stelle": {
    "osis": "ISA",
@@ -1560,17 +1260,7 @@
   }
  },
  {
-  "id": "p157",
-  "fakt": "Ein Seraph berührte Jesajas Lippen mit einer glühenden Kohle.",
-  "stelle": {
-   "osis": "ISA",
-   "kapitel": 6,
-   "von": 6,
-   "bis": 7
-  }
- },
- {
-  "id": "p158",
+  "id": "p127",
   "fakt": "Jeremia trug als Zeichen ein hölzernes Joch um den Hals.",
   "stelle": {
    "osis": "JER",
@@ -1580,7 +1270,7 @@
   }
  },
  {
-  "id": "p159",
+  "id": "p128",
   "fakt": "Hesekiel sollte sich Kopf und Bart abrasieren und die Haare in drei Teile teilen.",
   "stelle": {
    "osis": "EZK",
@@ -1590,7 +1280,7 @@
   }
  },
  {
-  "id": "p160",
+  "id": "p129",
   "fakt": "Hesekiel sah einen Fluss aus dem Tempel fließen, der immer tiefer wurde, bis man darin schwimmen musste.",
   "stelle": {
    "osis": "EZK",
@@ -1600,37 +1290,7 @@
   }
  },
  {
-  "id": "p161",
-  "fakt": "Nebukadnezars goldenes Standbild war 60 Ellen hoch – rund 30 Meter.",
-  "stelle": {
-   "osis": "DAN",
-   "kapitel": 3,
-   "von": 1,
-   "bis": 1
-  }
- },
- {
-  "id": "p162",
-  "fakt": "In Nebukadnezars Traum hatte eine riesige Statue Füße aus Eisen und Ton.",
-  "stelle": {
-   "osis": "DAN",
-   "kapitel": 2,
-   "von": 33,
-   "bis": 33
-  }
- },
- {
-  "id": "p163",
-  "fakt": "Daniel betete dreimal am Tag am offenen Fenster in Richtung Jerusalem.",
-  "stelle": {
-   "osis": "DAN",
-   "kapitel": 6,
-   "von": 10,
-   "bis": 10
-  }
- },
- {
-  "id": "p164",
+  "id": "p130",
   "fakt": "Hosea kaufte seine Frau für 15 Silberlinge und anderthalb Scheffel Gerste zurück.",
   "stelle": {
    "osis": "HOS",
@@ -1640,7 +1300,7 @@
   }
  },
  {
-  "id": "p165",
+  "id": "p131",
   "fakt": "Amos sah in einer Vision einen Korb mit reifem Obst.",
   "stelle": {
    "osis": "AMO",
@@ -1650,7 +1310,7 @@
   }
  },
  {
-  "id": "p166",
+  "id": "p132",
   "fakt": "Sacharja sah einen fliegenden Brief, 20 Ellen lang und 10 Ellen breit.",
   "stelle": {
    "osis": "ZEC",
@@ -1660,7 +1320,7 @@
   }
  },
  {
-  "id": "p167",
+  "id": "p133",
   "fakt": "Sacharja sah in einer Vision eine Frau, die in einem Fass saß.",
   "stelle": {
    "osis": "ZEC",
@@ -1670,7 +1330,7 @@
   }
  },
  {
-  "id": "p168",
+  "id": "p134",
   "fakt": "Im Buch Maleachi fragt Gott: „Ist's recht, dass ein Mensch Gott täuscht?“ – es geht um den Zehnten.",
   "stelle": {
    "osis": "MAL",
@@ -1680,27 +1340,7 @@
   }
  },
  {
-  "id": "p169",
-  "fakt": "Während des Sturms schlief Jona tief unten im Schiff.",
-  "stelle": {
-   "osis": "JON",
-   "kapitel": 1,
-   "von": 5,
-   "bis": 5
-  }
- },
- {
-  "id": "p170",
-  "fakt": "Die Seeleute warfen Lose, um herauszufinden, wer am Sturm schuld war – das Los fiel auf Jona.",
-  "stelle": {
-   "osis": "JON",
-   "kapitel": 1,
-   "von": 7,
-   "bis": 7
-  }
- },
- {
-  "id": "p171",
+  "id": "p135",
   "fakt": "In Ninive mussten auch die Tiere fasten und Säcke tragen.",
   "stelle": {
    "osis": "JON",
@@ -1710,7 +1350,7 @@
   }
  },
  {
-  "id": "p172",
+  "id": "p136",
   "fakt": "Joseph sprach mit seinen Brüdern über einen Dolmetscher, obwohl er sie selbst verstand.",
   "stelle": {
    "osis": "GEN",
@@ -1720,7 +1360,7 @@
   }
  },
  {
-  "id": "p173",
+  "id": "p137",
   "fakt": "Joseph weinte so laut, dass es die Ägypter und der ganze Hof des Pharao hörten.",
   "stelle": {
    "osis": "GEN",
@@ -1730,7 +1370,7 @@
   }
  },
  {
-  "id": "p174",
+  "id": "p138",
   "fakt": "Jakob wurde in Ägypten einbalsamiert – das dauerte 40 Tage.",
   "stelle": {
    "osis": "GEN",
@@ -1740,17 +1380,7 @@
   }
  },
  {
-  "id": "p175",
-  "fakt": "Abraham gab seine Frau Sara aus Angst als seine Schwester aus.",
-  "stelle": {
-   "osis": "GEN",
-   "kapitel": 12,
-   "von": 13,
-   "bis": 13
-  }
- },
- {
-  "id": "p176",
+  "id": "p139",
   "fakt": "Sara war tatsächlich Abrahams Halbschwester.",
   "stelle": {
    "osis": "GEN",
@@ -1760,7 +1390,7 @@
   }
  },
  {
-  "id": "p177",
+  "id": "p140",
   "fakt": "Abrahams Knecht schwor einen Eid, indem er seine Hand unter Abrahams Hüfte legte.",
   "stelle": {
    "osis": "GEN",
@@ -1770,17 +1400,7 @@
   }
  },
  {
-  "id": "p178",
-  "fakt": "Jakob band sich Ziegenfelle um die Hände und den Hals, um sich als sein behaarter Bruder auszugeben.",
-  "stelle": {
-   "osis": "GEN",
-   "kapitel": 27,
-   "von": 16,
-   "bis": 16
-  }
- },
- {
-  "id": "p179",
+  "id": "p141",
   "fakt": "Als Jakob Rahel zum ersten Mal traf, küsste er sie und weinte laut.",
   "stelle": {
    "osis": "GEN",
@@ -1790,7 +1410,7 @@
   }
  },
  {
-  "id": "p180",
+  "id": "p142",
   "fakt": "Rahel nannte ihren Sohn im Sterben „Ben-Oni“ – Jakob nannte ihn dann Benjamin.",
   "stelle": {
    "osis": "GEN",
@@ -1800,17 +1420,7 @@
   }
  },
  {
-  "id": "p181",
-  "fakt": "Aarons Stab wurde zur Schlange und fraß die Schlangen der ägyptischen Zauberer.",
-  "stelle": {
-   "osis": "EXO",
-   "kapitel": 7,
-   "von": 12,
-   "bis": 12
-  }
- },
- {
-  "id": "p182",
+  "id": "p143",
   "fakt": "Bei der Froschplage kamen die Frösche sogar in die Backöfen und Teigschüsseln.",
   "stelle": {
    "osis": "EXO",
@@ -1820,17 +1430,7 @@
   }
  },
  {
-  "id": "p183",
-  "fakt": "Beim Auszug nahmen die Israeliten Gold, Silber und Kleider der Ägypter mit.",
-  "stelle": {
-   "osis": "EXO",
-   "kapitel": 12,
-   "von": 35,
-   "bis": 36
-  }
- },
- {
-  "id": "p184",
+  "id": "p144",
   "fakt": "Mose machte bitteres Wasser süß, indem er einen Baum hineinwarf.",
   "stelle": {
    "osis": "EXO",
@@ -1840,7 +1440,7 @@
   }
  },
  {
-  "id": "p185",
+  "id": "p145",
   "fakt": "Mose durfte Gott nur von hinten sehen.",
   "stelle": {
    "osis": "EXO",
@@ -1850,7 +1450,7 @@
   }
  },
  {
-  "id": "p186",
+  "id": "p146",
   "fakt": "Am Saum des Hohepriester-Gewandes hingen goldene Schellen.",
   "stelle": {
    "osis": "EXO",
@@ -1860,7 +1460,7 @@
   }
  },
  {
-  "id": "p187",
+  "id": "p147",
   "fakt": "Gott sagte: „Du sollst das Böcklein nicht kochen in seiner Mutter Milch.“",
   "stelle": {
    "osis": "EXO",
@@ -1870,7 +1470,7 @@
   }
  },
  {
-  "id": "p188",
+  "id": "p148",
   "fakt": "Der „Sündenbock“ kommt aus der Bibel – ein Bock wurde mit den Sünden des Volkes in die Wüste geschickt.",
   "stelle": {
    "osis": "LEV",
@@ -1880,7 +1480,7 @@
   }
  },
  {
-  "id": "p189",
+  "id": "p149",
   "fakt": "Kamele und Hasen galten im Gesetz des Mose als unrein.",
   "stelle": {
    "osis": "LEV",
@@ -1890,7 +1490,7 @@
   }
  },
  {
-  "id": "p190",
+  "id": "p150",
   "fakt": "Heuschrecken waren laut Gesetz des Mose erlaubt zu essen.",
   "stelle": {
    "osis": "LEV",
@@ -1900,17 +1500,7 @@
   }
  },
  {
-  "id": "p191",
-  "fakt": "Die Kundschafter trugen eine einzige Weintraube zu zweit an einer Stange.",
-  "stelle": {
-   "osis": "NUM",
-   "kapitel": 13,
-   "von": 23,
-   "bis": 23
-  }
- },
- {
-  "id": "p192",
+  "id": "p151",
   "fakt": "Neben den Riesen im verheißenen Land kamen sich die Kundschafter vor wie Heuschrecken.",
   "stelle": {
    "osis": "NUM",
@@ -1920,37 +1510,7 @@
   }
  },
  {
-  "id": "p193",
-  "fakt": "Mose schlug zweimal auf einen Felsen, statt mit ihm zu reden – deshalb durfte er nicht ins verheißene Land.",
-  "stelle": {
-   "osis": "NUM",
-   "kapitel": 20,
-   "von": 11,
-   "bis": 12
-  }
- },
- {
-  "id": "p194",
-  "fakt": "Der Jordan staute sich wie eine Mauer, als die Priester mit der Bundeslade hineintraten.",
-  "stelle": {
-   "osis": "JOS",
-   "kapitel": 3,
-   "von": 16,
-   "bis": 16
-  }
- },
- {
-  "id": "p195",
-  "fakt": "Josua ließ zwölf Steine aus dem Jordan als Denkmal aufstellen.",
-  "stelle": {
-   "osis": "JOS",
-   "kapitel": 4,
-   "von": 20,
-   "bis": 20
-  }
- },
- {
-  "id": "p196",
+  "id": "p152",
   "fakt": "Achan vergrub gestohlenes Gold und Silber im Boden seines Zeltes.",
   "stelle": {
    "osis": "JOS",
@@ -1960,7 +1520,7 @@
   }
  },
  {
-  "id": "p197",
+  "id": "p153",
   "fakt": "Die Gibeoniter täuschten Josua mit zerrissenen Kleidern und schimmeligem Brot.",
   "stelle": {
    "osis": "JOS",
@@ -1970,17 +1530,7 @@
   }
  },
  {
-  "id": "p198",
-  "fakt": "Ruth legte sich nachts zu den Füßen von Boas auf die Tenne.",
-  "stelle": {
-   "osis": "RUT",
-   "kapitel": 3,
-   "von": 7,
-   "bis": 7
-  }
- },
- {
-  "id": "p199",
+  "id": "p154",
   "fakt": "Um einen Handel zu bestätigen, zog man in Israel einen Schuh aus und gab ihn dem anderen.",
   "stelle": {
    "osis": "RUT",
@@ -1990,7 +1540,7 @@
   }
  },
  {
-  "id": "p200",
+  "id": "p155",
   "fakt": "Hanna betete so innig, dass der Priester Eli dachte, sie sei betrunken.",
   "stelle": {
    "osis": "1SA",
@@ -2000,7 +1550,7 @@
   }
  },
  {
-  "id": "p201",
+  "id": "p156",
   "fakt": "Der Priester Eli war 98 Jahre alt, fiel rückwärts vom Stuhl und brach sich das Genick.",
   "stelle": {
    "osis": "1SA",
@@ -2010,7 +1560,7 @@
   }
  },
  {
-  "id": "p202",
+  "id": "p157",
   "fakt": "Die Götzenstatue Dagon fiel über Nacht vor der Bundeslade auf ihr Gesicht.",
   "stelle": {
    "osis": "1SA",
@@ -2020,7 +1570,7 @@
   }
  },
  {
-  "id": "p203",
+  "id": "p158",
   "fakt": "Am nächsten Morgen lag Dagon wieder da – Kopf und Hände abgebrochen.",
   "stelle": {
    "osis": "1SA",
@@ -2030,7 +1580,7 @@
   }
  },
  {
-  "id": "p204",
+  "id": "p159",
   "fakt": "Jonathan aß verbotenerweise Honig – und „seine Augen wurden wacker“.",
   "stelle": {
    "osis": "1SA",
@@ -2040,7 +1590,7 @@
   }
  },
  {
-  "id": "p205",
+  "id": "p160",
   "fakt": "Jesus schlief während eines Sturms hinten im Boot auf einem Kissen.",
   "stelle": {
    "osis": "MRK",
@@ -2050,7 +1600,7 @@
   }
  },
  {
-  "id": "p206",
+  "id": "p161",
   "fakt": "Bei der Verklärung wurden Jesu Kleider so weiß, wie sie kein Färber auf Erden machen kann.",
   "stelle": {
    "osis": "MRK",
@@ -2060,17 +1610,7 @@
   }
  },
  {
-  "id": "p207",
-  "fakt": "Vier Männer deckten ein Dach ab, um einen Gelähmten zu Jesus herunterzulassen.",
-  "stelle": {
-   "osis": "MRK",
-   "kapitel": 2,
-   "von": 4,
-   "bis": 4
-  }
- },
- {
-  "id": "p208",
+  "id": "p162",
   "fakt": "Petrus war verheiratet – Jesus heilte seine Schwiegermutter.",
   "stelle": {
    "osis": "MAT",
@@ -2080,27 +1620,7 @@
   }
  },
  {
-  "id": "p209",
-  "fakt": "Bei der Auferstehung gab es ein Erdbeben, und die Wächter am Grab wurden „als wären sie tot“.",
-  "stelle": {
-   "osis": "MAT",
-   "kapitel": 28,
-   "von": 2,
-   "bis": 4
-  }
- },
- {
-  "id": "p210",
-  "fakt": "Jesus schrieb mit dem Finger auf die Erde, als man ihm eine Ehebrecherin brachte.",
-  "stelle": {
-   "osis": "JHN",
-   "kapitel": 8,
-   "von": 6,
-   "bis": 6
-  }
- },
- {
-  "id": "p211",
+  "id": "p163",
   "fakt": "Johannes rannte schneller als Petrus zum leeren Grab.",
   "stelle": {
    "osis": "JHN",
@@ -2110,7 +1630,7 @@
   }
  },
  {
-  "id": "p212",
+  "id": "p164",
   "fakt": "Am Ende des Johannesevangeliums steht, die Welt könnte die Bücher nicht fassen, wenn man alles über Jesus aufschriebe.",
   "stelle": {
    "osis": "JHN",
@@ -2120,27 +1640,7 @@
   }
  },
  {
-  "id": "p213",
-  "fakt": "Johannes der Täufer hüpfte schon im Bauch seiner Mutter, als die schwangere Maria zu Besuch kam.",
-  "stelle": {
-   "osis": "LUK",
-   "kapitel": 1,
-   "von": 41,
-   "bis": 41
-  }
- },
- {
-  "id": "p214",
-  "fakt": "Simeon wusste, dass er nicht sterben würde, bevor er den Messias gesehen hatte.",
-  "stelle": {
-   "osis": "LUK",
-   "kapitel": 2,
-   "von": 26,
-   "bis": 26
-  }
- },
- {
-  "id": "p215",
+  "id": "p165",
   "fakt": "Die Leute in Nazareth wollten Jesus von einem Abhang stürzen.",
   "stelle": {
    "osis": "LUK",
@@ -2150,17 +1650,7 @@
   }
  },
  {
-  "id": "p216",
-  "fakt": "In Gethsemane war Jesu Schweiß wie Blutstropfen, die auf die Erde fielen.",
-  "stelle": {
-   "osis": "LUK",
-   "kapitel": 22,
-   "von": 44,
-   "bis": 44
-  }
- },
- {
-  "id": "p217",
+  "id": "p166",
   "fakt": "Pilatus und Herodes wurden an dem Tag Freunde, an dem Jesus verurteilt wurde.",
   "stelle": {
    "osis": "LUK",
@@ -2170,7 +1660,7 @@
   }
  },
  {
-  "id": "p218",
+  "id": "p167",
   "fakt": "Am Pfingsttag spotteten Leute, die Jünger seien „voll süßen Weins“.",
   "stelle": {
    "osis": "ACT",
@@ -2180,7 +1670,7 @@
   }
  },
  {
-  "id": "p219",
+  "id": "p168",
   "fakt": "Paulus machte einen Zauberer namens Elymas für eine Zeit blind.",
   "stelle": {
    "osis": "ACT",
@@ -2190,7 +1680,7 @@
   }
  },
  {
-  "id": "p220",
+  "id": "p169",
   "fakt": "In Lystra hielten die Leute Paulus und Barnabas für die Götter Jupiter und Merkurius.",
   "stelle": {
    "osis": "ACT",
@@ -2200,17 +1690,7 @@
   }
  },
  {
-  "id": "p221",
-  "fakt": "In Athen entdeckte Paulus einen Altar mit der Aufschrift „Dem unbekannten Gott“.",
-  "stelle": {
-   "osis": "ACT",
-   "kapitel": 17,
-   "von": 23,
-   "bis": 23
-  }
- },
- {
-  "id": "p222",
+  "id": "p170",
   "fakt": "Paulus trieb einer Magd einen Wahrsagegeist aus – ihre Herren waren wütend, weil ihnen das Geschäft wegbrach.",
   "stelle": {
    "osis": "ACT",
@@ -2220,7 +1700,7 @@
   }
  },
  {
-  "id": "p223",
+  "id": "p171",
   "fakt": "Über 40 Männer schworen, nichts zu essen und zu trinken, bis sie Paulus getötet hätten.",
   "stelle": {
    "osis": "ACT",
@@ -2230,7 +1710,7 @@
   }
  },
  {
-  "id": "p224",
+  "id": "p172",
   "fakt": "Der Neffe von Paulus deckte den Mordplan gegen ihn auf.",
   "stelle": {
    "osis": "ACT",
@@ -2240,7 +1720,7 @@
   }
  },
  {
-  "id": "p225",
+  "id": "p173",
   "fakt": "Der Statthalter Festus rief Paulus zu: „Du rasest! Die große Kunst macht dich rasend.“",
   "stelle": {
    "osis": "ACT",
@@ -2250,7 +1730,7 @@
   }
  },
  {
-  "id": "p226",
+  "id": "p174",
   "fakt": "Paulus wohnte in Rom zwei Jahre lang in einer eigenen gemieteten Wohnung.",
   "stelle": {
    "osis": "ACT",
@@ -2260,7 +1740,7 @@
   }
  },
  {
-  "id": "p227",
+  "id": "p175",
   "fakt": "Paulus schreibt, er habe in Ephesus „mit wilden Tieren gefochten“.",
   "stelle": {
    "osis": "1CO",
@@ -2270,7 +1750,7 @@
   }
  },
  {
-  "id": "p228",
+  "id": "p176",
   "fakt": "Paulus zitiert in einem Brief einen Spruch, die Kreter seien „immer Lügner, böse Tiere und faule Bäuche“.",
   "stelle": {
    "osis": "TIT",
@@ -2280,17 +1760,7 @@
   }
  },
  {
-  "id": "p229",
-  "fakt": "Paulus schrieb: „Wer nicht will arbeiten, der soll auch nicht essen.“",
-  "stelle": {
-   "osis": "2TH",
-   "kapitel": 3,
-   "von": 10,
-   "bis": 10
-  }
- },
- {
-  "id": "p230",
+  "id": "p177",
   "fakt": "Paulus ermahnt im Philipperbrief zwei Frauen namens Euodia und Syntyche, sich zu vertragen.",
   "stelle": {
    "osis": "PHP",
@@ -2300,27 +1770,7 @@
   }
  },
  {
-  "id": "p231",
-  "fakt": "Jakobus vergleicht die Zunge mit einem kleinen Feuer, das einen ganzen Wald anzündet.",
-  "stelle": {
-   "osis": "JAS",
-   "kapitel": 3,
-   "von": 5,
-   "bis": 6
-  }
- },
- {
-  "id": "p232",
-  "fakt": "Laut 2. Petrus ist bei Gott ein Tag wie tausend Jahre.",
-  "stelle": {
-   "osis": "2PE",
-   "kapitel": 3,
-   "von": 8,
-   "bis": 8
-  }
- },
- {
-  "id": "p233",
+  "id": "p178",
   "fakt": "In der Offenbarung kommt ein Drache mit sieben Köpfen und zehn Hörnern vor.",
   "stelle": {
    "osis": "REV",
@@ -2330,7 +1780,7 @@
   }
  },
  {
-  "id": "p234",
+  "id": "p179",
   "fakt": "In der Offenbarung fallen zentnerschwere Hagelsteine vom Himmel.",
   "stelle": {
    "osis": "REV",
@@ -2340,13 +1790,1003 @@
   }
  },
  {
-  "id": "p235",
+  "id": "p180",
   "fakt": "Die Mauer des neuen Jerusalem ist aus Jaspis, und ihre Grundsteine sind zwölf verschiedene Edelsteine.",
   "stelle": {
    "osis": "REV",
    "kapitel": 21,
    "von": 18,
    "bis": 19
+  }
+ },
+ {
+  "id": "p181",
+  "fakt": "Goliath hatte einen Bruder namens Lahmi, dessen Spießstange so dick war wie ein Weberbaum.",
+  "stelle": {
+   "osis": "1CH",
+   "kapitel": 20,
+   "von": 5,
+   "bis": 5
+  }
+ },
+ {
+  "id": "p182",
+  "fakt": "Ein König ließ 70 Königen die Daumen und großen Zehen abhacken – sie mussten die Brotreste unter seinem Tisch aufsammeln.",
+  "stelle": {
+   "osis": "JDG",
+   "kapitel": 1,
+   "von": 7,
+   "bis": 7
+  }
+ },
+ {
+  "id": "p183",
+  "fakt": "Ein Mann namens Samgar erschlug 600 Philister mit einem Ochsenstecken.",
+  "stelle": {
+   "osis": "JDG",
+   "kapitel": 3,
+   "von": 31,
+   "bis": 31
+  }
+ },
+ {
+  "id": "p184",
+  "fakt": "Der Syrer Naeman nahm zwei Maultierlasten Erde aus Israel mit nach Hause, um darauf Gott anzubeten.",
+  "stelle": {
+   "osis": "2KI",
+   "kapitel": 5,
+   "von": 17,
+   "bis": 17
+  }
+ },
+ {
+  "id": "p185",
+  "fakt": "Davids Held Benaja stieg zur Schneezeit in einen Brunnen hinab und erschlug dort einen Löwen.",
+  "stelle": {
+   "osis": "2SA",
+   "kapitel": 23,
+   "von": 20,
+   "bis": 20
+  }
+ },
+ {
+  "id": "p186",
+  "fakt": "Benaja erschlug einen Ägypter mit dessen eigenem Spieß, den er ihm vorher aus der Hand gerissen hatte.",
+  "stelle": {
+   "osis": "2SA",
+   "kapitel": 23,
+   "von": 21,
+   "bis": 21
+  }
+ },
+ {
+  "id": "p187",
+  "fakt": "Einer von Davids Helden kämpfte so lange, bis seine Hand müde am Schwert erstarrte.",
+  "stelle": {
+   "osis": "2SA",
+   "kapitel": 23,
+   "von": 10,
+   "bis": 10
+  }
+ },
+ {
+  "id": "p188",
+  "fakt": "König Salomo hatte zwölf Amtleute, von denen jeder einen Monat im Jahr für den Königshof sorgen musste.",
+  "stelle": {
+   "osis": "1KI",
+   "kapitel": 4,
+   "von": 7,
+   "bis": 7
+  }
+ },
+ {
+  "id": "p189",
+  "fakt": "Salomos Hof brauchte pro Tag 30 Kor feines Mehl und 60 Kor anderes Mehl.",
+  "stelle": {
+   "osis": "1KI",
+   "kapitel": 4,
+   "von": 22,
+   "bis": 22
+  }
+ },
+ {
+  "id": "p190",
+  "fakt": "Salomo konnte laut Bibel über Bäume, Tiere, Vögel, Gewürm und Fische reden.",
+  "stelle": {
+   "osis": "1KI",
+   "kapitel": 4,
+   "von": 33,
+   "bis": 33
+  }
+ },
+ {
+  "id": "p191",
+  "fakt": "König Ahasja fiel durch das Gitter seines Obergemachs und ließ danach den Götzen Baal-Sebub fragen, ob er gesund wird.",
+  "stelle": {
+   "osis": "2KI",
+   "kapitel": 1,
+   "von": 2,
+   "bis": 2
+  }
+ },
+ {
+  "id": "p192",
+  "fakt": "Die Philister erlaubten in Israel keine Schmiede – die Israeliten mussten sogar ihre Pflugscharen bei den Philistern schärfen lassen.",
+  "stelle": {
+   "osis": "1SA",
+   "kapitel": 13,
+   "von": 19,
+   "bis": 20
+  }
+ },
+ {
+  "id": "p193",
+  "fakt": "In einer Schlacht hatten im ganzen Heer Israels nur Saul und Jonathan ein Schwert.",
+  "stelle": {
+   "osis": "1SA",
+   "kapitel": 13,
+   "von": 22,
+   "bis": 22
+  }
+ },
+ {
+  "id": "p194",
+  "fakt": "König Usija wurde aussätzig, weil er im Tempel selbst Räucherwerk opfern wollte.",
+  "stelle": {
+   "osis": "2CH",
+   "kapitel": 26,
+   "von": 19,
+   "bis": 19
+  }
+ },
+ {
+  "id": "p195",
+  "fakt": "König Usija hatte laut Bibel „Lust zum Ackerwerk“.",
+  "stelle": {
+   "osis": "2CH",
+   "kapitel": 26,
+   "von": 10,
+   "bis": 10
+  }
+ },
+ {
+  "id": "p196",
+  "fakt": "König Asa wurde krank an den Füßen und suchte nicht Gott, sondern die Ärzte.",
+  "stelle": {
+   "osis": "2CH",
+   "kapitel": 16,
+   "von": 12,
+   "bis": 12
+  }
+ },
+ {
+  "id": "p197",
+  "fakt": "König Josaphat ließ Schiffe bauen, die nach Ophir fahren sollten – doch sie zerbrachen schon im Hafen.",
+  "stelle": {
+   "osis": "1KI",
+   "kapitel": 22,
+   "von": 48,
+   "bis": 48
+  }
+ },
+ {
+  "id": "p198",
+  "fakt": "König Hiskia wurde mit einem Pflaster aus Feigen geheilt.",
+  "stelle": {
+   "osis": "2KI",
+   "kapitel": 20,
+   "von": 7,
+   "bis": 7
+  }
+ },
+ {
+  "id": "p199",
+  "fakt": "Der Assyrerkönig Sanherib wurde von zweien seiner Söhne erschlagen, während er seinen Gott anbetete.",
+  "stelle": {
+   "osis": "2KI",
+   "kapitel": 19,
+   "von": 37,
+   "bis": 37
+  }
+ },
+ {
+  "id": "p200",
+  "fakt": "Das syrische Heer floh, weil Gott es Wagen und Pferde hören ließ, die gar nicht da waren.",
+  "stelle": {
+   "osis": "2KI",
+   "kapitel": 7,
+   "von": 6,
+   "bis": 6
+  }
+ },
+ {
+  "id": "p201",
+  "fakt": "Eine kluge Frau aus Thekoa erzählte König David eine erfundene Geschichte, damit er seinen Sohn Absalom zurückholt.",
+  "stelle": {
+   "osis": "2SA",
+   "kapitel": 14,
+   "von": 2,
+   "bis": 2
+  }
+ },
+ {
+  "id": "p202",
+  "fakt": "Ein Mann namens Simei warf mit Steinen nach König David und verfluchte ihn.",
+  "stelle": {
+   "osis": "2SA",
+   "kapitel": 16,
+   "von": 6,
+   "bis": 6
+  }
+ },
+ {
+  "id": "p203",
+  "fakt": "Davids Berater Ahitophel erhängte sich, als man seinem Rat nicht folgte.",
+  "stelle": {
+   "osis": "2SA",
+   "kapitel": 17,
+   "von": 23,
+   "bis": 23
+  }
+ },
+ {
+  "id": "p204",
+  "fakt": "Elia schickte seinen Diener siebenmal los, um nach Regen zu schauen – erst kam nur eine Wolke, klein wie eine Hand.",
+  "stelle": {
+   "osis": "1KI",
+   "kapitel": 18,
+   "von": 43,
+   "bis": 44
+  }
+ },
+ {
+  "id": "p205",
+  "fakt": "König Ahab verkleidete sich in der Schlacht – trotzdem traf ihn ein Pfeil, den jemand nur „von ungefähr“ abschoss.",
+  "stelle": {
+   "osis": "1KI",
+   "kapitel": 22,
+   "von": 34,
+   "bis": 34
+  }
+ },
+ {
+  "id": "p206",
+  "fakt": "In einer Vision des Propheten Micha schickt Gott einen „falschen Geist“ in den Mund von 400 Propheten.",
+  "stelle": {
+   "osis": "1KI",
+   "kapitel": 22,
+   "von": 22,
+   "bis": 22
+  }
+ },
+ {
+  "id": "p207",
+  "fakt": "Eine reiche Frau aus Sunem baute dem Propheten Elisa ein eigenes kleines Zimmer auf ihrem Dach.",
+  "stelle": {
+   "osis": "2KI",
+   "kapitel": 4,
+   "von": 10,
+   "bis": 10
+  }
+ },
+ {
+  "id": "p208",
+  "fakt": "Als Elisa ein totes Kind wieder lebendig machte, schnaubte der Junge zuerst siebenmal und öffnete dann die Augen.",
+  "stelle": {
+   "osis": "2KI",
+   "kapitel": 4,
+   "von": 35,
+   "bis": 35
+  }
+ },
+ {
+  "id": "p209",
+  "fakt": "Obadja versteckte 100 Propheten in zwei Höhlen und versorgte sie mit Brot und Wasser.",
+  "stelle": {
+   "osis": "1KI",
+   "kapitel": 18,
+   "von": 4,
+   "bis": 4
+  }
+ },
+ {
+  "id": "p210",
+  "fakt": "Der Prophet Jesaja gab seinem Sohn den Namen „Raubebald-Eilebeute“.",
+  "stelle": {
+   "osis": "ISA",
+   "kapitel": 8,
+   "von": 3,
+   "bis": 3
+  }
+ },
+ {
+  "id": "p211",
+  "fakt": "Hesekiel sollte sein Brot über Kuhmist backen.",
+  "stelle": {
+   "osis": "EZK",
+   "kapitel": 4,
+   "von": 15,
+   "bis": 15
+  }
+ },
+ {
+  "id": "p212",
+  "fakt": "Als Hesekiels Frau starb, verbot Gott ihm, um sie zu trauern.",
+  "stelle": {
+   "osis": "EZK",
+   "kapitel": 24,
+   "von": 16,
+   "bis": 18
+  }
+ },
+ {
+  "id": "p213",
+  "fakt": "Gott verbot dem Propheten Jeremia zu heiraten.",
+  "stelle": {
+   "osis": "JER",
+   "kapitel": 16,
+   "von": 2,
+   "bis": 2
+  }
+ },
+ {
+  "id": "p214",
+  "fakt": "Die Rechabiter tranken nie Wein, bauten keine Häuser und wohnten nur in Zelten.",
+  "stelle": {
+   "osis": "JER",
+   "kapitel": 35,
+   "von": 6,
+   "bis": 7
+  }
+ },
+ {
+  "id": "p215",
+  "fakt": "Jeremia wurde mit alten Lumpen unter den Achseln an Seilen aus der Grube gezogen.",
+  "stelle": {
+   "osis": "JER",
+   "kapitel": 38,
+   "von": 11,
+   "bis": 12
+  }
+ },
+ {
+  "id": "p216",
+  "fakt": "Daniel sah in einer Vision einen Ziegenbock mit einem großen Horn zwischen den Augen.",
+  "stelle": {
+   "osis": "DAN",
+   "kapitel": 8,
+   "von": 5,
+   "bis": 5
+  }
+ },
+ {
+  "id": "p217",
+  "fakt": "Laut Haggai stecken Leute, die nicht an Gott denken, ihr Geld in einen löchrigen Beutel.",
+  "stelle": {
+   "osis": "HAG",
+   "kapitel": 1,
+   "von": 6,
+   "bis": 6
+  }
+ },
+ {
+  "id": "p218",
+  "fakt": "Laut Sacharja wird auf den Schellen der Pferde einmal „Heilig dem HERRN“ stehen.",
+  "stelle": {
+   "osis": "ZEC",
+   "kapitel": 14,
+   "von": 20,
+   "bis": 20
+  }
+ },
+ {
+  "id": "p219",
+  "fakt": "Im Buch Esther werden die zehn Söhne Hamans namentlich aufgezählt.",
+  "stelle": {
+   "osis": "EST",
+   "kapitel": 9,
+   "von": 7,
+   "bis": 10
+  }
+ },
+ {
+  "id": "p220",
+  "fakt": "Nehemia und seine Leute zogen beim Mauerbau ihre Kleider nicht aus – sogar das Baden ließen sie ausfallen.",
+  "stelle": {
+   "osis": "NEH",
+   "kapitel": 4,
+   "von": 23,
+   "bis": 23
+  }
+ },
+ {
+  "id": "p221",
+  "fakt": "Bei einer Versammlung unter Esra saß das ganze Volk zitternd im strömenden Regen.",
+  "stelle": {
+   "osis": "EZR",
+   "kapitel": 10,
+   "von": 9,
+   "bis": 9
+  }
+ },
+ {
+  "id": "p222",
+  "fakt": "Im Buch Hiob wird ein Tier namens Behemoth beschrieben, dessen Schwanz sich streckt wie eine Zeder.",
+  "stelle": {
+   "osis": "JOB",
+   "kapitel": 40,
+   "von": 15,
+   "bis": 17
+  }
+ },
+ {
+  "id": "p223",
+  "fakt": "In Psalm 136 kommt in jedem einzelnen Vers „denn seine Güte währet ewiglich“ vor.",
+  "stelle": {
+   "osis": "PSA",
+   "kapitel": 136,
+   "von": 1,
+   "bis": 1
+  }
+ },
+ {
+  "id": "p224",
+  "fakt": "Laut Sprüchen ist jemand, der sich in einen fremden Streit einmischt, wie einer, der einen Hund bei den Ohren zwackt.",
+  "stelle": {
+   "osis": "PRO",
+   "kapitel": 26,
+   "von": 17,
+   "bis": 17
+  }
+ },
+ {
+  "id": "p225",
+  "fakt": "In den Sprüchen werden Ameisen, Kaninchen, Heuschrecken und Spinnen als besonders weise Tiere gelobt.",
+  "stelle": {
+   "osis": "PRO",
+   "kapitel": 30,
+   "von": 24,
+   "bis": 28
+  }
+ },
+ {
+  "id": "p226",
+  "fakt": "Im Hohelied werden Haare mit einer Herde Ziegen verglichen.",
+  "stelle": {
+   "osis": "SNG",
+   "kapitel": 4,
+   "von": 1,
+   "bis": 1
+  }
+ },
+ {
+  "id": "p227",
+  "fakt": "Im Hohelied wird eine Nase mit einem Turm auf dem Libanon verglichen.",
+  "stelle": {
+   "osis": "SNG",
+   "kapitel": 7,
+   "von": 4,
+   "bis": 4
+  }
+ },
+ {
+  "id": "p228",
+  "fakt": "Im Hohelied wird ein Bauch mit einem Weizenhaufen verglichen, der mit Rosen umsteckt ist.",
+  "stelle": {
+   "osis": "SNG",
+   "kapitel": 7,
+   "von": 2,
+   "bis": 2
+  }
+ },
+ {
+  "id": "p229",
+  "fakt": "Ein Mann namens Jabez betete, Gott möge sein Gebiet vergrößern – und Gott tat es.",
+  "stelle": {
+   "osis": "1CH",
+   "kapitel": 4,
+   "von": 10,
+   "bis": 10
+  }
+ },
+ {
+  "id": "p230",
+  "fakt": "Laut Josua schickte Gott Hornissen vor Israel her, die die Feinde vertrieben.",
+  "stelle": {
+   "osis": "JOS",
+   "kapitel": 24,
+   "von": 12,
+   "bis": 12
+  }
+ },
+ {
+  "id": "p231",
+  "fakt": "Jesus legte einem Taubstummen die Finger in die Ohren und berührte seine Zunge mit Speichel.",
+  "stelle": {
+   "osis": "MRK",
+   "kapitel": 7,
+   "von": 33,
+   "bis": 33
+  }
+ },
+ {
+  "id": "p232",
+  "fakt": "Ein Blinder sah nach Jesu erster Berührung Menschen, „als sähe er Bäume gehen“.",
+  "stelle": {
+   "osis": "MRK",
+   "kapitel": 8,
+   "von": 24,
+   "bis": 24
+  }
+ },
+ {
+  "id": "p233",
+  "fakt": "Die Familie Jesu wollte ihn einmal festhalten, weil sie dachten, er sei von Sinnen.",
+  "stelle": {
+   "osis": "MRK",
+   "kapitel": 3,
+   "von": 21,
+   "bis": 21
+  }
+ },
+ {
+  "id": "p234",
+  "fakt": "Jesus nannte König Herodes einen „Fuchs“.",
+  "stelle": {
+   "osis": "LUK",
+   "kapitel": 13,
+   "von": 32,
+   "bis": 32
+  }
+ },
+ {
+  "id": "p235",
+  "fakt": "Jesus sagte, wenn seine Jünger schweigen würden, würden die Steine schreien.",
+  "stelle": {
+   "osis": "LUK",
+   "kapitel": 19,
+   "von": 40,
+   "bis": 40
+  }
+ },
+ {
+  "id": "p236",
+  "fakt": "Jesu Gewand hatte keine Naht – es war von oben an in einem Stück gewebt.",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 19,
+   "von": 23,
+   "bis": 23
+  }
+ },
+ {
+  "id": "p237",
+  "fakt": "Nikodemus brachte rund 100 Pfund Myrrhe und Aloe zum Begräbnis Jesu.",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 19,
+   "von": 39,
+   "bis": 39
+  }
+ },
+ {
+  "id": "p238",
+  "fakt": "Im leeren Grab lag das Schweißtuch Jesu nicht bei den Leinentüchern, sondern zusammengewickelt an einem eigenen Ort.",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 20,
+   "von": 7,
+   "bis": 7
+  }
+ },
+ {
+  "id": "p239",
+  "fakt": "Der Jünger Thomas trug den Beinamen „Zwilling“.",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 11,
+   "von": 16,
+   "bis": 16
+  }
+ },
+ {
+  "id": "p240",
+  "fakt": "Petrus war beim Fischen nackt – als er Jesus am Ufer sah, zog er sich an und sprang dann ins Wasser.",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 21,
+   "von": 7,
+   "bis": 7
+  }
+ },
+ {
+  "id": "p241",
+  "fakt": "In Ephesus schrie eine Menschenmenge zwei Stunden lang „Groß ist die Diana der Epheser!“.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 19,
+   "von": 34,
+   "bis": 34
+  }
+ },
+ {
+  "id": "p242",
+  "fakt": "Ein Goldschmied namens Demetrius hetzte gegen Paulus, weil er um sein Geschäft mit Götzentempelchen fürchtete.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 19,
+   "von": 24,
+   "bis": 27
+  }
+ },
+ {
+  "id": "p243",
+  "fakt": "Das Schiff, mit dem Paulus nach Rom fuhr, trug das Zeichen der Zwillinge Kastor und Pollux.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 28,
+   "von": 11,
+   "bis": 11
+  }
+ },
+ {
+  "id": "p244",
+  "fakt": "Bei Paulus' Schiffbruch wollten die Soldaten alle Gefangenen töten, damit keiner wegschwimmt.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 27,
+   "von": 42,
+   "bis": 42
+  }
+ },
+ {
+  "id": "p245",
+  "fakt": "Im Sturm warfen die Seeleute sogar den ganzen Weizen ins Meer, um das Schiff leichter zu machen.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 27,
+   "von": 38,
+   "bis": 38
+  }
+ },
+ {
+  "id": "p246",
+  "fakt": "Als der befreite Petrus an die Tür klopfte, freute sich die Magd Rhode so sehr, dass sie vergaß, ihm aufzumachen.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 12,
+   "von": 13,
+   "bis": 14
+  }
+ },
+ {
+  "id": "p247",
+  "fakt": "Nachdem Philippus den Kämmerer getauft hatte, wurde er vom Geist weggerückt und fand sich in Asdod wieder.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 8,
+   "von": 39,
+   "bis": 40
+  }
+ },
+ {
+  "id": "p248",
+  "fakt": "Der Evangelist Philippus hatte vier Töchter, die alle weissagten.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 21,
+   "von": 9,
+   "bis": 9
+  }
+ },
+ {
+  "id": "p249",
+  "fakt": "Der Prophet Agabus fesselte sich mit dem Gürtel von Paulus Hände und Füße, um zu zeigen, was Paulus erwartet.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 21,
+   "von": 11,
+   "bis": 11
+  }
+ },
+ {
+  "id": "p250",
+  "fakt": "Paulus warnt vor einem „Alexander, dem Schmied“, der ihm viel Böses angetan hat.",
+  "stelle": {
+   "osis": "2TI",
+   "kapitel": 4,
+   "von": 14,
+   "bis": 14
+  }
+ },
+ {
+  "id": "p251",
+  "fakt": "Ein Mitarbeiter namens Demas verließ Paulus, weil er „diese Welt lieb gewonnen“ hatte.",
+  "stelle": {
+   "osis": "2TI",
+   "kapitel": 4,
+   "von": 10,
+   "bis": 10
+  }
+ },
+ {
+  "id": "p252",
+  "fakt": "Paulus erzählt, dass jemand einmal bis in den „dritten Himmel“ entrückt wurde.",
+  "stelle": {
+   "osis": "2CO",
+   "kapitel": 12,
+   "von": 2,
+   "bis": 2
+  }
+ },
+ {
+  "id": "p253",
+  "fakt": "Paulus bekam fünfmal „vierzig Streiche weniger einen“.",
+  "stelle": {
+   "osis": "2CO",
+   "kapitel": 11,
+   "von": 24,
+   "bis": 24
+  }
+ },
+ {
+  "id": "p254",
+  "fakt": "Paulus erwähnt Leute, die sich „für die Toten“ taufen ließen.",
+  "stelle": {
+   "osis": "1CO",
+   "kapitel": 15,
+   "von": 29,
+   "bis": 29
+  }
+ },
+ {
+  "id": "p255",
+  "fakt": "Im 3. Johannesbrief wird ein Mann namens Diotrephes kritisiert, weil er immer der Erste sein wollte.",
+  "stelle": {
+   "osis": "3JN",
+   "kapitel": 1,
+   "von": 9,
+   "bis": 9
+  }
+ },
+ {
+  "id": "p256",
+  "fakt": "In der Offenbarung wollte Johannes vor einem Engel niederfallen – doch der Engel verbot es ihm.",
+  "stelle": {
+   "osis": "REV",
+   "kapitel": 19,
+   "von": 10,
+   "bis": 10
+  }
+ },
+ {
+  "id": "p257",
+  "fakt": "In der Offenbarung wirft ein Engel einen Stein wie einen großen Mühlstein ins Meer.",
+  "stelle": {
+   "osis": "REV",
+   "kapitel": 18,
+   "von": 21,
+   "bis": 21
+  }
+ },
+ {
+  "id": "p258",
+  "fakt": "In der Offenbarung haben Pferde Schwänze, die wie Schlangen sind und Köpfe haben.",
+  "stelle": {
+   "osis": "REV",
+   "kapitel": 9,
+   "von": 19,
+   "bis": 19
+  }
+ },
+ {
+  "id": "p259",
+  "fakt": "Lamech prahlte, er werde sich 77-mal rächen.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 4,
+   "von": 24,
+   "bis": 24
+  }
+ },
+ {
+  "id": "p260",
+  "fakt": "Jubal wird in der Bibel als Stammvater aller Geiger und Pfeifer genannt.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 4,
+   "von": 21,
+   "bis": 21
+  }
+ },
+ {
+  "id": "p261",
+  "fakt": "Tubal-Kain war laut Bibel der erste Schmied für Erz und Eisen.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 4,
+   "von": 22,
+   "bis": 22
+  }
+ },
+ {
+  "id": "p262",
+  "fakt": "Rebekkas Amme hieß Debora und wurde unter einer Eiche begraben, die „Klageeiche“ hieß.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 35,
+   "von": 8,
+   "bis": 8
+  }
+ },
+ {
+  "id": "p263",
+  "fakt": "Josephs silberner Becher diente angeblich auch zum Weissagen.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 44,
+   "von": 5,
+   "bis": 5
+  }
+ },
+ {
+  "id": "p264",
+  "fakt": "Auf dem Weg nach Ägypten wollte Gott Mose plötzlich töten.",
+  "stelle": {
+   "osis": "EXO",
+   "kapitel": 4,
+   "von": 24,
+   "bis": 24
+  }
+ },
+ {
+  "id": "p265",
+  "fakt": "Die Hebammen Siphra und Pua logen den Pharao an, um neugeborene Jungen zu retten.",
+  "stelle": {
+   "osis": "EXO",
+   "kapitel": 1,
+   "von": 15,
+   "bis": 19
+  }
+ },
+ {
+  "id": "p266",
+  "fakt": "Mose verbrannte das Goldene Kalb, zermalmte es zu Pulver, streute es ins Wasser und ließ das Volk davon trinken.",
+  "stelle": {
+   "osis": "EXO",
+   "kapitel": 32,
+   "von": 20,
+   "bis": 20
+  }
+ },
+ {
+  "id": "p267",
+  "fakt": "Für das Waschbecken der Stiftshütte wurden die Spiegel der Frauen eingeschmolzen.",
+  "stelle": {
+   "osis": "EXO",
+   "kapitel": 38,
+   "von": 8,
+   "bis": 8
+  }
+ },
+ {
+  "id": "p268",
+  "fakt": "Laut Gesetz des Mose ist ein Mann, dem die Haare ausfallen, kahl – aber rein.",
+  "stelle": {
+   "osis": "LEV",
+   "kapitel": 13,
+   "von": 40,
+   "bis": 40
+  }
+ },
+ {
+  "id": "p269",
+  "fakt": "Bileam ließ sieben Altäre bauen und darauf sieben Stiere und sieben Widder opfern.",
+  "stelle": {
+   "osis": "NUM",
+   "kapitel": 23,
+   "von": 1,
+   "bis": 1
+  }
+ },
+ {
+  "id": "p270",
+  "fakt": "Die Töchter Zelophehads erstritten, dass auch Töchter erben dürfen.",
+  "stelle": {
+   "osis": "NUM",
+   "kapitel": 27,
+   "von": 7,
+   "bis": 7
+  }
+ },
+ {
+  "id": "p271",
+  "fakt": "Wer im Gesetz des Mose ein Vogelnest fand, durfte die Jungen nehmen – aber nicht zusammen mit der Mutter.",
+  "stelle": {
+   "osis": "DEU",
+   "kapitel": 22,
+   "von": 6,
+   "bis": 7
+  }
+ },
+ {
+  "id": "p272",
+  "fakt": "Ein frisch verheirateter Mann musste laut Gesetz ein Jahr lang nicht in den Krieg.",
+  "stelle": {
+   "osis": "DEU",
+   "kapitel": 24,
+   "von": 5,
+   "bis": 5
+  }
+ },
+ {
+  "id": "p273",
+  "fakt": "Wer ein Haus baute, musste laut Gesetz ein Geländer um das Dach machen.",
+  "stelle": {
+   "osis": "DEU",
+   "kapitel": 22,
+   "von": 8,
+   "bis": 8
+  }
+ },
+ {
+  "id": "p274",
+  "fakt": "Gideon hatte 70 Söhne.",
+  "stelle": {
+   "osis": "JDG",
+   "kapitel": 8,
+   "von": 30,
+   "bis": 30
+  }
+ },
+ {
+  "id": "p275",
+  "fakt": "Der Stamm Dan stahl einem Mann namens Micha sein Götzenbild – und nahm gleich seinen Priester mit.",
+  "stelle": {
+   "osis": "JDG",
+   "kapitel": 18,
+   "von": 18,
+   "bis": 20
+  }
+ },
+ {
+  "id": "p276",
+  "fakt": "Der Engel, der Simsons Geburt ankündigte, fuhr in der Flamme des Opferfeuers zum Himmel.",
+  "stelle": {
+   "osis": "JDG",
+   "kapitel": 13,
+   "von": 20,
+   "bis": 20
+  }
+ },
+ {
+  "id": "p277",
+  "fakt": "Boas sagte beim Essen zu Ruth, sie solle ihren Bissen in den Essig tauchen.",
+  "stelle": {
+   "osis": "RUT",
+   "kapitel": 2,
+   "von": 14,
+   "bis": 14
+  }
+ },
+ {
+  "id": "p278",
+  "fakt": "Samuels Mutter brachte ihm jedes Jahr ein neues kleines Oberkleid in den Tempel.",
+  "stelle": {
+   "osis": "1SA",
+   "kapitel": 2,
+   "von": 19,
+   "bis": 19
+  }
+ },
+ {
+  "id": "p279",
+  "fakt": "Die Philister hängten Sauls Leichnam an die Stadtmauer von Beth-Sean.",
+  "stelle": {
+   "osis": "1SA",
+   "kapitel": 31,
+   "von": 10,
+   "bis": 10
   }
  }
 ]
