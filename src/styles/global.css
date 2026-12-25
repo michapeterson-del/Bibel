@@ -389,6 +389,53 @@ span.notiz-reaktion { cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   .stepper button { transition: none; }
 }
+.ff-ergebnis {
+  text-align: center;
+  padding: 20px 16px;
+  border-radius: var(--radius);
+  margin-bottom: 6px;
+}
+.ff-ergebnis.gewonnen { background: var(--salbei-bg); color: var(--salbei-fg); }
+.ff-ergebnis.verloren { background: var(--fehler-bg); color: var(--fehler-fg); }
+.ff-ergebnis.teils { background: var(--gelb-bg); color: var(--gelb-fg); }
+.ff-ergebnis-titel { margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.25; }
+.ff-abschnitt {
+  margin: 20px 0 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.ff-reveal {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 8px;
+}
+.ff-reveal.faker {
+  background: var(--fehler-bg);
+  color: var(--fehler-fg);
+  border: 2px solid var(--fehler-fg);
+}
+.ff-reveal-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ff-reveal-name { font-size: 1.1rem; font-weight: 700; }
+.ff-reveal-fakt { margin: 8px 0 0; font-size: 1rem; line-height: 1.45; }
+.ff-reveal-stelle { margin: 6px 0 0; font-size: 0.85rem; color: var(--text-muted); }
+.ff-pill {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.ff-pill.gut { background: var(--salbei-bg); color: var(--salbei-fg); }
+.ff-pill.schlecht { background: var(--fehler-fg); color: var(--fehler-bg); }
+.ff-pill.warn { background: var(--gelb-bg); color: var(--gelb-fg); }
+.ff-plus { margin: 8px 0 0; font-size: 0.85rem; font-weight: 700; color: var(--gold); }
+.ff-reveal.faker .ff-plus { color: inherit; }
+.ff-plus-klein { font-size: 0.82rem; font-weight: 700; color: var(--gold); }
 .ff-party-buehne {
   min-height: 75vh;
   display: flex;
