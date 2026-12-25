@@ -50,7 +50,12 @@ export default function FakeFaktPartyScreen() {
   }, []);
 
   const spieler = namen.map((n, i) => n.trim() || `Spieler ${i + 1}`);
-  const maxFaker = Math.max(1, Math.floor((namen.length - 1) / 2));
+  // Mindestens zwei Ehrliche, sonst gibt es nichts mehr herauszufinden
+  const maxFaker = Math.max(1, namen.length - 2);
+
+  useEffect(() => {
+    setFakerAnzahl((f) => Math.min(f, Math.max(1, namen.length - 2)));
+  }, [namen.length]);
 
   async function neueRunde(liste = spieler) {
     const gesehen = new Set((await kvGet<string[]>("fakefakt_party_gesehen")) ?? []);
@@ -127,12 +132,35 @@ export default function FakeFaktPartyScreen() {
           </div>
         )}
         <div className="card" style={{ marginBottom: 12 }}>
-          <p style={{ fontWeight: 600, margin: "0 0 8px" }}>Wer spielt mit?</p>
+          <p style={{ fontWeight: 600, margin: "0 0 10px" }}>Wie viele spielen mit?</p>
+          <div className="stepper" style={{ marginBottom: 14 }}>
+            <button
+              aria-label="Einen Spieler weniger"
+              disabled={namen.length <= MIN_SPIELER}
+              onClick={() => setNamen((prev) => prev.slice(0, -1))}
+            >
+              −
+            </button>
+            <span className="stepper-wert">
+              <strong>{namen.length}</strong> Spieler
+            </span>
+            <button
+              aria-label="Einen Spieler mehr"
+              disabled={namen.length >= MAX_SPIELER}
+              onClick={() => setNamen((prev) => [...prev, ""])}
+            >
+              +
+            </button>
+          </div>
           {namen.map((name, i) => (
-            <div key={i} style={{ display: "flex", gap: 6, marginBottom: 6 }}>
+            <div key={i} className="ff-spieler-zeile">
+              <span className="ff-spieler-nr">{i + 1}</span>
               <input
+                type="text"
                 value={name}
-                placeholder={`Spieler ${i + 1}`}
+                placeholder={`Name von Spieler ${i + 1}`}
+                autoComplete="off"
+                enterKeyHint="next"
                 onChange={(e) => setNamen((prev) => prev.map((n, j) => (j === i ? e.target.value : n)))}
                 style={{ flex: 1 }}
               />
@@ -140,31 +168,30 @@ export default function FakeFaktPartyScreen() {
                 <button
                   className="icon-btn"
                   aria-label={`${spieler[i]} entfernen`}
-                  onClick={() => {
-                    setNamen((prev) => prev.filter((_, j) => j !== i));
-                    setFakerAnzahl((f) => Math.min(f, Math.max(1, Math.floor((namen.length - 2) / 2))));
-                  }}
+                  onClick={() => setNamen((prev) => prev.filter((_, j) => j !== i))}
                 >
                   ×
                 </button>
               )}
             </div>
           ))}
-          {namen.length < MAX_SPIELER && (
-            <button className="chip" onClick={() => setNamen((prev) => [...prev, ""])}>
-              + Spieler
-            </button>
-          )}
         </div>
         <div className="card" style={{ marginBottom: 12 }}>
-          <p style={{ fontWeight: 600, margin: "0 0 8px" }}>Wie viele Faker?</p>
-          <div className="chip-row">
-            {Array.from({ length: maxFaker }, (_, i) => i + 1).map((n) => (
-              <button key={n} className={`chip ${fakerAnzahl === n ? "active" : ""}`} onClick={() => setFakerAnzahl(n)}>
-                {n}
-              </button>
-            ))}
+          <p style={{ fontWeight: 600, margin: "0 0 10px" }}>Wie viele Faker?</p>
+          <div className="stepper">
+            <button aria-label="Einen Faker weniger" disabled={fakerAnzahl <= 1} onClick={() => setFakerAnzahl((f) => f - 1)}>
+              −
+            </button>
+            <span className="stepper-wert">
+              <strong>{fakerAnzahl}</strong> Faker
+            </span>
+            <button aria-label="Einen Faker mehr" disabled={fakerAnzahl >= maxFaker} onClick={() => setFakerAnzahl((f) => f + 1)}>
+              +
+            </button>
           </div>
+          <p style={{ margin: "10px 0 0", fontSize: "0.82rem", color: "var(--text-muted)", textAlign: "center" }}>
+            {namen.length - fakerAnzahl} bekommen einen echten Fakt, {fakerAnzahl} {fakerAnzahl === 1 ? "muss" : "müssen"} sich einen ausdenken.
+          </p>
         </div>
         <button className="btn" style={{ width: "100%" }} onClick={spielStarten}>
           Spiel starten
