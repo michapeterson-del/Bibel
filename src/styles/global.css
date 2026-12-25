@@ -307,6 +307,63 @@ span.notiz-reaktion { cursor: default; }
   font-style: italic;
 }
 
+.ff-karte {
+  min-height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-width: 2px;
+  animation: abzeichen-pop 0.35s var(--ease-out);
+  transition: border-color var(--dur-feedback) var(--ease-out), background var(--dur-feedback) var(--ease-out);
+}
+.ff-aussage {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.ff-karte.gut { border-color: var(--salbei-fg); background: var(--salbei-bg); color: var(--salbei-fg); }
+.ff-karte.schlecht { border-color: var(--fehler-fg); background: var(--fehler-bg); color: var(--fehler-fg); }
+.ff-knopf {
+  flex: 1;
+  min-height: 64px;
+  border-radius: var(--radius-lg, 16px);
+  border: none;
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--dur-feedback) var(--ease-out);
+}
+.ff-knopf:active { transform: scale(0.96); }
+.ff-knopf.fake { background: var(--fehler-bg); color: var(--fehler-fg); border: 2px solid var(--fehler-fg); }
+.ff-knopf.fakt { background: var(--salbei-bg); color: var(--salbei-fg); border: 2px solid var(--salbei-fg); }
+.ff-beleg {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--gold);
+  font-size: 0.9rem;
+  font-style: italic;
+}
+.ff-zeit {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.ff-zeit span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transition: width 0.25s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ff-karte { animation: none; }
+  .ff-knopf { transition: none; }
+}
+
 .neu-entdeckt {
   margin-bottom: 14px;
   border-color: var(--gold);
