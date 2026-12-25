@@ -171,11 +171,19 @@ export default function FakeFaktScreen() {
     return (
       <div>
         <Header title="Fake oder Fakt" onBack />
-        <p style={{ marginTop: 0 }}>
-          Steht das wirklich so in der Bibel – oder ist es ein Fake? {ALLE.length} Aussagen von Adam bis zur Offenbarung,
-          mit vielen typischen Irrtümern. Nach jeder Antwort siehst du die Bibelstelle dazu.
+        <button
+          className="tile"
+          style={{ marginBottom: 20, background: "var(--rose-bg)", color: "var(--rose-fg)" }}
+          onClick={() => navigate("/spiele/fakefakt/party")}
+        >
+          <span className="tile-title">Partyspiel</span>
+          <span className="tile-sub">Handy herumreichen: Jeder bekommt einen verrückten Bibel-Fakt – wer hat den Fake?</span>
+        </button>
+        <h3 style={{ marginBottom: 4 }}>Allein spielen</h3>
+        <p style={{ marginTop: 0, fontSize: "0.9rem", color: "var(--text-muted)" }}>
+          Steht das wirklich so in der Bibel – oder ist es ein Fake? {ALLE.length} Aussagen mit Auflösung und Bibelstelle.
         </p>
-        <button className="tile" style={{ marginBottom: 12, background: "var(--rose-bg)", color: "var(--rose-fg)" }} onClick={() => starten("runde")}>
+        <button className="tile" style={{ marginBottom: 12, background: "var(--blau-hell-bg)", color: "var(--blau-hell-fg)" }} onClick={() => starten("runde")}>
           <span className="tile-title">Runde spielen</span>
           <span className="tile-sub">
             {RUNDE} Aussagen mit Auflösung{bestwerte.runde ? ` · Bestwert: ${bestwerte.runde}/${RUNDE}` : ""}
