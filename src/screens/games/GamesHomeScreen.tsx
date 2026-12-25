@@ -2,6 +2,7 @@ import { useFlipNavigate } from "../../lib/pageFlip";
 import Header from "../../components/Header";
 
 const SPIELE = [
+  { to: "/spiele/fakefakt", titel: "Fake oder Fakt", sub: "Über 300 Aussagen – stimmt das wirklich so in der Bibel?", bg: "var(--rose-bg)", fg: "var(--rose-fg)" },
   { to: "/spiele/quiz", titel: "Bibelquiz", sub: "60 Fragen in 4 Stufen, solo oder als Spielleiter", bg: "var(--gelb-bg)", fg: "var(--gelb-fg)" },
   { to: "/spiele/tabu", titel: "Bibel Tabu", sub: "Begriffe erklären, ohne die Tabu-Wörter zu sagen", bg: "var(--apricot-bg)", fg: "var(--apricot-fg)" },
   { to: "/spiele/headsup", titel: "Heads Up!", sub: "Begriff auf der Stirn erraten lassen", bg: "var(--blau-hell-bg)", fg: "var(--blau-hell-fg)" },

@@ -1,0 +1,3710 @@
+[
+ {
+  "id": "ff1",
+  "aussage": "Gott erschuf die Welt in sechs Tagen und ruhte am siebten.",
+  "fakt": true,
+  "erklaerung": "So erzählt es der Schöpfungsbericht: Am siebten Tag ruhte Gott von seinen Werken.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 2,
+   "von": 2,
+   "bis": 3
+  }
+ },
+ {
+  "id": "ff2",
+  "aussage": "Eva aß von einem Apfel.",
+  "fakt": false,
+  "erklaerung": "Die Bibel spricht nur von einer „Frucht“. Der Apfel kam erst später durch Bilder und Tradition dazu – vermutlich, weil das lateinische „malum“ sowohl „Apfel“ als auch „Böses“ heißen kann.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 3,
+   "von": 6,
+   "bis": 6
+  }
+ },
+ {
+  "id": "ff3",
+  "aussage": "Adam und Eva hatten nur zwei Söhne.",
+  "fakt": false,
+  "erklaerung": "Neben Kain und Abel wird Seth genannt – und Adam „zeugte Söhne und Töchter“.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 5,
+   "von": 4,
+   "bis": 4
+  }
+ },
+ {
+  "id": "ff4",
+  "aussage": "Methusalah wurde 969 Jahre alt.",
+  "fakt": true,
+  "erklaerung": "Er ist der älteste Mensch, den die Bibel nennt.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 5,
+   "von": 27,
+   "bis": 27
+  }
+ },
+ {
+  "id": "ff5",
+  "aussage": "Noah nahm von allen Tieren genau ein Paar mit in die Arche.",
+  "fakt": false,
+  "erklaerung": "Von den reinen Tieren sollte er je sieben nehmen, von den unreinen je ein Paar.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 7,
+   "von": 2,
+   "bis": 2
+  }
+ },
+ {
+  "id": "ff6",
+  "aussage": "Bei der Sintflut regnete es 40 Tage und 40 Nächte.",
+  "fakt": true,
+  "erklaerung": "„Und kam ein Regen auf Erden vierzig Tage und vierzig Nächte.“",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 7,
+   "von": 12,
+   "bis": 12
+  }
+ },
+ {
+  "id": "ff7",
+  "aussage": "Noah ließ zuerst einen Raben aus der Arche fliegen.",
+  "fakt": true,
+  "erklaerung": "Erst den Raben, danach dreimal eine Taube.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 8,
+   "von": 7,
+   "bis": 7
+  }
+ },
+ {
+  "id": "ff8",
+  "aussage": "Die Arche strandete auf dem Berg Sinai.",
+  "fakt": false,
+  "erklaerung": "Sie setzte sich „auf das Gebirge Ararat“.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 8,
+   "von": 4,
+   "bis": 4
+  }
+ },
+ {
+  "id": "ff9",
+  "aussage": "Der Regenbogen ist das Zeichen für Gottes Bund mit Noah.",
+  "fakt": true,
+  "erklaerung": "Gott verspricht, die Erde nie wieder durch eine Flut zu verderben.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 9,
+   "von": 13,
+   "bis": 13
+  }
+ },
+ {
+  "id": "ff10",
+  "aussage": "Der Turm zu Babel wurde fertig gebaut.",
+  "fakt": false,
+  "erklaerung": "Gott verwirrte ihre Sprache – „und sie mussten aufhören, die Stadt zu bauen“.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 11,
+   "von": 8,
+   "bis": 8
+  }
+ },
+ {
+  "id": "ff11",
+  "aussage": "Abraham hieß ursprünglich Abram.",
+  "fakt": true,
+  "erklaerung": "Gott gab ihm den neuen Namen Abraham – „Vater vieler Völker“.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 17,
+   "von": 5,
+   "bis": 5
+  }
+ },
+ {
+  "id": "ff12",
+  "aussage": "Sara lachte, als sie hörte, dass sie im Alter noch einen Sohn bekommen sollte.",
+  "fakt": true,
+  "erklaerung": "Darum heißt ihr Sohn Isaak – „er lacht“.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 18,
+   "von": 12,
+   "bis": 12
+  }
+ },
+ {
+  "id": "ff13",
+  "aussage": "Abraham war 100 Jahre alt, als Isaak geboren wurde.",
+  "fakt": true,
+  "erklaerung": "„Abraham war hundert Jahre alt, da ihm sein Sohn Isaak geboren ward.“",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 21,
+   "von": 5,
+   "bis": 5
+  }
+ },
+ {
+  "id": "ff14",
+  "aussage": "Lots Frau wurde zu einer Salzsäule.",
+  "fakt": true,
+  "erklaerung": "Sie schaute beim Untergang Sodoms zurück.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 19,
+   "von": 26,
+   "bis": 26
+  }
+ },
+ {
+  "id": "ff15",
+  "aussage": "Abraham opferte am Ende tatsächlich seinen Sohn Isaak.",
+  "fakt": false,
+  "erklaerung": "Gott hielt ihn zurück und gab ihm einen Widder als Opfer.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 22,
+   "von": 12,
+   "bis": 13
+  }
+ },
+ {
+  "id": "ff16",
+  "aussage": "Esau und Jakob waren Zwillinge.",
+  "fakt": true,
+  "erklaerung": "Jakob kam auf die Welt und hielt dabei die Ferse seines Bruders fest.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 25,
+   "von": 24,
+   "bis": 26
+  }
+ },
+ {
+  "id": "ff17",
+  "aussage": "Esau verkaufte sein Erstgeburtsrecht für ein Linsengericht.",
+  "fakt": true,
+  "erklaerung": "Er kam hungrig vom Feld und tauschte es gegen Brot und Linsen.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 25,
+   "von": 34,
+   "bis": 34
+  }
+ },
+ {
+  "id": "ff18",
+  "aussage": "Esau war bei seiner Geburt rot und haarig.",
+  "fakt": true,
+  "erklaerung": "„Der erste, der herauskam, war rötlich, ganz rauh wie ein Fell.“",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 25,
+   "von": 25,
+   "bis": 25
+  }
+ },
+ {
+  "id": "ff19",
+  "aussage": "Jakob arbeitete insgesamt 14 Jahre, um Rahel heiraten zu dürfen.",
+  "fakt": true,
+  "erklaerung": "Erst sieben Jahre – dann bekam er Lea untergeschoben – und noch einmal sieben.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 29,
+   "von": 30,
+   "bis": 30
+  }
+ },
+ {
+  "id": "ff20",
+  "aussage": "Jakob rang eine Nacht lang mit Gott und bekam den Namen Israel.",
+  "fakt": true,
+  "erklaerung": "Am Jabbok – danach hinkte er an der Hüfte.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 32,
+   "von": 28,
+   "bis": 28
+  }
+ },
+ {
+  "id": "ff21",
+  "aussage": "Jakob hatte zwölf Söhne.",
+  "fakt": true,
+  "erklaerung": "Aus ihnen wurden die zwölf Stämme Israels.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 35,
+   "von": 22,
+   "bis": 22
+  }
+ },
+ {
+  "id": "ff22",
+  "aussage": "Rahel war die Mutter von Joseph und Benjamin.",
+  "fakt": true,
+  "erklaerung": "Die beiden jüngsten Söhne Jakobs.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 35,
+   "von": 24,
+   "bis": 24
+  }
+ },
+ {
+  "id": "ff23",
+  "aussage": "Joseph bekam von seinem Vater einen bunten Rock.",
+  "fakt": true,
+  "erklaerung": "Das machte seine Brüder neidisch.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 37,
+   "von": 3,
+   "bis": 3
+  }
+ },
+ {
+  "id": "ff24",
+  "aussage": "Josephs Brüder verkauften ihn für 30 Silberlinge.",
+  "fakt": false,
+  "erklaerung": "Es waren 20 Silberlinge. 30 Silberlinge bekam später Judas für den Verrat an Jesus.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 37,
+   "von": 28,
+   "bis": 28
+  }
+ },
+ {
+  "id": "ff25",
+  "aussage": "Joseph deutete dem Pharao den Traum von sieben fetten und sieben mageren Kühen.",
+  "fakt": true,
+  "erklaerung": "Sie standen für sieben satte und sieben Hungerjahre.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 41,
+   "von": 26,
+   "bis": 27
+  }
+ },
+ {
+  "id": "ff26",
+  "aussage": "Mose wurde als Baby in einem Kästchen auf den Nil gesetzt.",
+  "fakt": true,
+  "erklaerung": "Seine Mutter versteckte ihn im Schilf am Ufer.",
+  "stelle": {
+   "osis": "EXO",
+   "kapitel": 2,
+   "von": 3,
+   "bis": 3
+  }
+ },
+ {
+  "id": "ff27",
+  "aussage": "Die Tochter des Pharao fand den kleinen Mose.",
+  "fakt": true,
+  "erklaerung": "Sie gab ihm auch seinen Namen.",
+  "stelle": {
+   "osis": "EXO",
+   "kapitel": 2,
+   "von": 5,
+   "bis": 10
+  }
+ },
+ {
+  "id": "ff28",
+  "aussage": "Gott sprach zu Mose aus einem brennenden Dornbusch.",
+  "fakt": true,
+  "erklaerung": "Der Busch brannte, wurde aber nicht verzehrt.",
+  "stelle": {
+   "osis": "EXO",
+   "kapitel": 3,
+   "von": 2,
+   "bis": 2
+  }
+ },
+ {
+  "id": "ff29",
+  "aussage": "Moses Schwiegervater hieß Jethro.",
+  "fakt": true,
+  "erklaerung": "Er war Priester in Midian.",
+  "stelle": {
+   "osis": "EXO",
+   "kapitel": 3,
+   "von": 1,
+   "bis": 1
+  }
+ },
+ {
+  "id": "ff30",
+  "aussage": "Gott schickte sieben Plagen über Ägypten.",
+  "fakt": false,
+  "erklaerung": "Es waren zehn Plagen – von Blut bis zum Tod der Erstgeburt.",
+  "stelle": {
+   "osis": "EXO",
+   "kapitel": 12,
+   "von": 29,
+   "bis": 29
+  }
+ },
+ {
+  "id": "ff31",
+  "aussage": "Die letzte Plage war der Tod der Erstgeburt.",
+  "fakt": true,
+  "erklaerung": "Danach ließ der Pharao Israel ziehen.",
+  "stelle": {
+   "osis": "EXO",
+   "kapitel": 12,
+   "von": 29,
+   "bis": 29
+  }
+ },
+ {
+  "id": "ff32",
+  "aussage": "Israel zog trockenen Fußes durch das Schilfmeer.",
+  "fakt": true,
+  "erklaerung": "Das Wasser stand „wie eine Mauer“ zur Rechten und Linken.",
+  "stelle": {
+   "osis": "EXO",
+   "kapitel": 14,
+   "von": 22,
+   "bis": 22
+  }
+ },
+ {
+  "id": "ff33",
+  "aussage": "In der Wüste aß Israel Manna, das vom Himmel kam.",
+  "fakt": true,
+  "erklaerung": "„Man hu?“ – „Was ist das?“ fragten sie, daher der Name.",
+  "stelle": {
+   "osis": "EXO",
+   "kapitel": 16,
+   "von": 15,
+   "bis": 15
+  }
+ },
+ {
+  "id": "ff34",
+  "aussage": "Gott gab Mose die Zehn Gebote auf dem Berg Karmel.",
+  "fakt": false,
+  "erklaerung": "Es war der Berg Sinai. Auf dem Karmel forderte später Elia die Baalspropheten heraus.",
+  "stelle": {
+   "osis": "EXO",
+   "kapitel": 19,
+   "von": 20,
+   "bis": 20
+  }
+ },
+ {
+  "id": "ff35",
+  "aussage": "Die Zehn Gebote standen auf zwei Steintafeln.",
+  "fakt": true,
+  "erklaerung": "„Zwei Tafeln des Zeugnisses, die waren steinern.“",
+  "stelle": {
+   "osis": "EXO",
+   "kapitel": 31,
+   "von": 18,
+   "bis": 18
+  }
+ },
+ {
+  "id": "ff36",
+  "aussage": "Das erste Gebot lautet: „Du sollst Vater und Mutter ehren.“",
+  "fakt": false,
+  "erklaerung": "Das erste Gebot lautet: „Du sollst keine anderen Götter haben neben mir.“",
+  "stelle": {
+   "osis": "EXO",
+   "kapitel": 20,
+   "von": 3,
+   "bis": 3
+  }
+ },
+ {
+  "id": "ff37",
+  "aussage": "„Du sollst nicht töten“ gehört zu den Zehn Geboten.",
+  "fakt": true,
+  "erklaerung": "Es steht in 2. Mose 20.",
+  "stelle": {
+   "osis": "EXO",
+   "kapitel": 20,
+   "von": 13,
+   "bis": 13
+  }
+ },
+ {
+  "id": "ff38",
+  "aussage": "„Auge um Auge, Zahn um Zahn“ steht wirklich in der Bibel.",
+  "fakt": true,
+  "erklaerung": "Im Gesetz des Mose – ursprünglich als Grenze gegen maßlose Rache gedacht.",
+  "stelle": {
+   "osis": "EXO",
+   "kapitel": 21,
+   "von": 24,
+   "bis": 24
+  }
+ },
+ {
+  "id": "ff39",
+  "aussage": "Aaron baute das Goldene Kalb.",
+  "fakt": true,
+  "erklaerung": "Während Mose auf dem Berg war, sammelte er das Gold des Volkes ein.",
+  "stelle": {
+   "osis": "EXO",
+   "kapitel": 32,
+   "von": 4,
+   "bis": 4
+  }
+ },
+ {
+  "id": "ff40",
+  "aussage": "Mose zerbrach die ersten Gesetzestafeln.",
+  "fakt": true,
+  "erklaerung": "Als er das Goldene Kalb sah, warf er sie zornig hin.",
+  "stelle": {
+   "osis": "EXO",
+   "kapitel": 32,
+   "von": 19,
+   "bis": 19
+  }
+ },
+ {
+  "id": "ff41",
+  "aussage": "Israel wanderte 40 Jahre durch die Wüste.",
+  "fakt": true,
+  "erklaerung": "Ein Jahr für jeden der 40 Tage, die die Kundschafter das Land erkundet hatten.",
+  "stelle": {
+   "osis": "NUM",
+   "kapitel": 14,
+   "von": 33,
+   "bis": 34
+  }
+ },
+ {
+  "id": "ff42",
+  "aussage": "Bileams Eselin redete mit ihm.",
+  "fakt": true,
+  "erklaerung": "Sie sah den Engel, der Bileam im Weg stand – er selbst nicht.",
+  "stelle": {
+   "osis": "NUM",
+   "kapitel": 22,
+   "von": 28,
+   "bis": 28
+  }
+ },
+ {
+  "id": "ff43",
+  "aussage": "Mose betrat am Ende das verheißene Land.",
+  "fakt": false,
+  "erklaerung": "Er durfte es nur vom Berg Nebo aus sehen und starb dort.",
+  "stelle": {
+   "osis": "DEU",
+   "kapitel": 34,
+   "von": 4,
+   "bis": 4
+  }
+ },
+ {
+  "id": "ff44",
+  "aussage": "Josua war der Nachfolger von Mose.",
+  "fakt": true,
+  "erklaerung": "Er führte Israel über den Jordan.",
+  "stelle": {
+   "osis": "JOS",
+   "kapitel": 1,
+   "von": 1,
+   "bis": 2
+  }
+ },
+ {
+  "id": "ff45",
+  "aussage": "Rahab versteckte die israelitischen Kundschafter in Jericho.",
+  "fakt": true,
+  "erklaerung": "Sie versteckte sie unter Flachs auf dem Dach.",
+  "stelle": {
+   "osis": "JOS",
+   "kapitel": 2,
+   "von": 4,
+   "bis": 6
+  }
+ },
+ {
+  "id": "ff46",
+  "aussage": "Die Mauern Jerichos fielen, nachdem Israel sieben Tage um die Stadt gezogen war.",
+  "fakt": true,
+  "erklaerung": "Am siebten Tag siebenmal – dann bliesen sie die Posaunen.",
+  "stelle": {
+   "osis": "JOS",
+   "kapitel": 6,
+   "von": 20,
+   "bis": 20
+  }
+ },
+ {
+  "id": "ff47",
+  "aussage": "Auf Josuas Gebet hin blieb die Sonne stehen.",
+  "fakt": true,
+  "erklaerung": "„Also stand die Sonne mitten am Himmel.“",
+  "stelle": {
+   "osis": "JOS",
+   "kapitel": 10,
+   "von": 13,
+   "bis": 13
+  }
+ },
+ {
+  "id": "ff48",
+  "aussage": "Debora war eine Richterin in Israel.",
+  "fakt": true,
+  "erklaerung": "Eine Prophetin, die Israel richtete.",
+  "stelle": {
+   "osis": "JDG",
+   "kapitel": 4,
+   "von": 4,
+   "bis": 4
+  }
+ },
+ {
+  "id": "ff49",
+  "aussage": "Gideon besiegte die Midianiter mit nur 300 Männern.",
+  "fakt": true,
+  "erklaerung": "Gott hatte das Heer bewusst verkleinert.",
+  "stelle": {
+   "osis": "JDG",
+   "kapitel": 7,
+   "von": 7,
+   "bis": 7
+  }
+ },
+ {
+  "id": "ff50",
+  "aussage": "Simson tötete einen Löwen mit bloßen Händen.",
+  "fakt": true,
+  "erklaerung": "„Und zerriss ihn, wie man ein Böcklein zerreißt.“",
+  "stelle": {
+   "osis": "JDG",
+   "kapitel": 14,
+   "von": 6,
+   "bis": 6
+  }
+ },
+ {
+  "id": "ff51",
+  "aussage": "Simsons Kraft hing mit seinen Haaren zusammen.",
+  "fakt": true,
+  "erklaerung": "Er war ein Nasiräer – sein Haar durfte nie geschoren werden.",
+  "stelle": {
+   "osis": "JDG",
+   "kapitel": 16,
+   "von": 17,
+   "bis": 17
+  }
+ },
+ {
+  "id": "ff52",
+  "aussage": "Delila schnitt Simson die Haare selbst ab.",
+  "fakt": false,
+  "erklaerung": "Sie rief einen Mann, der ihm die sieben Locken abschor.",
+  "stelle": {
+   "osis": "JDG",
+   "kapitel": 16,
+   "von": 19,
+   "bis": 19
+  }
+ },
+ {
+  "id": "ff53",
+  "aussage": "Ruth war eine Moabiterin.",
+  "fakt": true,
+  "erklaerung": "Eine Ausländerin, die zum Volk Israel kam.",
+  "stelle": {
+   "osis": "RUT",
+   "kapitel": 1,
+   "von": 4,
+   "bis": 4
+  }
+ },
+ {
+  "id": "ff54",
+  "aussage": "Ruth war die Urgroßmutter von König David.",
+  "fakt": true,
+  "erklaerung": "Ruth – Obed – Isai – David.",
+  "stelle": {
+   "osis": "RUT",
+   "kapitel": 4,
+   "von": 17,
+   "bis": 17
+  }
+ },
+ {
+  "id": "ff55",
+  "aussage": "Hanna betete um ein Kind und bekam Samuel.",
+  "fakt": true,
+  "erklaerung": "Später brachte sie ihn zum Tempel nach Silo.",
+  "stelle": {
+   "osis": "1SA",
+   "kapitel": 1,
+   "von": 20,
+   "bis": 20
+  }
+ },
+ {
+  "id": "ff56",
+  "aussage": "Als Junge hörte Samuel nachts Gott rufen und dachte zuerst, es sei Eli.",
+  "fakt": true,
+  "erklaerung": "Dreimal lief er zu Eli, bis dieser verstand.",
+  "stelle": {
+   "osis": "1SA",
+   "kapitel": 3,
+   "von": 5,
+   "bis": 5
+  }
+ },
+ {
+  "id": "ff57",
+  "aussage": "Saul war der erste König Israels.",
+  "fakt": true,
+  "erklaerung": "Samuel salbte ihn.",
+  "stelle": {
+   "osis": "1SA",
+   "kapitel": 10,
+   "von": 1,
+   "bis": 1
+  }
+ },
+ {
+  "id": "ff58",
+  "aussage": "David spielte auf der Harfe, um Saul zu beruhigen.",
+  "fakt": true,
+  "erklaerung": "Dann wurde Saul leichter ums Herz.",
+  "stelle": {
+   "osis": "1SA",
+   "kapitel": 16,
+   "von": 23,
+   "bis": 23
+  }
+ },
+ {
+  "id": "ff59",
+  "aussage": "David besiegte Goliath mit einem Schwert.",
+  "fakt": false,
+  "erklaerung": "Mit Schleuder und Stein. Erst danach nahm er Goliaths eigenes Schwert.",
+  "stelle": {
+   "osis": "1SA",
+   "kapitel": 17,
+   "von": 49,
+   "bis": 50
+  }
+ },
+ {
+  "id": "ff60",
+  "aussage": "Goliath kam aus der Stadt Gat.",
+  "fakt": true,
+  "erklaerung": "Ein Philister „von Gath“.",
+  "stelle": {
+   "osis": "1SA",
+   "kapitel": 17,
+   "von": 4,
+   "bis": 4
+  }
+ },
+ {
+  "id": "ff61",
+  "aussage": "David und Jonathan waren Feinde.",
+  "fakt": false,
+  "erklaerung": "Im Gegenteil: Jonathan hatte David „lieb wie sein eigen Herz“.",
+  "stelle": {
+   "osis": "1SA",
+   "kapitel": 18,
+   "von": 1,
+   "bis": 1
+  }
+ },
+ {
+  "id": "ff62",
+  "aussage": "König Saul befragte eine Totenbeschwörerin in Endor.",
+  "fakt": true,
+  "erklaerung": "Kurz vor seiner letzten Schlacht.",
+  "stelle": {
+   "osis": "1SA",
+   "kapitel": 28,
+   "von": 7,
+   "bis": 7
+  }
+ },
+ {
+  "id": "ff63",
+  "aussage": "David tanzte vor der Bundeslade.",
+  "fakt": true,
+  "erklaerung": "„Und David tanzte mit aller Macht vor dem HERRN her.“",
+  "stelle": {
+   "osis": "2SA",
+   "kapitel": 6,
+   "von": 14,
+   "bis": 14
+  }
+ },
+ {
+  "id": "ff64",
+  "aussage": "König David hatte nur eine Frau.",
+  "fakt": false,
+  "erklaerung": "Er hatte mehrere Frauen, darunter Michal, Abigail und Bath-Seba.",
+  "stelle": {
+   "osis": "2SA",
+   "kapitel": 3,
+   "von": 2,
+   "bis": 5
+  }
+ },
+ {
+  "id": "ff65",
+  "aussage": "Absalom blieb mit seinem Kopf in einer Eiche hängen.",
+  "fakt": true,
+  "erklaerung": "Sein Maultier lief unter ihm weg.",
+  "stelle": {
+   "osis": "2SA",
+   "kapitel": 18,
+   "von": 9,
+   "bis": 9
+  }
+ },
+ {
+  "id": "ff66",
+  "aussage": "Salomo bat Gott um Reichtum.",
+  "fakt": false,
+  "erklaerung": "Er bat um ein „gehorsames Herz“, um das Volk gut zu richten – Reichtum bekam er dazu.",
+  "stelle": {
+   "osis": "1KI",
+   "kapitel": 3,
+   "von": 9,
+   "bis": 9
+  }
+ },
+ {
+  "id": "ff67",
+  "aussage": "Salomo baute den ersten Tempel in Jerusalem.",
+  "fakt": true,
+  "erklaerung": "Der Bau dauerte sieben Jahre.",
+  "stelle": {
+   "osis": "1KI",
+   "kapitel": 6,
+   "von": 38,
+   "bis": 38
+  }
+ },
+ {
+  "id": "ff68",
+  "aussage": "Die Königin von Saba besuchte Salomo.",
+  "fakt": true,
+  "erklaerung": "Sie wollte ihn mit Rätseln prüfen.",
+  "stelle": {
+   "osis": "1KI",
+   "kapitel": 10,
+   "von": 1,
+   "bis": 1
+  }
+ },
+ {
+  "id": "ff69",
+  "aussage": "Nach Salomos Tod teilte sich das Reich in zwei Teile.",
+  "fakt": true,
+  "erklaerung": "Israel im Norden, Juda im Süden.",
+  "stelle": {
+   "osis": "1KI",
+   "kapitel": 12,
+   "von": 19,
+   "bis": 20
+  }
+ },
+ {
+  "id": "ff70",
+  "aussage": "Isebel war die Frau von König Ahab.",
+  "fakt": true,
+  "erklaerung": "Eine Königstochter aus Sidon.",
+  "stelle": {
+   "osis": "1KI",
+   "kapitel": 16,
+   "von": 31,
+   "bis": 31
+  }
+ },
+ {
+  "id": "ff71",
+  "aussage": "Raben versorgten den Propheten Elia mit Essen.",
+  "fakt": true,
+  "erklaerung": "Morgens und abends brachten sie Brot und Fleisch.",
+  "stelle": {
+   "osis": "1KI",
+   "kapitel": 17,
+   "von": 6,
+   "bis": 6
+  }
+ },
+ {
+  "id": "ff72",
+  "aussage": "Eine Witwe in Sarepta versorgte Elia – und ihr Mehl ging nie aus.",
+  "fakt": true,
+  "erklaerung": "Der Mehltopf wurde nicht leer und das Öl im Krug ging nicht aus.",
+  "stelle": {
+   "osis": "1KI",
+   "kapitel": 17,
+   "von": 16,
+   "bis": 16
+  }
+ },
+ {
+  "id": "ff73",
+  "aussage": "Auf dem Karmel stand Elia allein gegen 450 Baalspropheten.",
+  "fakt": true,
+  "erklaerung": "Am Ende fiel Feuer vom Himmel auf Elias Opfer.",
+  "stelle": {
+   "osis": "1KI",
+   "kapitel": 18,
+   "von": 22,
+   "bis": 22
+  }
+ },
+ {
+  "id": "ff74",
+  "aussage": "Elia fuhr in einem feurigen Wagen zum Himmel.",
+  "fakt": true,
+  "erklaerung": "Ein feuriger Wagen mit feurigen Rossen – und Elia fuhr im Wetter gen Himmel.",
+  "stelle": {
+   "osis": "2KI",
+   "kapitel": 2,
+   "von": 11,
+   "bis": 11
+  }
+ },
+ {
+  "id": "ff75",
+  "aussage": "Elisa bekam den Mantel Elias.",
+  "fakt": true,
+  "erklaerung": "Mit ihm teilte er danach den Jordan.",
+  "stelle": {
+   "osis": "2KI",
+   "kapitel": 2,
+   "von": 13,
+   "bis": 14
+  }
+ },
+ {
+  "id": "ff76",
+  "aussage": "Elisa heilte den Syrer Naeman, indem er ihn siebenmal im Jordan untertauchen ließ.",
+  "fakt": true,
+  "erklaerung": "Zuerst war Naeman beleidigt – dann gehorchte er und wurde gesund.",
+  "stelle": {
+   "osis": "2KI",
+   "kapitel": 5,
+   "von": 14,
+   "bis": 14
+  }
+ },
+ {
+  "id": "ff77",
+  "aussage": "Jona wurde von einem Wal verschluckt.",
+  "fakt": false,
+  "erklaerung": "Die Bibel spricht von einem „großen Fisch“. Welche Art – das sagt sie nicht.",
+  "stelle": {
+   "osis": "JON",
+   "kapitel": 1,
+   "von": 17,
+   "bis": 17
+  }
+ },
+ {
+  "id": "ff78",
+  "aussage": "Jona war drei Tage und drei Nächte im Bauch des Fisches.",
+  "fakt": true,
+  "erklaerung": "Jesus vergleicht das später mit seinem eigenen Tod und seiner Auferstehung.",
+  "stelle": {
+   "osis": "JON",
+   "kapitel": 1,
+   "von": 17,
+   "bis": 17
+  }
+ },
+ {
+  "id": "ff79",
+  "aussage": "Jona sollte in Ninive predigen.",
+  "fakt": true,
+  "erklaerung": "Stattdessen nahm er ein Schiff in die Gegenrichtung.",
+  "stelle": {
+   "osis": "JON",
+   "kapitel": 1,
+   "von": 2,
+   "bis": 3
+  }
+ },
+ {
+  "id": "ff80",
+  "aussage": "Nebukadnezar war König von Persien.",
+  "fakt": false,
+  "erklaerung": "Er war König von Babylon.",
+  "stelle": {
+   "osis": "DAN",
+   "kapitel": 1,
+   "von": 1,
+   "bis": 1
+  }
+ },
+ {
+  "id": "ff81",
+  "aussage": "Daniels Freunde verbrannten im Feuerofen.",
+  "fakt": false,
+  "erklaerung": "Sie kamen unversehrt heraus – nicht einmal ihre Kleider rochen nach Rauch.",
+  "stelle": {
+   "osis": "DAN",
+   "kapitel": 3,
+   "von": 27,
+   "bis": 27
+  }
+ },
+ {
+  "id": "ff82",
+  "aussage": "Im Feuerofen sah der König plötzlich einen vierten Mann.",
+  "fakt": true,
+  "erklaerung": "„Der vierte ist gleich, als wäre er ein Sohn der Götter.“",
+  "stelle": {
+   "osis": "DAN",
+   "kapitel": 3,
+   "von": 25,
+   "bis": 25
+  }
+ },
+ {
+  "id": "ff83",
+  "aussage": "Belsazar sah eine Hand, die an die Wand schrieb.",
+  "fakt": true,
+  "erklaerung": "„Mene mene tekel u-parsin.“",
+  "stelle": {
+   "osis": "DAN",
+   "kapitel": 5,
+   "von": 5,
+   "bis": 5
+  }
+ },
+ {
+  "id": "ff84",
+  "aussage": "Daniel wurde in eine Löwengrube geworfen.",
+  "fakt": true,
+  "erklaerung": "Weil er trotz Verbot weiter zu Gott betete.",
+  "stelle": {
+   "osis": "DAN",
+   "kapitel": 6,
+   "von": 16,
+   "bis": 16
+  }
+ },
+ {
+  "id": "ff85",
+  "aussage": "Esther wurde Königin in Persien.",
+  "fakt": true,
+  "erklaerung": "Der König setzte ihr die königliche Krone auf.",
+  "stelle": {
+   "osis": "EST",
+   "kapitel": 2,
+   "von": 17,
+   "bis": 17
+  }
+ },
+ {
+  "id": "ff86",
+  "aussage": "Im Buch Esther kommt das Wort „Gott“ nicht vor.",
+  "fakt": true,
+  "erklaerung": "Gott wird nie genannt – und ist doch spürbar am Werk."
+ },
+ {
+  "id": "ff87",
+  "aussage": "Kyrus erlaubte den Juden die Rückkehr nach Jerusalem.",
+  "fakt": true,
+  "erklaerung": "Im Luthertext heißt er „Kores“.",
+  "stelle": {
+   "osis": "EZR",
+   "kapitel": 1,
+   "von": 1,
+   "bis": 3
+  }
+ },
+ {
+  "id": "ff88",
+  "aussage": "Nehemia baute die Mauer Jerusalems in 52 Tagen.",
+  "fakt": true,
+  "erklaerung": "„Die Mauer ward fertig … in zweiundfünfzig Tagen.“",
+  "stelle": {
+   "osis": "NEH",
+   "kapitel": 6,
+   "von": 15,
+   "bis": 15
+  }
+ },
+ {
+  "id": "ff89",
+  "aussage": "Hiob verlor seinen Besitz und seine Kinder.",
+  "fakt": true,
+  "erklaerung": "An einem einzigen Tag kamen die Schreckensnachrichten.",
+  "stelle": {
+   "osis": "JOB",
+   "kapitel": 1,
+   "von": 13,
+   "bis": 19
+  }
+ },
+ {
+  "id": "ff90",
+  "aussage": "Am Ende bekam Hiob doppelt so viel Besitz wie vorher.",
+  "fakt": true,
+  "erklaerung": "„Und der HERR gab Hiob zwiefältig so viel, als er gehabt hatte.“",
+  "stelle": {
+   "osis": "JOB",
+   "kapitel": 42,
+   "von": 10,
+   "bis": 10
+  }
+ },
+ {
+  "id": "ff91",
+  "aussage": "In der Luther-Bibel von 1912 kommt ein Einhorn vor.",
+  "fakt": true,
+  "erklaerung": "Zum Beispiel in Hiob 39. Heute übersetzt man meist „Wildstier“.",
+  "stelle": {
+   "osis": "JOB",
+   "kapitel": 39,
+   "von": 9,
+   "bis": 9
+  }
+ },
+ {
+  "id": "ff92",
+  "aussage": "Psalm 23 beginnt mit „Der HERR ist mein Hirte“.",
+  "fakt": true,
+  "erklaerung": "„… mir wird nichts mangeln.“",
+  "stelle": {
+   "osis": "PSA",
+   "kapitel": 23,
+   "von": 1,
+   "bis": 1
+  }
+ },
+ {
+  "id": "ff93",
+  "aussage": "Das Buch der Psalmen hat 150 Psalmen.",
+  "fakt": true,
+  "erklaerung": "Es ist das Buch mit den meisten Kapiteln."
+ },
+ {
+  "id": "ff94",
+  "aussage": "Psalm 119 ist das längste Kapitel der Bibel.",
+  "fakt": true,
+  "erklaerung": "176 Verse – fast alle über Gottes Wort.",
+  "stelle": {
+   "osis": "PSA",
+   "kapitel": 119,
+   "von": 1,
+   "bis": 1
+  }
+ },
+ {
+  "id": "ff95",
+  "aussage": "Psalm 117 ist das kürzeste Kapitel der Bibel.",
+  "fakt": true,
+  "erklaerung": "Nur zwei Verse.",
+  "stelle": {
+   "osis": "PSA",
+   "kapitel": 117,
+   "von": 1,
+   "bis": 2
+  }
+ },
+ {
+  "id": "ff96",
+  "aussage": "Alle Psalmen wurden von David geschrieben.",
+  "fakt": false,
+  "erklaerung": "Auch Asaf, die Söhne Korahs, Salomo und sogar Mose (Psalm 90) werden genannt.",
+  "stelle": {
+   "osis": "PSA",
+   "kapitel": 90,
+   "von": 1,
+   "bis": 1
+  }
+ },
+ {
+  "id": "ff97",
+  "aussage": "Das Buch der Sprüche stammt größtenteils von Salomo.",
+  "fakt": true,
+  "erklaerung": "„Dies sind die Sprüche Salomos.“",
+  "stelle": {
+   "osis": "PRO",
+   "kapitel": 1,
+   "von": 1,
+   "bis": 1
+  }
+ },
+ {
+  "id": "ff98",
+  "aussage": "Im Buch Prediger heißt es: „Es ist alles ganz eitel.“",
+  "fakt": true,
+  "erklaerung": "Gemeint ist: vergänglich wie ein Hauch.",
+  "stelle": {
+   "osis": "ECC",
+   "kapitel": 1,
+   "von": 2,
+   "bis": 2
+  }
+ },
+ {
+  "id": "ff99",
+  "aussage": "Jesaja kündigte an, dass eine Jungfrau einen Sohn gebären wird.",
+  "fakt": true,
+  "erklaerung": "Sein Name: Immanuel – „Gott mit uns“.",
+  "stelle": {
+   "osis": "ISA",
+   "kapitel": 7,
+   "von": 14,
+   "bis": 14
+  }
+ },
+ {
+  "id": "ff100",
+  "aussage": "Jeremia wurde in eine Zisterne geworfen.",
+  "fakt": true,
+  "erklaerung": "Er versank im Schlamm, wurde aber herausgezogen.",
+  "stelle": {
+   "osis": "JER",
+   "kapitel": 38,
+   "von": 6,
+   "bis": 6
+  }
+ },
+ {
+  "id": "ff101",
+  "aussage": "Hesekiel sah ein Feld voller Totengebeine, die wieder lebendig wurden.",
+  "fakt": true,
+  "erklaerung": "Ein Bild dafür, dass Gott seinem Volk neues Leben schenkt.",
+  "stelle": {
+   "osis": "EZK",
+   "kapitel": 37,
+   "von": 10,
+   "bis": 10
+  }
+ },
+ {
+  "id": "ff102",
+  "aussage": "Hosea heiratete auf Gottes Geheiß eine untreue Frau.",
+  "fakt": true,
+  "erklaerung": "Ein Bild für Gottes treue Liebe zu seinem untreuen Volk.",
+  "stelle": {
+   "osis": "HOS",
+   "kapitel": 1,
+   "von": 2,
+   "bis": 2
+  }
+ },
+ {
+  "id": "ff103",
+  "aussage": "Amos war von Beruf Hirte.",
+  "fakt": true,
+  "erklaerung": "„Ich bin ein Hirt, der Maulbeeren abliest.“",
+  "stelle": {
+   "osis": "AMO",
+   "kapitel": 7,
+   "von": 14,
+   "bis": 14
+  }
+ },
+ {
+  "id": "ff104",
+  "aussage": "Das Volk Israel hatte zwölf Stämme.",
+  "fakt": true,
+  "erklaerung": "Benannt nach den Söhnen Jakobs (und den beiden Söhnen Josephs)."
+ },
+ {
+  "id": "ff105",
+  "aussage": "Gott schuf den Menschen am sechsten Tag.",
+  "fakt": true,
+  "erklaerung": "Danach sah Gott alles an – „und siehe da, es war sehr gut“.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 1,
+   "von": 31,
+   "bis": 31
+  }
+ },
+ {
+  "id": "ff106",
+  "aussage": "Am ersten Schöpfungstag schuf Gott das Licht.",
+  "fakt": true,
+  "erklaerung": "„Es werde Licht! Und es ward Licht.“",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 1,
+   "von": 3,
+   "bis": 3
+  }
+ },
+ {
+  "id": "ff107",
+  "aussage": "Sonne, Mond und Sterne wurden am ersten Tag erschaffen.",
+  "fakt": false,
+  "erklaerung": "Sie kommen erst am vierten Tag. Das Licht gibt es schon am ersten.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 1,
+   "von": 16,
+   "bis": 19
+  }
+ },
+ {
+  "id": "ff108",
+  "aussage": "Gott schuf zuerst die Frau und dann den Mann.",
+  "fakt": false,
+  "erklaerung": "Laut 1. Mose 2 wurde zuerst Adam geschaffen, dann Eva.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 2,
+   "von": 22,
+   "bis": 22
+  }
+ },
+ {
+  "id": "ff109",
+  "aussage": "Eva wurde aus einer Rippe Adams gemacht.",
+  "fakt": true,
+  "erklaerung": "„Und Gott der HERR baute ein Weib aus der Rippe.“",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 2,
+   "von": 22,
+   "bis": 22
+  }
+ },
+ {
+  "id": "ff110",
+  "aussage": "In 1. Mose 3 wird die Schlange „Satan“ genannt.",
+  "fakt": false,
+  "erklaerung": "Dort heißt sie nur „Schlange“. Erst die Offenbarung nennt sie „die alte Schlange, die da heißt der Teufel und Satanas“.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 3,
+   "von": 1,
+   "bis": 1
+  }
+ },
+ {
+  "id": "ff111",
+  "aussage": "Einer der Flüsse im Garten Eden war der Euphrat.",
+  "fakt": true,
+  "erklaerung": "Zusammen mit Pison, Gihon und Hiddekel (Tigris).",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 2,
+   "von": 14,
+   "bis": 14
+  }
+ },
+ {
+  "id": "ff112",
+  "aussage": "Kain erschlug seinen Bruder Abel.",
+  "fakt": true,
+  "erklaerung": "Aus Neid, weil Gott Abels Opfer annahm.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 4,
+   "von": 8,
+   "bis": 8
+  }
+ },
+ {
+  "id": "ff113",
+  "aussage": "Gott setzte Kain ein Zeichen, damit ihn niemand tötet.",
+  "fakt": true,
+  "erklaerung": "Trotz seiner Schuld schützte Gott sein Leben.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 4,
+   "von": 15,
+   "bis": 15
+  }
+ },
+ {
+  "id": "ff114",
+  "aussage": "Die Bundeslade enthielt die Gesetzestafeln.",
+  "fakt": true,
+  "erklaerung": "Mose legte die Tafeln in die Lade.",
+  "stelle": {
+   "osis": "DEU",
+   "kapitel": 10,
+   "von": 5,
+   "bis": 5
+  }
+ },
+ {
+  "id": "ff115",
+  "aussage": "Mose hatte einen Bruder namens Aaron und eine Schwester namens Mirjam.",
+  "fakt": true,
+  "erklaerung": "Alle drei waren Kinder von Amram und Jochebed.",
+  "stelle": {
+   "osis": "NUM",
+   "kapitel": 26,
+   "von": 59,
+   "bis": 59
+  }
+ },
+ {
+  "id": "ff116",
+  "aussage": "Die Stiftshütte war ein Zelt-Heiligtum in der Wüste.",
+  "fakt": true,
+  "erklaerung": "Gott wollte „unter ihnen wohnen“.",
+  "stelle": {
+   "osis": "EXO",
+   "kapitel": 25,
+   "von": 8,
+   "bis": 9
+  }
+ },
+ {
+  "id": "ff117",
+  "aussage": "Das Buch mit den meisten Kapiteln ist das 1. Buch Mose.",
+  "fakt": false,
+  "erklaerung": "Das sind die Psalmen mit 150. Das 1. Buch Mose hat 50 Kapitel."
+ },
+ {
+  "id": "ff118",
+  "aussage": "Obadja ist das kürzeste Buch des Alten Testaments.",
+  "fakt": true,
+  "erklaerung": "Nur ein Kapitel mit 21 Versen.",
+  "stelle": {
+   "osis": "OBA",
+   "kapitel": 1,
+   "von": 1,
+   "bis": 1
+  }
+ },
+ {
+  "id": "ff119",
+  "aussage": "Maleachi ist das letzte Buch des Alten Testaments.",
+  "fakt": true,
+  "erklaerung": "In der christlichen Reihenfolge der Bücher."
+ },
+ {
+  "id": "ff120",
+  "aussage": "Die Bibel nennt genau, wie viele Tiere in der Arche waren.",
+  "fakt": false,
+  "erklaerung": "Eine Gesamtzahl wird nirgends genannt."
+ },
+ {
+  "id": "ff121",
+  "aussage": "Jesus wurde in Nazareth geboren.",
+  "fakt": false,
+  "erklaerung": "In Bethlehem. Aufgewachsen ist er in Nazareth.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 2,
+   "von": 1,
+   "bis": 1
+  }
+ },
+ {
+  "id": "ff122",
+  "aussage": "Es waren genau drei Weise aus dem Morgenland.",
+  "fakt": false,
+  "erklaerung": "Ihre Zahl wird nicht genannt. Auf „drei“ kam man wegen der drei Geschenke.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 2,
+   "von": 11,
+   "bis": 11
+  }
+ },
+ {
+  "id": "ff123",
+  "aussage": "Die Weisen brachten Gold, Weihrauch und Myrrhe.",
+  "fakt": true,
+  "erklaerung": "Die Geschenke sind genannt – ihre Namen und ihre Zahl nicht.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 2,
+   "von": 11,
+   "bis": 11
+  }
+ },
+ {
+  "id": "ff124",
+  "aussage": "Ochs und Esel werden in der Weihnachtsgeschichte der Bibel erwähnt.",
+  "fakt": false,
+  "erklaerung": "Sie kommen aus der Tradition (angelehnt an Jesaja 1,3), nicht aus den Evangelien.",
+  "stelle": {
+   "osis": "LUK",
+   "kapitel": 2,
+   "von": 7,
+   "bis": 7
+  }
+ },
+ {
+  "id": "ff125",
+  "aussage": "Jesus wurde in eine Krippe gelegt, weil in der Herberge kein Platz war.",
+  "fakt": true,
+  "erklaerung": "„Denn sie hatten sonst keinen Raum in der Herberge.“",
+  "stelle": {
+   "osis": "LUK",
+   "kapitel": 2,
+   "von": 7,
+   "bis": 7
+  }
+ },
+ {
+  "id": "ff126",
+  "aussage": "Hirten erfuhren durch Engel von der Geburt Jesu.",
+  "fakt": true,
+  "erklaerung": "Sie hüteten nachts ihre Herde auf dem Feld.",
+  "stelle": {
+   "osis": "LUK",
+   "kapitel": 2,
+   "von": 8,
+   "bis": 11
+  }
+ },
+ {
+  "id": "ff127",
+  "aussage": "Die Weihnachtsgeschichte mit den Hirten steht im Johannesevangelium.",
+  "fakt": false,
+  "erklaerung": "Sie steht nur bei Lukas. Johannes beginnt mit „Im Anfang war das Wort“.",
+  "stelle": {
+   "osis": "LUK",
+   "kapitel": 2,
+   "von": 8,
+   "bis": 8
+  }
+ },
+ {
+  "id": "ff128",
+  "aussage": "Josef floh mit Maria und Jesus nach Ägypten.",
+  "fakt": true,
+  "erklaerung": "Vor dem Kindermord des Herodes.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 2,
+   "von": 14,
+   "bis": 14
+  }
+ },
+ {
+  "id": "ff129",
+  "aussage": "Elisabeth war eine Verwandte von Maria.",
+  "fakt": true,
+  "erklaerung": "Der Engel nennt sie Marias „Gefreunde“ – also eine Verwandte.",
+  "stelle": {
+   "osis": "LUK",
+   "kapitel": 1,
+   "von": 36,
+   "bis": 36
+  }
+ },
+ {
+  "id": "ff130",
+  "aussage": "Als Zwölfjähriger blieb Jesus im Tempel zurück.",
+  "fakt": true,
+  "erklaerung": "Seine Eltern suchten ihn drei Tage lang.",
+  "stelle": {
+   "osis": "LUK",
+   "kapitel": 2,
+   "von": 42,
+   "bis": 46
+  }
+ },
+ {
+  "id": "ff131",
+  "aussage": "Jesus wuchs in Kapernaum auf.",
+  "fakt": false,
+  "erklaerung": "In Nazareth. Kapernaum wurde später der Mittelpunkt seines Wirkens.",
+  "stelle": {
+   "osis": "LUK",
+   "kapitel": 2,
+   "von": 51,
+   "bis": 51
+  }
+ },
+ {
+  "id": "ff132",
+  "aussage": "Jesus hatte Brüder.",
+  "fakt": true,
+  "erklaerung": "Genannt werden Jakobus, Joses, Simon und Judas – und auch Schwestern.",
+  "stelle": {
+   "osis": "MRK",
+   "kapitel": 6,
+   "von": 3,
+   "bis": 3
+  }
+ },
+ {
+  "id": "ff133",
+  "aussage": "Johannes der Täufer aß Heuschrecken und wilden Honig.",
+  "fakt": true,
+  "erklaerung": "Und trug ein Gewand aus Kamelhaaren.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 3,
+   "von": 4,
+   "bis": 4
+  }
+ },
+ {
+  "id": "ff134",
+  "aussage": "Jesus wurde im Jordan getauft.",
+  "fakt": true,
+  "erklaerung": "Von Johannes dem Täufer.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 3,
+   "von": 13,
+   "bis": 13
+  }
+ },
+ {
+  "id": "ff135",
+  "aussage": "Jesus fastete 40 Tage in der Wüste.",
+  "fakt": true,
+  "erklaerung": "Danach wurde er vom Teufel versucht.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 4,
+   "von": 2,
+   "bis": 2
+  }
+ },
+ {
+  "id": "ff136",
+  "aussage": "Jesus hatte zwölf Jünger.",
+  "fakt": true,
+  "erklaerung": "Im engeren Kreis – daneben gab es viele weitere Nachfolger.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 10,
+   "von": 1,
+   "bis": 1
+  }
+ },
+ {
+  "id": "ff137",
+  "aussage": "Petrus, Andreas, Jakobus und Johannes waren Fischer.",
+  "fakt": true,
+  "erklaerung": "Jesus machte sie zu „Menschenfischern“.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 4,
+   "von": 18,
+   "bis": 21
+  }
+ },
+ {
+  "id": "ff138",
+  "aussage": "Matthäus war vorher Zöllner.",
+  "fakt": true,
+  "erklaerung": "Jesus rief ihn direkt vom Zoll weg.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 9,
+   "von": 9,
+   "bis": 9
+  }
+ },
+ {
+  "id": "ff139",
+  "aussage": "Das erste Wunder Jesu war die Heilung eines Blinden.",
+  "fakt": false,
+  "erklaerung": "Das erste Zeichen war die Verwandlung von Wasser in Wein in Kana.",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 2,
+   "von": 11,
+   "bis": 11
+  }
+ },
+ {
+  "id": "ff140",
+  "aussage": "Jesus verwandelte bei einer Hochzeit Wasser in Wein.",
+  "fakt": true,
+  "erklaerung": "In Kana in Galiläa – sechs große Krüge voll.",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 2,
+   "von": 9,
+   "bis": 9
+  }
+ },
+ {
+  "id": "ff141",
+  "aussage": "Jesus speiste 5000 Männer mit fünf Broten und zwei Fischen.",
+  "fakt": true,
+  "erklaerung": "Frauen und Kinder nicht mitgezählt.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 14,
+   "von": 17,
+   "bis": 21
+  }
+ },
+ {
+  "id": "ff142",
+  "aussage": "Bei der Speisung der 5000 blieben zwölf Körbe übrig.",
+  "fakt": true,
+  "erklaerung": "„Und hoben auf, was übrig blieb von Brocken, zwölf Körbe voll.“",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 14,
+   "von": 20,
+   "bis": 20
+  }
+ },
+ {
+  "id": "ff143",
+  "aussage": "Petrus ging ein Stück auf dem Wasser.",
+  "fakt": true,
+  "erklaerung": "Bis er den Wind sah, Angst bekam und zu sinken begann.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 14,
+   "von": 29,
+   "bis": 30
+  }
+ },
+ {
+  "id": "ff144",
+  "aussage": "Jesus stillte einen Sturm auf dem See.",
+  "fakt": true,
+  "erklaerung": "„Schweig und verstumme!“",
+  "stelle": {
+   "osis": "MRK",
+   "kapitel": 4,
+   "von": 39,
+   "bis": 39
+  }
+ },
+ {
+  "id": "ff145",
+  "aussage": "Die Bergpredigt beginnt mit den Seligpreisungen.",
+  "fakt": true,
+  "erklaerung": "„Selig sind, die da geistlich arm sind …“",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 5,
+   "von": 3,
+   "bis": 3
+  }
+ },
+ {
+  "id": "ff146",
+  "aussage": "Das Vaterunser steht in der Bergpredigt.",
+  "fakt": true,
+  "erklaerung": "Und in kürzerer Form auch bei Lukas.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 6,
+   "von": 9,
+   "bis": 13
+  }
+ },
+ {
+  "id": "ff147",
+  "aussage": "Jesus sagte, man solle seinem Bruder siebenmal vergeben.",
+  "fakt": false,
+  "erklaerung": "Petrus schlug siebenmal vor – Jesus antwortete: „siebzigmal siebenmal“.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 18,
+   "von": 22,
+   "bis": 22
+  }
+ },
+ {
+  "id": "ff148",
+  "aussage": "Das Gleichnis vom verlorenen Sohn steht im Matthäusevangelium.",
+  "fakt": false,
+  "erklaerung": "Es steht in Lukas 15.",
+  "stelle": {
+   "osis": "LUK",
+   "kapitel": 15,
+   "von": 11,
+   "bis": 11
+  }
+ },
+ {
+  "id": "ff149",
+  "aussage": "Im Gleichnis vom barmherzigen Samariter half ein Priester dem Verletzten.",
+  "fakt": false,
+  "erklaerung": "Ein Priester und ein Levit gingen vorbei – der Samariter half.",
+  "stelle": {
+   "osis": "LUK",
+   "kapitel": 10,
+   "von": 31,
+   "bis": 33
+  }
+ },
+ {
+  "id": "ff150",
+  "aussage": "Martha saß zu Jesu Füßen, während Maria in der Küche arbeitete.",
+  "fakt": false,
+  "erklaerung": "Umgekehrt: Maria hörte zu, Martha war beschäftigt.",
+  "stelle": {
+   "osis": "LUK",
+   "kapitel": 10,
+   "von": 39,
+   "bis": 40
+  }
+ },
+ {
+  "id": "ff151",
+  "aussage": "Jesus heilte zehn Aussätzige, aber nur einer kam zurück, um zu danken.",
+  "fakt": true,
+  "erklaerung": "„Sind ihrer nicht zehn rein geworden? Wo sind aber die neun?“",
+  "stelle": {
+   "osis": "LUK",
+   "kapitel": 17,
+   "von": 17,
+   "bis": 17
+  }
+ },
+ {
+  "id": "ff152",
+  "aussage": "Der eine dankbare Aussätzige war ein Samariter.",
+  "fakt": true,
+  "erklaerung": "Ausgerechnet ein Fremder kam zurück.",
+  "stelle": {
+   "osis": "LUK",
+   "kapitel": 17,
+   "von": 16,
+   "bis": 16
+  }
+ },
+ {
+  "id": "ff153",
+  "aussage": "Zachäus kletterte auf einen Baum, um Jesus zu sehen.",
+  "fakt": true,
+  "erklaerung": "Er war klein – und stieg auf einen Maulbeerbaum.",
+  "stelle": {
+   "osis": "LUK",
+   "kapitel": 19,
+   "von": 4,
+   "bis": 4
+  }
+ },
+ {
+  "id": "ff154",
+  "aussage": "Nikodemus kam bei Nacht zu Jesus.",
+  "fakt": true,
+  "erklaerung": "Jesus sprach mit ihm über die neue Geburt.",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 3,
+   "von": 2,
+   "bis": 2
+  }
+ },
+ {
+  "id": "ff155",
+  "aussage": "Johannes 3,16 beginnt mit „Also hat Gott die Welt geliebt“.",
+  "fakt": true,
+  "erklaerung": "Einer der bekanntesten Verse der Bibel.",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 3,
+   "von": 16,
+   "bis": 16
+  }
+ },
+ {
+  "id": "ff156",
+  "aussage": "Die Frau am Jakobsbrunnen war eine Samariterin.",
+  "fakt": true,
+  "erklaerung": "Juden und Samariter hatten damals normalerweise keinen Kontakt.",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 4,
+   "von": 9,
+   "bis": 9
+  }
+ },
+ {
+  "id": "ff157",
+  "aussage": "Jesus sagte: „Ich bin das Brot des Lebens.“",
+  "fakt": true,
+  "erklaerung": "Eines der sieben „Ich bin“-Worte im Johannesevangelium.",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 6,
+   "von": 35,
+   "bis": 35
+  }
+ },
+ {
+  "id": "ff158",
+  "aussage": "Jesus sagte: „Ich bin das Licht der Welt.“",
+  "fakt": true,
+  "erklaerung": "„Wer mir nachfolgt, der wird nicht wandeln in der Finsternis.“",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 8,
+   "von": 12,
+   "bis": 12
+  }
+ },
+ {
+  "id": "ff159",
+  "aussage": "Lazarus lag vier Tage im Grab, bevor Jesus ihn auferweckte.",
+  "fakt": true,
+  "erklaerung": "Martha warnte noch: „Er stinkt schon.“",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 11,
+   "von": 17,
+   "bis": 17
+  }
+ },
+ {
+  "id": "ff160",
+  "aussage": "In Johannes 11,35 wird erzählt, dass Jesus weinte.",
+  "fakt": true,
+  "erklaerung": "Luther übersetzt: „Und Jesus gingen die Augen über.“",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 11,
+   "von": 35,
+   "bis": 35
+  }
+ },
+ {
+  "id": "ff161",
+  "aussage": "Jesus ritt auf einem Pferd in Jerusalem ein.",
+  "fakt": false,
+  "erklaerung": "Auf einem Esel – wie es Sacharja angekündigt hatte.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 21,
+   "von": 7,
+   "bis": 7
+  }
+ },
+ {
+  "id": "ff162",
+  "aussage": "Beim Einzug in Jerusalem riefen die Leute „Hosianna“.",
+  "fakt": true,
+  "erklaerung": "„Hosianna dem Sohne Davids!“",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 21,
+   "von": 9,
+   "bis": 9
+  }
+ },
+ {
+  "id": "ff163",
+  "aussage": "Jesus vertrieb die Händler aus dem Tempel.",
+  "fakt": true,
+  "erklaerung": "Er stieß die Tische der Wechsler um.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 21,
+   "von": 12,
+   "bis": 12
+  }
+ },
+ {
+  "id": "ff164",
+  "aussage": "Jesus verfluchte einen Feigenbaum.",
+  "fakt": true,
+  "erklaerung": "Er trug keine Frucht – und verdorrte.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 21,
+   "von": 19,
+   "bis": 19
+  }
+ },
+ {
+  "id": "ff165",
+  "aussage": "Jesus wusch seinen Jüngern die Füße.",
+  "fakt": true,
+  "erklaerung": "Ein Sklavendienst – als Vorbild für sie.",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 13,
+   "von": 5,
+   "bis": 5
+  }
+ },
+ {
+  "id": "ff166",
+  "aussage": "Jesus sagte: „Ich bin der Weg und die Wahrheit und das Leben.“",
+  "fakt": true,
+  "erklaerung": "„Niemand kommt zum Vater denn durch mich.“",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 14,
+   "von": 6,
+   "bis": 6
+  }
+ },
+ {
+  "id": "ff167",
+  "aussage": "Das letzte Abendmahl fand beim Passafest statt.",
+  "fakt": true,
+  "erklaerung": "Die Jünger bereiteten das Passamahl vor.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 26,
+   "von": 17,
+   "bis": 19
+  }
+ },
+ {
+  "id": "ff168",
+  "aussage": "Judas verriet Jesus für 30 Silberlinge.",
+  "fakt": true,
+  "erklaerung": "So viel zahlten ihm die Hohenpriester.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 26,
+   "von": 15,
+   "bis": 15
+  }
+ },
+ {
+  "id": "ff169",
+  "aussage": "Judas verriet Jesus mit einem Kuss.",
+  "fakt": true,
+  "erklaerung": "„Gegrüßet seist du, Rabbi! und küsste ihn.“",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 26,
+   "von": 49,
+   "bis": 49
+  }
+ },
+ {
+  "id": "ff170",
+  "aussage": "Petrus schlug einem Knecht ein Ohr ab.",
+  "fakt": true,
+  "erklaerung": "Bei der Gefangennahme im Garten.",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 18,
+   "von": 10,
+   "bis": 10
+  }
+ },
+ {
+  "id": "ff171",
+  "aussage": "Der Knecht, dem Petrus das Ohr abschlug, hieß Malchus.",
+  "fakt": true,
+  "erklaerung": "Den Namen nennt nur Johannes.",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 18,
+   "von": 10,
+   "bis": 10
+  }
+ },
+ {
+  "id": "ff172",
+  "aussage": "Petrus verleugnete Jesus dreimal, bevor der Hahn krähte.",
+  "fakt": true,
+  "erklaerung": "Danach weinte er bitterlich.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 26,
+   "von": 75,
+   "bis": 75
+  }
+ },
+ {
+  "id": "ff173",
+  "aussage": "Pontius Pilatus war römischer Kaiser.",
+  "fakt": false,
+  "erklaerung": "Er war Statthalter (Landpfleger) in Judäa.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 27,
+   "von": 2,
+   "bis": 2
+  }
+ },
+ {
+  "id": "ff174",
+  "aussage": "Pilatus wusch sich die Hände.",
+  "fakt": true,
+  "erklaerung": "„Ich bin unschuldig an dem Blut dieses Gerechten.“",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 27,
+   "von": 24,
+   "bis": 24
+  }
+ },
+ {
+  "id": "ff175",
+  "aussage": "Statt Jesus wurde Barabbas freigelassen.",
+  "fakt": true,
+  "erklaerung": "Das Volk forderte ihn.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 27,
+   "von": 26,
+   "bis": 26
+  }
+ },
+ {
+  "id": "ff176",
+  "aussage": "Simon von Kyrene trug Jesu Kreuz.",
+  "fakt": true,
+  "erklaerung": "Die Soldaten zwangen ihn dazu.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 27,
+   "von": 32,
+   "bis": 32
+  }
+ },
+ {
+  "id": "ff177",
+  "aussage": "Jesus wurde zusammen mit zwei Verbrechern gekreuzigt.",
+  "fakt": true,
+  "erklaerung": "Einer rechts, einer links.",
+  "stelle": {
+   "osis": "LUK",
+   "kapitel": 23,
+   "von": 33,
+   "bis": 33
+  }
+ },
+ {
+  "id": "ff178",
+  "aussage": "Über dem Kreuz stand: „Jesus von Nazareth, der Juden König.“",
+  "fakt": true,
+  "erklaerung": "Auf Hebräisch, Griechisch und Lateinisch.",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 19,
+   "von": 19,
+   "bis": 20
+  }
+ },
+ {
+  "id": "ff179",
+  "aussage": "Joseph von Arimathäa legte Jesus in sein eigenes Grab.",
+  "fakt": true,
+  "erklaerung": "Ein neues Grab, in einen Felsen gehauen.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 27,
+   "von": 57,
+   "bis": 60
+  }
+ },
+ {
+  "id": "ff180",
+  "aussage": "Maria Magdalena begegnete als Erste dem Auferstandenen.",
+  "fakt": true,
+  "erklaerung": "Sie hielt ihn zuerst für den Gärtner.",
+  "stelle": {
+   "osis": "MRK",
+   "kapitel": 16,
+   "von": 9,
+   "bis": 9
+  }
+ },
+ {
+  "id": "ff181",
+  "aussage": "Laut Bibel war Maria Magdalena eine Prostituierte.",
+  "fakt": false,
+  "erklaerung": "Das steht nirgends. Die Bibel sagt nur, dass Jesus sieben böse Geister von ihr austrieb.",
+  "stelle": {
+   "osis": "LUK",
+   "kapitel": 8,
+   "von": 2,
+   "bis": 2
+  }
+ },
+ {
+  "id": "ff182",
+  "aussage": "Thomas wollte erst die Wunden Jesu sehen, bevor er glaubte.",
+  "fakt": true,
+  "erklaerung": "„Es sei denn, dass ich … lege meinen Finger in die Nägelmale.“",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 20,
+   "von": 25,
+   "bis": 25
+  }
+ },
+ {
+  "id": "ff183",
+  "aussage": "Jesus fuhr 40 Tage nach Ostern in den Himmel auf.",
+  "fakt": true,
+  "erklaerung": "Vierzig Tage zeigte er sich seinen Jüngern.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 1,
+   "von": 3,
+   "bis": 3
+  }
+ },
+ {
+  "id": "ff184",
+  "aussage": "Jesus nannte Petrus „Fels“.",
+  "fakt": true,
+  "erklaerung": "„Du bist Petrus, und auf diesen Felsen will ich bauen meine Gemeinde.“",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 16,
+   "von": 18,
+   "bis": 18
+  }
+ },
+ {
+  "id": "ff185",
+  "aussage": "Die Bibel erzählt, dass Petrus kopfüber gekreuzigt wurde.",
+  "fakt": false,
+  "erklaerung": "Das ist alte Überlieferung. Die Bibel deutet seinen Tod nur an.",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 21,
+   "von": 18,
+   "bis": 19
+  }
+ },
+ {
+  "id": "ff186",
+  "aussage": "Jesus sprach im Alltag vermutlich Aramäisch.",
+  "fakt": true,
+  "erklaerung": "Einige Worte sind überliefert, zum Beispiel „Talitha kumi“.",
+  "stelle": {
+   "osis": "MRK",
+   "kapitel": 5,
+   "von": 41,
+   "bis": 41
+  }
+ },
+ {
+  "id": "ff187",
+  "aussage": "Johannes der Täufer wurde enthauptet.",
+  "fakt": true,
+  "erklaerung": "Auf Befehl des Herodes.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 14,
+   "von": 10,
+   "bis": 10
+  }
+ },
+ {
+  "id": "ff188",
+  "aussage": "An Pfingsten kam der Heilige Geist wie Feuerzungen auf die Jünger.",
+  "fakt": true,
+  "erklaerung": "Und sie redeten in anderen Sprachen.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 2,
+   "von": 3,
+   "bis": 4
+  }
+ },
+ {
+  "id": "ff189",
+  "aussage": "An Pfingsten ließen sich etwa 3000 Menschen taufen.",
+  "fakt": true,
+  "erklaerung": "Nach der Predigt des Petrus.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 2,
+   "von": 41,
+   "bis": 41
+  }
+ },
+ {
+  "id": "ff190",
+  "aussage": "Barnabas bedeutet „Sohn des Trostes“.",
+  "fakt": true,
+  "erklaerung": "Eigentlich hieß er Joses.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 4,
+   "von": 36,
+   "bis": 36
+  }
+ },
+ {
+  "id": "ff191",
+  "aussage": "Ananias und Saphira logen die Apostel an.",
+  "fakt": true,
+  "erklaerung": "Es ging um den Erlös für einen Acker.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 5,
+   "von": 1,
+   "bis": 3
+  }
+ },
+ {
+  "id": "ff192",
+  "aussage": "Stephanus war der erste christliche Märtyrer.",
+  "fakt": true,
+  "erklaerung": "Er wurde gesteinigt und betete für seine Mörder.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 7,
+   "von": 59,
+   "bis": 60
+  }
+ },
+ {
+  "id": "ff193",
+  "aussage": "Philippus taufte einen Kämmerer aus Äthiopien.",
+  "fakt": true,
+  "erklaerung": "Luther nennt das Land „Mohrenland“.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 8,
+   "von": 27,
+   "bis": 38
+  }
+ },
+ {
+  "id": "ff194",
+  "aussage": "Saulus wurde auf dem Weg nach Damaskus von einem Licht vom Himmel getroffen.",
+  "fakt": true,
+  "erklaerung": "Er fiel zu Boden und hörte Jesu Stimme.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 9,
+   "von": 3,
+   "bis": 4
+  }
+ },
+ {
+  "id": "ff195",
+  "aussage": "Paulus war nach seiner Begegnung mit Jesus drei Tage blind.",
+  "fakt": true,
+  "erklaerung": "Und aß und trank nichts.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 9,
+   "von": 9,
+   "bis": 9
+  }
+ },
+ {
+  "id": "ff196",
+  "aussage": "Jesus gab Saulus bei seiner Bekehrung den neuen Namen Paulus.",
+  "fakt": false,
+  "erklaerung": "Eine Umbenennung wird nicht erzählt. Ab Apostelgeschichte 13 heißt es: „Saulus, der auch Paulus heißt“.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 13,
+   "von": 9,
+   "bis": 9
+  }
+ },
+ {
+  "id": "ff197",
+  "aussage": "Petrus erweckte Tabea vom Tod.",
+  "fakt": true,
+  "erklaerung": "In Joppe – sie war für ihre guten Werke bekannt.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 9,
+   "von": 40,
+   "bis": 40
+  }
+ },
+ {
+  "id": "ff198",
+  "aussage": "Die Jünger wurden zuerst in Jerusalem „Christen“ genannt.",
+  "fakt": false,
+  "erklaerung": "In Antiochia (heute Antakya, Türkei).",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 11,
+   "von": 26,
+   "bis": 26
+  }
+ },
+ {
+  "id": "ff199",
+  "aussage": "Ein Engel befreite Petrus aus dem Gefängnis.",
+  "fakt": true,
+  "erklaerung": "Die Ketten fielen ihm von den Händen.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 12,
+   "von": 7,
+   "bis": 7
+  }
+ },
+ {
+  "id": "ff200",
+  "aussage": "Timotheus hatte eine jüdische Mutter und einen griechischen Vater.",
+  "fakt": true,
+  "erklaerung": "Er stammte aus Lystra.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 16,
+   "von": 1,
+   "bis": 1
+  }
+ },
+ {
+  "id": "ff201",
+  "aussage": "Lydia war eine Purpurhändlerin.",
+  "fakt": true,
+  "erklaerung": "Aus der Stadt Thyatira.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 16,
+   "von": 14,
+   "bis": 14
+  }
+ },
+ {
+  "id": "ff202",
+  "aussage": "Paulus und Silas sangen um Mitternacht im Gefängnis.",
+  "fakt": true,
+  "erklaerung": "Dann kam ein Erdbeben.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 16,
+   "von": 25,
+   "bis": 26
+  }
+ },
+ {
+  "id": "ff203",
+  "aussage": "Paulus war von Beruf Zeltmacher.",
+  "fakt": true,
+  "erklaerung": "Wie auch Aquila und Priszilla.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 18,
+   "von": 3,
+   "bis": 3
+  }
+ },
+ {
+  "id": "ff204",
+  "aussage": "Ein junger Mann namens Eutychus fiel während einer Predigt von Paulus aus dem Fenster.",
+  "fakt": true,
+  "erklaerung": "Er schlief ein – Paulus predigte bis Mitternacht.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 20,
+   "von": 9,
+   "bis": 9
+  }
+ },
+ {
+  "id": "ff205",
+  "aussage": "Paulus stammte aus Tarsus.",
+  "fakt": true,
+  "erklaerung": "Eine Stadt in der heutigen Türkei.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 21,
+   "von": 39,
+   "bis": 39
+  }
+ },
+ {
+  "id": "ff206",
+  "aussage": "Paulus erlitt Schiffbruch vor Malta.",
+  "fakt": true,
+  "erklaerung": "Im Luthertext heißt die Insel „Melite“.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 28,
+   "von": 1,
+   "bis": 1
+  }
+ },
+ {
+  "id": "ff207",
+  "aussage": "Auf Malta biss Paulus eine Schlange, ohne dass ihm etwas geschah.",
+  "fakt": true,
+  "erklaerung": "Die Leute hielten ihn daraufhin für einen Gott.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 28,
+   "von": 3,
+   "bis": 6
+  }
+ },
+ {
+  "id": "ff208",
+  "aussage": "„Glaube, Hoffnung, Liebe … die Liebe ist die größte“ steht im Römerbrief.",
+  "fakt": false,
+  "erklaerung": "Das steht im 1. Korintherbrief, im „Hohelied der Liebe“.",
+  "stelle": {
+   "osis": "1CO",
+   "kapitel": 13,
+   "von": 13,
+   "bis": 13
+  }
+ },
+ {
+  "id": "ff209",
+  "aussage": "Die Frucht des Geistes wird im Galaterbrief beschrieben.",
+  "fakt": true,
+  "erklaerung": "„Liebe, Freude, Friede, Geduld, Freundlichkeit …“",
+  "stelle": {
+   "osis": "GAL",
+   "kapitel": 5,
+   "von": 22,
+   "bis": 22
+  }
+ },
+ {
+  "id": "ff210",
+  "aussage": "Die „Waffenrüstung Gottes“ steht im Epheserbrief.",
+  "fakt": true,
+  "erklaerung": "Mit Gürtel der Wahrheit, Schild des Glaubens und Schwert des Geistes.",
+  "stelle": {
+   "osis": "EPH",
+   "kapitel": 6,
+   "von": 11,
+   "bis": 11
+  }
+ },
+ {
+  "id": "ff211",
+  "aussage": "Paulus schrieb den Philipperbrief aus dem Gefängnis.",
+  "fakt": true,
+  "erklaerung": "Trotzdem ist es ein Brief voller Freude.",
+  "stelle": {
+   "osis": "PHP",
+   "kapitel": 1,
+   "von": 13,
+   "bis": 13
+  }
+ },
+ {
+  "id": "ff212",
+  "aussage": "Lukas war Arzt.",
+  "fakt": true,
+  "erklaerung": "„Es grüßt euch Lukas, der Arzt, der Geliebte.“",
+  "stelle": {
+   "osis": "COL",
+   "kapitel": 4,
+   "von": 14,
+   "bis": 14
+  }
+ },
+ {
+  "id": "ff213",
+  "aussage": "Lukas schrieb auch die Apostelgeschichte.",
+  "fakt": true,
+  "erklaerung": "Beide Bücher sind an Theophilus gerichtet.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 1,
+   "von": 1,
+   "bis": 1
+  }
+ },
+ {
+  "id": "ff214",
+  "aussage": "Die Bibel sagt: „Geld ist die Wurzel allen Übels.“",
+  "fakt": false,
+  "erklaerung": "Dort steht: „Geiz ist eine Wurzel alles Übels“ – gemeint ist die Gier nach Geld.",
+  "stelle": {
+   "osis": "1TI",
+   "kapitel": 6,
+   "von": 10,
+   "bis": 10
+  }
+ },
+ {
+  "id": "ff215",
+  "aussage": "„Gott ist Liebe“ steht im 1. Johannesbrief.",
+  "fakt": true,
+  "erklaerung": "„Wer nicht lieb hat, der kennt Gott nicht; denn Gott ist die Liebe.“",
+  "stelle": {
+   "osis": "1JN",
+   "kapitel": 4,
+   "von": 8,
+   "bis": 8
+  }
+ },
+ {
+  "id": "ff216",
+  "aussage": "Im Hebräerbrief nennt sich Paulus als Verfasser.",
+  "fakt": false,
+  "erklaerung": "Der Hebräerbrief nennt keinen Verfasser – wer ihn schrieb, ist unbekannt."
+ },
+ {
+  "id": "ff217",
+  "aussage": "Johannes schrieb die Offenbarung auf der Insel Patmos.",
+  "fakt": true,
+  "erklaerung": "Dort war er „um des Wortes Gottes willen“.",
+  "stelle": {
+   "osis": "REV",
+   "kapitel": 1,
+   "von": 9,
+   "bis": 9
+  }
+ },
+ {
+  "id": "ff218",
+  "aussage": "Die Offenbarung enthält Briefe an sieben Gemeinden.",
+  "fakt": true,
+  "erklaerung": "Alle liegen in der heutigen Westtürkei.",
+  "stelle": {
+   "osis": "REV",
+   "kapitel": 1,
+   "von": 11,
+   "bis": 11
+  }
+ },
+ {
+  "id": "ff219",
+  "aussage": "Die Zahl des Tieres in der Offenbarung ist 666.",
+  "fakt": true,
+  "erklaerung": "„Seine Zahl ist sechshundertsechsundsechzig.“",
+  "stelle": {
+   "osis": "REV",
+   "kapitel": 13,
+   "von": 18,
+   "bis": 18
+  }
+ },
+ {
+  "id": "ff220",
+  "aussage": "Im neuen Jerusalem gibt es keinen Tempel.",
+  "fakt": true,
+  "erklaerung": "„Der Herr, der allmächtige Gott, ist ihr Tempel, und das Lamm.“",
+  "stelle": {
+   "osis": "REV",
+   "kapitel": 21,
+   "von": 22,
+   "bis": 22
+  }
+ },
+ {
+  "id": "ff221",
+  "aussage": "Das Markusevangelium ist das längste Evangelium.",
+  "fakt": false,
+  "erklaerung": "Es ist das kürzeste – mit 16 Kapiteln."
+ },
+ {
+  "id": "ff222",
+  "aussage": "Der Römerbrief steht als erster Brief im Neuen Testament.",
+  "fakt": true,
+  "erklaerung": "Direkt nach der Apostelgeschichte."
+ },
+ {
+  "id": "ff223",
+  "aussage": "Paulus schrieb 13 Briefe, die seinen Namen tragen.",
+  "fakt": true,
+  "erklaerung": "Von Römer bis Philemon."
+ },
+ {
+  "id": "ff224",
+  "aussage": "Die Bibel hat insgesamt 66 Bücher.",
+  "fakt": true,
+  "erklaerung": "39 im Alten und 27 im Neuen Testament (evangelische Zählung)."
+ },
+ {
+  "id": "ff225",
+  "aussage": "Das Alte Testament hat 39 Bücher.",
+  "fakt": true,
+  "erklaerung": "Von 1. Mose bis Maleachi."
+ },
+ {
+  "id": "ff226",
+  "aussage": "Das Neue Testament hat 27 Bücher.",
+  "fakt": true,
+  "erklaerung": "Von Matthäus bis zur Offenbarung."
+ },
+ {
+  "id": "ff227",
+  "aussage": "Die Offenbarung ist das letzte Buch der Bibel.",
+  "fakt": true,
+  "erklaerung": "Sie endet mit „Die Gnade unseres Herrn Jesu Christi sei mit euch allen!“",
+  "stelle": {
+   "osis": "REV",
+   "kapitel": 22,
+   "von": 21,
+   "bis": 21
+  }
+ },
+ {
+  "id": "ff228",
+  "aussage": "Die Bibel wurde ursprünglich auf Deutsch geschrieben.",
+  "fakt": false,
+  "erklaerung": "Das AT auf Hebräisch (teils Aramäisch), das NT auf Griechisch."
+ },
+ {
+  "id": "ff229",
+  "aussage": "Das Neue Testament wurde ursprünglich auf Griechisch geschrieben.",
+  "fakt": true,
+  "erklaerung": "In der Alltagssprache „Koine“."
+ },
+ {
+  "id": "ff230",
+  "aussage": "Martin Luther übersetzte das Neue Testament auf der Wartburg.",
+  "fakt": true,
+  "erklaerung": "1521/22 – in nur etwa elf Wochen."
+ },
+ {
+  "id": "ff231",
+  "aussage": "Kapitel- und Verszahlen standen schon in den Original-Handschriften.",
+  "fakt": false,
+  "erklaerung": "Kapitel kamen im 13. Jahrhundert dazu, Verszahlen im NT erst im 16. Jahrhundert."
+ },
+ {
+  "id": "ff232",
+  "aussage": "Das Wort „Amen“ bedeutet ungefähr „So sei es“.",
+  "fakt": true,
+  "erklaerung": "Es kommt aus dem Hebräischen und meint: „Das steht fest.“"
+ },
+ {
+  "id": "ff233",
+  "aussage": "„Halleluja“ bedeutet „Lobt den HERRN“.",
+  "fakt": true,
+  "erklaerung": "Hebräisch: „Lobet Jah“."
+ },
+ {
+  "id": "ff234",
+  "aussage": "Das Wort „Dreieinigkeit“ (Trinität) kommt in der Bibel vor.",
+  "fakt": false,
+  "erklaerung": "Der Begriff kommt nicht vor – Vater, Sohn und Heiliger Geist werden aber zusammen genannt.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 28,
+   "von": 19,
+   "bis": 19
+  }
+ },
+ {
+  "id": "ff235",
+  "aussage": "„Hilf dir selbst, dann hilft dir Gott“ steht in der Bibel.",
+  "fakt": false,
+  "erklaerung": "Ein bekanntes Sprichwort – aber kein Bibelvers."
+ },
+ {
+  "id": "ff236",
+  "aussage": "„Unser täglich Brot gib uns heute“ ist eine Bitte im Vaterunser.",
+  "fakt": true,
+  "erklaerung": "Die vierte Bitte.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 6,
+   "von": 11,
+   "bis": 11
+  }
+ },
+ {
+  "id": "ff237",
+  "aussage": "Die Bibel ist das meistübersetzte Buch der Welt.",
+  "fakt": true,
+  "erklaerung": "Ganz oder in Teilen gibt es sie in über 3000 Sprachen."
+ },
+ {
+  "id": "ff238",
+  "aussage": "Der Name „Jesus“ bedeutet „Gott rettet“.",
+  "fakt": true,
+  "erklaerung": "Der Engel sagt: „Er wird sein Volk selig machen von ihren Sünden.“",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 1,
+   "von": 21,
+   "bis": 21
+  }
+ },
+ {
+  "id": "ff239",
+  "aussage": "„Christus“ ist der Nachname von Jesus.",
+  "fakt": false,
+  "erklaerung": "„Christus“ ist ein Titel und bedeutet „der Gesalbte“ – auf Hebräisch „Messias“."
+ },
+ {
+  "id": "ff240",
+  "aussage": "Das Wort „Evangelium“ bedeutet „gute Nachricht“.",
+  "fakt": true,
+  "erklaerung": "Aus dem Griechischen: frohe Botschaft."
+ },
+ {
+  "id": "ff241",
+  "aussage": "Das Wort „Bibel“ kommt vom griechischen Wort für „Bücher“.",
+  "fakt": true,
+  "erklaerung": "„Biblia“ heißt „Bücher“ – die Bibel ist eine ganze Bibliothek."
+ },
+ {
+  "id": "ff242",
+  "aussage": "Noah hatte vier Söhne.",
+  "fakt": false,
+  "erklaerung": "Es waren drei: Sem, Ham und Japheth.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 6,
+   "von": 10,
+   "bis": 10
+  }
+ },
+ {
+  "id": "ff243",
+  "aussage": "Methusalah war der Sohn von Noah.",
+  "fakt": false,
+  "erklaerung": "Er war Noahs Großvater: Methusalah – Lamech – Noah.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 5,
+   "von": 25,
+   "bis": 29
+  }
+ },
+ {
+  "id": "ff244",
+  "aussage": "Die Taube brachte Noah einen Feigenzweig.",
+  "fakt": false,
+  "erklaerung": "Es war ein frisches Ölblatt.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 8,
+   "von": 11,
+   "bis": 11
+  }
+ },
+ {
+  "id": "ff245",
+  "aussage": "Kain war Hirte und Abel Ackermann.",
+  "fakt": false,
+  "erklaerung": "Umgekehrt: Abel war Schäfer, Kain Ackermann.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 4,
+   "von": 2,
+   "bis": 2
+  }
+ },
+ {
+  "id": "ff246",
+  "aussage": "Gott schuf die Pflanzen am fünften Tag.",
+  "fakt": false,
+  "erklaerung": "Pflanzen am dritten Tag – am fünften Fische und Vögel.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 1,
+   "von": 11,
+   "bis": 13
+  }
+ },
+ {
+  "id": "ff247",
+  "aussage": "Abraham stammte aus Ägypten.",
+  "fakt": false,
+  "erklaerung": "Er kam aus Ur in Chaldäa (im heutigen Irak).",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 11,
+   "von": 31,
+   "bis": 31
+  }
+ },
+ {
+  "id": "ff248",
+  "aussage": "Lot war Abrahams Bruder.",
+  "fakt": false,
+  "erklaerung": "Lot war sein Neffe – der Sohn seines Bruders Haran.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 11,
+   "von": 27,
+   "bis": 27
+  }
+ },
+ {
+  "id": "ff249",
+  "aussage": "Isaak heiratete Rahel.",
+  "fakt": false,
+  "erklaerung": "Isaak heiratete Rebekka. Rahel war die Frau Jakobs.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 24,
+   "von": 67,
+   "bis": 67
+  }
+ },
+ {
+  "id": "ff250",
+  "aussage": "Jakob hatte nur eine Frau.",
+  "fakt": false,
+  "erklaerung": "Er heiratete Lea und Rahel; dazu bekam er Kinder von ihren Mägden Bilha und Silpa.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 30,
+   "von": 4,
+   "bis": 4
+  }
+ },
+ {
+  "id": "ff251",
+  "aussage": "Benjamin war der älteste Sohn Jakobs.",
+  "fakt": false,
+  "erklaerung": "Benjamin war der jüngste. Der älteste war Ruben.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 35,
+   "von": 23,
+   "bis": 24
+  }
+ },
+ {
+  "id": "ff252",
+  "aussage": "Joseph wurde in Ägypten Hohepriester.",
+  "fakt": false,
+  "erklaerung": "Der Pharao setzte ihn als Verwalter über ganz Ägypten ein – als zweiten Mann im Staat.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 41,
+   "von": 41,
+   "bis": 41
+  }
+ },
+ {
+  "id": "ff253",
+  "aussage": "Mose hatte einen älteren Bruder namens Josua.",
+  "fakt": false,
+  "erklaerung": "Sein älterer Bruder war Aaron. Josua war sein Diener und Nachfolger.",
+  "stelle": {
+   "osis": "EXO",
+   "kapitel": 7,
+   "von": 7,
+   "bis": 7
+  }
+ },
+ {
+  "id": "ff254",
+  "aussage": "Mirjam war die Mutter von Mose.",
+  "fakt": false,
+  "erklaerung": "Mirjam war seine Schwester. Die Mutter hieß Jochebed.",
+  "stelle": {
+   "osis": "NUM",
+   "kapitel": 26,
+   "von": 59,
+   "bis": 59
+  }
+ },
+ {
+  "id": "ff255",
+  "aussage": "Die erste Plage in Ägypten waren Heuschrecken.",
+  "fakt": false,
+  "erklaerung": "Zuerst wurde das Wasser zu Blut. Heuschrecken waren die achte Plage.",
+  "stelle": {
+   "osis": "EXO",
+   "kapitel": 7,
+   "von": 20,
+   "bis": 20
+  }
+ },
+ {
+  "id": "ff256",
+  "aussage": "Das Manna fiel jeden Tag – auch am Sabbat.",
+  "fakt": false,
+  "erklaerung": "Am Sabbat fiel keins. Dafür sammelten sie am sechsten Tag die doppelte Menge.",
+  "stelle": {
+   "osis": "EXO",
+   "kapitel": 16,
+   "von": 26,
+   "bis": 26
+  }
+ },
+ {
+  "id": "ff257",
+  "aussage": "Kaleb und Josua brachten einen schlechten Bericht über das Land.",
+  "fakt": false,
+  "erklaerung": "Gerade die beiden vertrauten Gott – die anderen zehn Kundschafter machten den Leuten Angst.",
+  "stelle": {
+   "osis": "NUM",
+   "kapitel": 14,
+   "von": 6,
+   "bis": 9
+  }
+ },
+ {
+  "id": "ff258",
+  "aussage": "Mose starb mit 80 Jahren.",
+  "fakt": false,
+  "erklaerung": "Er wurde 120 Jahre alt – „seine Augen waren nicht dunkel geworden“.",
+  "stelle": {
+   "osis": "DEU",
+   "kapitel": 34,
+   "von": 7,
+   "bis": 7
+  }
+ },
+ {
+  "id": "ff259",
+  "aussage": "Die Mauern Jerichos fielen durch ein Erdbeben.",
+  "fakt": false,
+  "erklaerung": "Sie fielen, als die Posaunen erschallten und das Volk ein großes Feldgeschrei machte.",
+  "stelle": {
+   "osis": "JOS",
+   "kapitel": 6,
+   "von": 20,
+   "bis": 20
+  }
+ },
+ {
+  "id": "ff260",
+  "aussage": "Rahab markierte ihr Haus mit einem blauen Tuch.",
+  "fakt": false,
+  "erklaerung": "Sie band ein rotes Seil ins Fenster.",
+  "stelle": {
+   "osis": "JOS",
+   "kapitel": 2,
+   "von": 18,
+   "bis": 18
+  }
+ },
+ {
+  "id": "ff261",
+  "aussage": "Debora tötete den Feldherrn Sisera mit einem Zeltpflock.",
+  "fakt": false,
+  "erklaerung": "Das war Jael, die Frau Hebers.",
+  "stelle": {
+   "osis": "JDG",
+   "kapitel": 4,
+   "von": 21,
+   "bis": 21
+  }
+ },
+ {
+  "id": "ff262",
+  "aussage": "Gideon prüfte Gott mit einem Stück Holz.",
+  "fakt": false,
+  "erklaerung": "Er legte ein Fell (Wolle) aus – einmal sollte es nass, einmal trocken bleiben.",
+  "stelle": {
+   "osis": "JDG",
+   "kapitel": 6,
+   "von": 37,
+   "bis": 37
+  }
+ },
+ {
+  "id": "ff263",
+  "aussage": "Simson verlor seine Kraft, weil er Wein trank.",
+  "fakt": false,
+  "erklaerung": "Er verlor sie, als ihm die Haare geschoren wurden.",
+  "stelle": {
+   "osis": "JDG",
+   "kapitel": 16,
+   "von": 19,
+   "bis": 19
+  }
+ },
+ {
+  "id": "ff264",
+  "aussage": "Ruths Schwiegermutter hieß Orpa.",
+  "fakt": false,
+  "erklaerung": "Sie hieß Naemi. Orpa war die andere Schwiegertochter.",
+  "stelle": {
+   "osis": "RUT",
+   "kapitel": 1,
+   "von": 4,
+   "bis": 4
+  }
+ },
+ {
+  "id": "ff265",
+  "aussage": "Samuel war König von Israel.",
+  "fakt": false,
+  "erklaerung": "Samuel war Prophet und Richter. Der erste König war Saul.",
+  "stelle": {
+   "osis": "1SA",
+   "kapitel": 7,
+   "von": 15,
+   "bis": 15
+  }
+ },
+ {
+  "id": "ff266",
+  "aussage": "David war schon ein berühmter Krieger, als Samuel ihn salbte.",
+  "fakt": false,
+  "erklaerung": "Er war der jüngste Sohn Isais und hütete die Schafe.",
+  "stelle": {
+   "osis": "1SA",
+   "kapitel": 16,
+   "von": 11,
+   "bis": 13
+  }
+ },
+ {
+  "id": "ff267",
+  "aussage": "Goliath war ein Ägypter.",
+  "fakt": false,
+  "erklaerung": "Er war ein Philister aus Gat.",
+  "stelle": {
+   "osis": "1SA",
+   "kapitel": 17,
+   "von": 4,
+   "bis": 4
+  }
+ },
+ {
+  "id": "ff268",
+  "aussage": "David nahm fünf Steine und brauchte alle für Goliath.",
+  "fakt": false,
+  "erklaerung": "Er nahm fünf glatte Steine – aber einer reichte.",
+  "stelle": {
+   "osis": "1SA",
+   "kapitel": 17,
+   "von": 40,
+   "bis": 40
+  }
+ },
+ {
+  "id": "ff269",
+  "aussage": "Saul war der Vater von Absalom.",
+  "fakt": false,
+  "erklaerung": "Absalom war ein Sohn Davids.",
+  "stelle": {
+   "osis": "2SA",
+   "kapitel": 3,
+   "von": 3,
+   "bis": 3
+  }
+ },
+ {
+  "id": "ff270",
+  "aussage": "Nathan konfrontierte David mit einer Geschichte über ein gestohlenes Pferd.",
+  "fakt": false,
+  "erklaerung": "Es ging um ein kleines Schaf, das ein Reicher einem Armen wegnahm.",
+  "stelle": {
+   "osis": "2SA",
+   "kapitel": 12,
+   "von": 3,
+   "bis": 3
+  }
+ },
+ {
+  "id": "ff271",
+  "aussage": "Bath-Seba war die Mutter von Absalom.",
+  "fakt": false,
+  "erklaerung": "Sie war die Mutter Salomos.",
+  "stelle": {
+   "osis": "2SA",
+   "kapitel": 12,
+   "von": 24,
+   "bis": 24
+  }
+ },
+ {
+  "id": "ff272",
+  "aussage": "Salomo hatte nur eine Frau.",
+  "fakt": false,
+  "erklaerung": "Laut Bibel hatte er 700 Frauen und 300 Nebenfrauen.",
+  "stelle": {
+   "osis": "1KI",
+   "kapitel": 11,
+   "von": 3,
+   "bis": 3
+  }
+ },
+ {
+  "id": "ff273",
+  "aussage": "Elia wurde in der Wüste von Löwen mit Essen versorgt.",
+  "fakt": false,
+  "erklaerung": "Es waren Raben.",
+  "stelle": {
+   "osis": "1KI",
+   "kapitel": 17,
+   "von": 6,
+   "bis": 6
+  }
+ },
+ {
+  "id": "ff274",
+  "aussage": "Jona predigte in Babylon.",
+  "fakt": false,
+  "erklaerung": "Er predigte in Ninive, der Hauptstadt der Assyrer.",
+  "stelle": {
+   "osis": "JON",
+   "kapitel": 3,
+   "von": 3,
+   "bis": 3
+  }
+ },
+ {
+  "id": "ff275",
+  "aussage": "Die Leute von Ninive ignorierten Jonas Predigt.",
+  "fakt": false,
+  "erklaerung": "Sie glaubten Gott, fasteten und taten Buße – vom König bis zum Kleinsten.",
+  "stelle": {
+   "osis": "JON",
+   "kapitel": 3,
+   "von": 5,
+   "bis": 5
+  }
+ },
+ {
+  "id": "ff276",
+  "aussage": "Daniels Freunde hießen Petrus, Jakobus und Johannes.",
+  "fakt": false,
+  "erklaerung": "Sie hießen Hananja, Misael und Asarja – in Babylon Sadrach, Mesach und Abed-Nego.",
+  "stelle": {
+   "osis": "DAN",
+   "kapitel": 1,
+   "von": 7,
+   "bis": 7
+  }
+ },
+ {
+  "id": "ff277",
+  "aussage": "Daniel überlebte, weil die Löwen schon satt waren.",
+  "fakt": false,
+  "erklaerung": "Gott sandte seinen Engel, der den Löwen den Rachen zuhielt.",
+  "stelle": {
+   "osis": "DAN",
+   "kapitel": 6,
+   "von": 22,
+   "bis": 22
+  }
+ },
+ {
+  "id": "ff278",
+  "aussage": "Esther war die Tochter von Mardochai.",
+  "fakt": false,
+  "erklaerung": "Sie war seine Cousine, die er wie eine Tochter aufnahm.",
+  "stelle": {
+   "osis": "EST",
+   "kapitel": 2,
+   "von": 7,
+   "bis": 7
+  }
+ },
+ {
+  "id": "ff279",
+  "aussage": "Hiobs Freunde trösteten ihn so gut, dass Gott sie lobte.",
+  "fakt": false,
+  "erklaerung": "Gott war zornig über sie, weil sie nicht recht von ihm geredet hatten.",
+  "stelle": {
+   "osis": "JOB",
+   "kapitel": 42,
+   "von": 7,
+   "bis": 7
+  }
+ },
+ {
+  "id": "ff280",
+  "aussage": "Jesaja war ein König von Juda.",
+  "fakt": false,
+  "erklaerung": "Jesaja war ein Prophet zur Zeit mehrerer Könige.",
+  "stelle": {
+   "osis": "ISA",
+   "kapitel": 1,
+   "von": 1,
+   "bis": 1
+  }
+ },
+ {
+  "id": "ff281",
+  "aussage": "Hesekiel lebte im Exil in Ägypten.",
+  "fakt": false,
+  "erklaerung": "Er war unter den Gefangenen in Babylonien, am Wasser Chebar.",
+  "stelle": {
+   "osis": "EZK",
+   "kapitel": 1,
+   "von": 1,
+   "bis": 1
+  }
+ },
+ {
+  "id": "ff282",
+  "aussage": "Psalm 23 beginnt mit „Der HERR ist mein König“.",
+  "fakt": false,
+  "erklaerung": "„Der HERR ist mein Hirte.“",
+  "stelle": {
+   "osis": "PSA",
+   "kapitel": 23,
+   "von": 1,
+   "bis": 1
+  }
+ },
+ {
+  "id": "ff283",
+  "aussage": "Das Buch der Sprüche hat 150 Kapitel.",
+  "fakt": false,
+  "erklaerung": "Es hat 31 Kapitel – 150 hat das Buch der Psalmen."
+ },
+ {
+  "id": "ff284",
+  "aussage": "Der Garten Eden lag in Ägypten.",
+  "fakt": false,
+  "erklaerung": "Er lag „gegen Morgen“ – zu seinen Flüssen gehören Euphrat und Tigris, also eher Mesopotamien.",
+  "stelle": {
+   "osis": "GEN",
+   "kapitel": 2,
+   "von": 8,
+   "bis": 8
+  }
+ },
+ {
+  "id": "ff285",
+  "aussage": "Maria und Josef wohnten schon vor Jesu Geburt in Bethlehem.",
+  "fakt": false,
+  "erklaerung": "Sie kamen aus Nazareth und reisten wegen der Volkszählung nach Bethlehem.",
+  "stelle": {
+   "osis": "LUK",
+   "kapitel": 2,
+   "von": 4,
+   "bis": 4
+  }
+ },
+ {
+  "id": "ff286",
+  "aussage": "Der Engel Michael kündigte Maria die Geburt Jesu an.",
+  "fakt": false,
+  "erklaerung": "Es war der Engel Gabriel.",
+  "stelle": {
+   "osis": "LUK",
+   "kapitel": 1,
+   "von": 26,
+   "bis": 26
+  }
+ },
+ {
+  "id": "ff287",
+  "aussage": "Herodes ließ alle Jungen unter zehn Jahren in Bethlehem töten.",
+  "fakt": false,
+  "erklaerung": "Er ließ die Kinder töten, „die da zweijährig und darunter waren“.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 2,
+   "von": 16,
+   "bis": 16
+  }
+ },
+ {
+  "id": "ff288",
+  "aussage": "Jesus wurde von Petrus getauft.",
+  "fakt": false,
+  "erklaerung": "Johannes der Täufer taufte ihn im Jordan.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 3,
+   "von": 13,
+   "bis": 13
+  }
+ },
+ {
+  "id": "ff289",
+  "aussage": "Bei Jesu Taufe kam der Geist Gottes wie ein Adler auf ihn herab.",
+  "fakt": false,
+  "erklaerung": "„Gleich als eine Taube.“",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 3,
+   "von": 16,
+   "bis": 16
+  }
+ },
+ {
+  "id": "ff290",
+  "aussage": "Bei der Versuchung in der Wüste gab Jesus einmal nach.",
+  "fakt": false,
+  "erklaerung": "Er widerstand jedes Mal – mit Worten aus der Schrift.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 4,
+   "von": 10,
+   "bis": 11
+  }
+ },
+ {
+  "id": "ff291",
+  "aussage": "Petrus hieß eigentlich Andreas.",
+  "fakt": false,
+  "erklaerung": "Er hieß Simon. Andreas war sein Bruder.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 4,
+   "von": 18,
+   "bis": 18
+  }
+ },
+ {
+  "id": "ff292",
+  "aussage": "Thomas war von Beruf Zöllner.",
+  "fakt": false,
+  "erklaerung": "Der Zöllner unter den Jüngern war Matthäus.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 9,
+   "von": 9,
+   "bis": 9
+  }
+ },
+ {
+  "id": "ff293",
+  "aussage": "Judas Iskariot verwaltete die Kasse der Jünger.",
+  "fakt": true,
+  "erklaerung": "Er hatte den Beutel – und nahm sich laut Johannes daraus.",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 12,
+   "von": 6,
+   "bis": 6
+  }
+ },
+ {
+  "id": "ff294",
+  "aussage": "Bei der Hochzeit in Kana verwandelte Jesus Wein in Wasser.",
+  "fakt": false,
+  "erklaerung": "Andersherum: Wasser in Wein – und zwar richtig guten.",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 2,
+   "von": 9,
+   "bis": 10
+  }
+ },
+ {
+  "id": "ff295",
+  "aussage": "Jesus speiste die 5000 mit sieben Broten.",
+  "fakt": false,
+  "erklaerung": "Mit fünf Broten. Sieben Brote waren es bei der Speisung der 4000.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 14,
+   "von": 17,
+   "bis": 17
+  }
+ },
+ {
+  "id": "ff296",
+  "aussage": "Am Teich Betesda heilte Jesus einen Mann, der 38 Jahre krank war.",
+  "fakt": true,
+  "erklaerung": "„Stehe auf, nimm dein Bett und gehe hin!“",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 5,
+   "von": 5,
+   "bis": 5
+  }
+ },
+ {
+  "id": "ff297",
+  "aussage": "Lazarus war der Bruder von Petrus.",
+  "fakt": false,
+  "erklaerung": "Lazarus war der Bruder von Maria und Martha aus Bethanien.",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 11,
+   "von": 1,
+   "bis": 2
+  }
+ },
+ {
+  "id": "ff298",
+  "aussage": "Zachäus war ein Fischer.",
+  "fakt": false,
+  "erklaerung": "Er war Oberzöllner und reich.",
+  "stelle": {
+   "osis": "LUK",
+   "kapitel": 19,
+   "von": 2,
+   "bis": 2
+  }
+ },
+ {
+  "id": "ff299",
+  "aussage": "Im Gleichnis wird der verlorene Sohn bei seiner Rückkehr vom Vater bestraft.",
+  "fakt": false,
+  "erklaerung": "Der Vater läuft ihm entgegen, umarmt ihn und feiert ein Fest.",
+  "stelle": {
+   "osis": "LUK",
+   "kapitel": 15,
+   "von": 20,
+   "bis": 24
+  }
+ },
+ {
+  "id": "ff300",
+  "aussage": "Der barmherzige Samariter nahm den Verletzten mit zu sich nach Hause.",
+  "fakt": false,
+  "erklaerung": "Er brachte ihn in eine Herberge und bezahlte für ihn.",
+  "stelle": {
+   "osis": "LUK",
+   "kapitel": 10,
+   "von": 34,
+   "bis": 35
+  }
+ },
+ {
+  "id": "ff301",
+  "aussage": "Jesus sagte: „Ich bin der gute Fischer.“",
+  "fakt": false,
+  "erklaerung": "„Ich bin der gute Hirte.“",
+  "stelle": {
+   "osis": "JHN",
+   "kapitel": 10,
+   "von": 11,
+   "bis": 11
+  }
+ },
+ {
+  "id": "ff302",
+  "aussage": "Beim letzten Abendmahl waren 70 Jünger dabei.",
+  "fakt": false,
+  "erklaerung": "Jesus aß mit den Zwölfen.",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 26,
+   "von": 20,
+   "bis": 20
+  }
+ },
+ {
+  "id": "ff303",
+  "aussage": "Im Garten Gethsemane blieben die Jünger wach und beteten mit Jesus.",
+  "fakt": false,
+  "erklaerung": "Sie schliefen ein – „Könnt ihr denn nicht eine Stunde mit mir wachen?“",
+  "stelle": {
+   "osis": "MAT",
+   "kapitel": 26,
+   "von": 40,
+   "bis": 40
+  }
+ },
+ {
+  "id": "ff304",
+  "aussage": "Jesus wurde an einem Montag gekreuzigt.",
+  "fakt": false,
+  "erklaerung": "Es war am Rüsttag vor dem Sabbat – also an einem Freitag.",
+  "stelle": {
+   "osis": "MRK",
+   "kapitel": 15,
+   "von": 42,
+   "bis": 42
+  }
+ },
+ {
+  "id": "ff305",
+  "aussage": "Jesus lag sieben Tage im Grab.",
+  "fakt": false,
+  "erklaerung": "Er ist „auferstanden am dritten Tage“.",
+  "stelle": {
+   "osis": "1CO",
+   "kapitel": 15,
+   "von": 4,
+   "bis": 4
+  }
+ },
+ {
+  "id": "ff306",
+  "aussage": "Am Ostermorgen fanden die Frauen das Grab fest verschlossen.",
+  "fakt": false,
+  "erklaerung": "Der Stein war schon weggewälzt.",
+  "stelle": {
+   "osis": "MRK",
+   "kapitel": 16,
+   "von": 4,
+   "bis": 4
+  }
+ },
+ {
+  "id": "ff307",
+  "aussage": "Judas wurde als Apostel durch Paulus ersetzt.",
+  "fakt": false,
+  "erklaerung": "Die Apostel losten – und das Los fiel auf Matthias.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 1,
+   "von": 26,
+   "bis": 26
+  }
+ },
+ {
+  "id": "ff308",
+  "aussage": "Die Pfingstpredigt hielt Johannes.",
+  "fakt": false,
+  "erklaerung": "Petrus trat auf und predigte.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 2,
+   "von": 14,
+   "bis": 14
+  }
+ },
+ {
+  "id": "ff309",
+  "aussage": "Saulus war auf dem Weg nach Rom, als Jesus ihm begegnete.",
+  "fakt": false,
+  "erklaerung": "Er war auf dem Weg nach Damaskus.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 9,
+   "von": 3,
+   "bis": 3
+  }
+ },
+ {
+  "id": "ff310",
+  "aussage": "Paulus' erster Begleiter auf Missionsreise war Petrus.",
+  "fakt": false,
+  "erklaerung": "Es war Barnabas.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 13,
+   "von": 2,
+   "bis": 2
+  }
+ },
+ {
+  "id": "ff311",
+  "aussage": "Paulus wurde in Athen gesteinigt und für tot gehalten.",
+  "fakt": false,
+  "erklaerung": "Das geschah in Lystra.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 14,
+   "von": 19,
+   "bis": 19
+  }
+ },
+ {
+  "id": "ff312",
+  "aussage": "Paulus war von Beruf Arzt.",
+  "fakt": false,
+  "erklaerung": "Paulus war Zeltmacher. Der Arzt war Lukas.",
+  "stelle": {
+   "osis": "ACT",
+   "kapitel": 18,
+   "von": 3,
+   "bis": 3
+  }
+ },
+ {
+  "id": "ff313",
+  "aussage": "Der Römerbrief richtet sich an die Christen in Korinth.",
+  "fakt": false,
+  "erklaerung": "Er richtet sich „an alle, die zu Rom sind“.",
+  "stelle": {
+   "osis": "ROM",
+   "kapitel": 1,
+   "von": 7,
+   "bis": 7
+  }
+ },
+ {
+  "id": "ff314",
+  "aussage": "Philemon war ein entlaufener Sklave.",
+  "fakt": false,
+  "erklaerung": "Der Sklave hieß Onesimus – Philemon war sein Herr.",
+  "stelle": {
+   "osis": "PHM",
+   "kapitel": 1,
+   "von": 10,
+   "bis": 10
+  }
+ },
+ {
+  "id": "ff315",
+  "aussage": "Timotheus war der leibliche Sohn von Paulus.",
+  "fakt": false,
+  "erklaerung": "Paulus nennt ihn „meinen rechtschaffenen Sohn im Glauben“.",
+  "stelle": {
+   "osis": "1TI",
+   "kapitel": 1,
+   "von": 2,
+   "bis": 2
+  }
+ },
+ {
+  "id": "ff316",
+  "aussage": "Die Offenbarung wurde von Paulus geschrieben.",
+  "fakt": false,
+  "erklaerung": "Sie stammt von Johannes.",
+  "stelle": {
+   "osis": "REV",
+   "kapitel": 1,
+   "von": 1,
+   "bis": 1
+  }
+ },
+ {
+  "id": "ff317",
+  "aussage": "Die Offenbarung hat 12 Kapitel.",
+  "fakt": false,
+  "erklaerung": "Sie hat 22 Kapitel."
+ },
+ {
+  "id": "ff318",
+  "aussage": "Im neuen Jerusalem scheint eine Sonne, die nie untergeht.",
+  "fakt": false,
+  "erklaerung": "Die Stadt braucht keine Sonne – „die Herrlichkeit Gottes erleuchtet sie“.",
+  "stelle": {
+   "osis": "REV",
+   "kapitel": 21,
+   "von": 23,
+   "bis": 23
+  }
+ },
+ {
+  "id": "ff319",
+  "aussage": "Die vier Evangelien heißen Matthäus, Markus, Lukas und Paulus.",
+  "fakt": false,
+  "erklaerung": "Das vierte ist das Johannesevangelium."
+ },
+ {
+  "id": "ff320",
+  "aussage": "Die Bibel nennt das genaue Geburtsdatum von Jesus.",
+  "fakt": false,
+  "erklaerung": "Ein Datum wird nirgends genannt – Weihnachten am 25. Dezember ist eine spätere Festlegung."
+ },
+ {
+  "id": "ff321",
+  "aussage": "Die Bibel wurde von einem einzigen Autor geschrieben.",
+  "fakt": false,
+  "erklaerung": "Viele Verfasser schrieben über rund 1500 Jahre – daher 66 Bücher."
+ },
+ {
+  "id": "ff322",
+  "aussage": "Martin Luther hat die Bibel geschrieben.",
+  "fakt": false,
+  "erklaerung": "Er hat sie ins Deutsche übersetzt."
+ },
+ {
+  "id": "ff323",
+  "aussage": "Die Psalmen gehören zum Neuen Testament.",
+  "fakt": false,
+  "erklaerung": "Sie gehören zum Alten Testament."
+ },
+ {
+  "id": "ff324",
+  "aussage": "Das Wort „Bibel“ kommt in der Bibel selbst vor.",
+  "fakt": false,
+  "erklaerung": "Das Wort steht nirgends im Bibeltext."
+ },
+ {
+  "id": "ff325",
+  "aussage": "Die Bibel sagt, dass es genau drei Erzengel gibt.",
+  "fakt": false,
+  "erklaerung": "Die Bibel nennt nur Michael ausdrücklich „Erzengel“; Gabriel wird als Engel genannt.",
+  "stelle": {
+   "osis": "JUD",
+   "kapitel": 1,
+   "von": 9,
+   "bis": 9
+  }
+ }
+]
