@@ -40,6 +40,7 @@ export default function FakeFaktPartyScreen() {
   const [aufgedeckt, setAufgedeckt] = useState(false);
   const [verdacht, setVerdacht] = useState<Set<number>>(new Set());
   const [punkte, setPunkte] = useState<number[]>([]);
+  const [rundenPunkte, setRundenPunkte] = useState<number[]>([]);
   const [rundeNr, setRundeNr] = useState(0);
   const [buchNamen, setBuchNamen] = useState<Record<string, string>>({});
   const [zeigeRegeln, setZeigeRegeln] = useState(false);
@@ -84,17 +85,18 @@ export default function FakeFaktPartyScreen() {
 
   function aufloesen() {
     if (!runde) return;
-    const neu = [...punkte];
+    const plus = runde.karten.map(() => 0);
     runde.karten.forEach((karte, i) => {
       if (karte !== null) return;
       if (verdacht.has(i)) {
         // Faker erwischt: alle Ehrlichen bekommen einen Punkt
-        runde.karten.forEach((k, j) => k !== null && (neu[j] += 1));
+        runde.karten.forEach((k, j) => k !== null && (plus[j] += 1));
       } else {
-        neu[i] += 2;
+        plus[i] += 2;
       }
     });
-    setPunkte(neu);
+    setRundenPunkte(plus);
+    setPunkte(punkte.map((p, i) => p + plus[i]));
     setPhase("aufloesung");
   }
 
@@ -325,46 +327,81 @@ export default function FakeFaktPartyScreen() {
 
   // ---------- Aufloesung ----------
   const erwischt = runde.karten.filter((k, i) => k === null && verdacht.has(i)).length;
-  const rangfolge = spieler.map((name, i) => ({ name, punkte: punkte[i] ?? 0 })).sort((a, b) => b.punkte - a.punkte);
+  const ergebnis = erwischt === anzahlFaker ? "gewonnen" : erwischt === 0 ? "verloren" : "teils";
+  const fakerIdx = runde.karten.flatMap((k, i) => (k === null ? [i] : []));
+  const ehrlichIdx = runde.karten.flatMap((k, i) => (k !== null ? [i] : []));
+  const getippt = [...verdacht].map((i) => spieler[i]);
+  const rangfolge = spieler
+    .map((name, i) => ({ name, punkte: punkte[i] ?? 0, plus: rundenPunkte[i] ?? 0 }))
+    .sort((a, b) => b.punkte - a.punkte);
+  // Gleiche Punkte = gleicher Platz
+  const plaetze = rangfolge.map((r) => rangfolge.findIndex((x) => x.punkte === r.punkte) + 1);
+  const plusText = (n: number) => (n > 0 ? `+${n} ${n === 1 ? "Punkt" : "Punkte"}` : null);
+
   return (
-    <div>
+    <div style={{ paddingBottom: 24 }}>
       <Header title="Auflösung" onBack />
-      <div className="card" style={{ textAlign: "center", marginBottom: 14 }}>
-        <p style={{ margin: 0, fontSize: "1.4rem", fontWeight: 700 }}>
-          {erwischt === anzahlFaker ? "Alle Faker erwischt!" : erwischt === 0 ? "Die Faker haben gewonnen!" : `${erwischt} von ${anzahlFaker} Fakern erwischt`}
+      <div className={`ff-ergebnis ${ergebnis}`}>
+        <p className="ff-ergebnis-titel">
+          {ergebnis === "gewonnen"
+            ? anzahlFaker === 1
+              ? "Faker erwischt!"
+              : "Alle Faker erwischt!"
+            : ergebnis === "verloren"
+              ? anzahlFaker === 1
+                ? "Der Faker ist entkommen!"
+                : "Die Faker sind entkommen!"
+              : `${erwischt} von ${anzahlFaker} Fakern erwischt`}
         </p>
+        <p style={{ margin: "6px 0 0" }}>Ihr habt auf {getippt.join(" und ")} getippt.</p>
       </div>
-      {runde.karten.map((karte, i) => (
-        <div key={i} className="card" style={{ marginBottom: 8, borderColor: karte ? undefined : "var(--fehler-fg)" }}>
-          <p style={{ margin: 0, display: "flex", justifyContent: "space-between", gap: 8, fontWeight: 700 }}>
-            <span>{spieler[i]}</span>
-            <span style={{ fontSize: "0.82rem", color: karte ? (verdacht.has(i) ? "var(--fehler-fg)" : "var(--text-muted)") : "var(--fehler-fg)" }}>
-              {karte ? (verdacht.has(i) ? "zu Unrecht verdächtigt" : "ehrlich") : verdacht.has(i) ? "FAKER – erwischt" : "FAKER – entkommen"}
-            </span>
-          </p>
-          {karte && (
-            <p style={{ margin: "6px 0 0", fontSize: "0.92rem" }}>
-              {karte.fakt} <span style={{ color: "var(--text-muted)" }}>({stelleText(karte)})</span>
-            </p>
-          )}
+
+      <p className="ff-abschnitt">{anzahlFaker === 1 ? "Der Faker" : "Die Faker"}</p>
+      {fakerIdx.map((i) => (
+        <div key={i} className="ff-reveal faker">
+          <div className="ff-reveal-kopf">
+            <span className="ff-reveal-name">{spieler[i]}</span>
+            <span className={`ff-pill ${verdacht.has(i) ? "gut" : "schlecht"}`}>{verdacht.has(i) ? "erwischt" : "entkommen"}</span>
+          </div>
+          <p style={{ margin: "6px 0 0" }}>Hat sich die Aussage nur ausgedacht.</p>
+          {plusText(rundenPunkte[i]) && <p className="ff-plus">{plusText(rundenPunkte[i])}</p>}
         </div>
       ))}
-      <h3>Punktestand nach {rundeNr} {rundeNr === 1 ? "Runde" : "Runden"}</h3>
-      {rangfolge.map((r, platz) => (
-        <div key={r.name + platz} className="rangliste-zeile">
-          <span className={`rangliste-platz${platz === 0 && r.punkte > 0 ? " erster" : ""}`}>{platz + 1}</span>
-          <span style={{ flex: 1 }}>{r.name}</span>
-          <span>{r.punkte} P.</span>
-        </div>
-      ))}
-      <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
-        <button className="btn secondary" style={{ flex: 1 }} onClick={() => setPhase("setup")}>
-          Spieler ändern
-        </button>
-        <button className="btn" style={{ flex: 1 }} onClick={() => neueRunde()}>
-          Nächste Runde
-        </button>
+
+      <p className="ff-abschnitt">Die echten Fakten</p>
+      {ehrlichIdx.map((i) => {
+        const karte = runde.karten[i]!;
+        return (
+          <div key={i} className="ff-reveal">
+            <div className="ff-reveal-kopf">
+              <span className="ff-reveal-name">{spieler[i]}</span>
+              {verdacht.has(i) && <span className="ff-pill warn">zu Unrecht verdächtigt</span>}
+            </div>
+            <p className="ff-reveal-fakt">{karte.fakt}</p>
+            <p className="ff-reveal-stelle">{stelleText(karte)}</p>
+            {plusText(rundenPunkte[i]) && <p className="ff-plus">{plusText(rundenPunkte[i])}</p>}
+          </div>
+        );
+      })}
+
+      <p className="ff-abschnitt">Punktestand nach {rundeNr} {rundeNr === 1 ? "Runde" : "Runden"}</p>
+      <div className="card" style={{ padding: "6px 10px" }}>
+        {rangfolge.map((r, n) => (
+          <div key={r.name + n} className="rangliste-zeile">
+            <span className={`rangliste-platz${plaetze[n] === 1 && r.punkte > 0 ? " erster" : ""}`}>{plaetze[n]}</span>
+            <span style={{ flex: 1, fontWeight: 600 }}>{r.name}</span>
+            {r.plus > 0 && <span className="ff-plus-klein">+{r.plus}</span>}
+            <span style={{ minWidth: 44, textAlign: "right", fontWeight: 700 }}>{r.punkte} P.</span>
+          </div>
+        ))}
       </div>
+
+      <button className="btn" style={{ width: "100%", marginTop: 18 }} onClick={() => neueRunde()}>
+        Nächste Runde
+      </button>
+      <button className="btn secondary" style={{ width: "100%", marginTop: 8 }} onClick={() => setPhase("setup")}>
+        Spieler ändern
+      </button>
     </div>
   );
 }
