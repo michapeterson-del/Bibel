@@ -22,6 +22,46 @@ interface Runde {
   start: number;
 }
 
+const NACH_ID = new Map(FAKTEN.map((f) => [f.id, f]));
+const VERLAUF_KEY = "fakefakt_party_verlauf";
+const kapitelVon = (f: Fakt) => `${f.stelle.osis} ${f.stelle.kapitel}`;
+
+/**
+ * Zieht Fakten, die am längsten nicht dran waren. Der Verlauf merkt sich die
+ * gespielten Fakten (älteste zuerst); erst wenn alle durch sind, kommen die
+ * ältesten wieder. Zusätzlich keine zwei Fakten aus demselben Kapitel in einer
+ * Runde und keins aus den Kapiteln der letzten Runden.
+ */
+async function faktenZiehen(anzahl: number): Promise<Fakt[]> {
+  const verlauf = ((await kvGet<string[]>(VERLAUF_KEY)) ?? []).filter((id) => NACH_ID.has(id));
+  const gespielt = new Set(verlauf);
+  const kuerzlich = new Set(verlauf.slice(-3 * MAX_SPIELER).map((id) => kapitelVon(NACH_ID.get(id)!)));
+  const frisch = mischen(FAKTEN.filter((f) => !gespielt.has(f.id)));
+  const aelteste = verlauf.map((id) => NACH_ID.get(id)!);
+  const gewaehlt: Fakt[] = [];
+  const kapitel = new Set<string>();
+  const durchgaenge: [Fakt[], boolean][] = [
+    [frisch, true],
+    [[...frisch, ...aelteste], true],
+    [[...frisch, ...aelteste], false],
+  ];
+  for (const [kandidaten, streng] of durchgaenge) {
+    for (const f of kandidaten) {
+      if (gewaehlt.length >= anzahl) break;
+      if (gewaehlt.includes(f)) continue;
+      const k = kapitelVon(f);
+      if (streng && (kapitel.has(k) || kuerzlich.has(k))) continue;
+      gewaehlt.push(f);
+      kapitel.add(k);
+    }
+  }
+  const ids = new Set(gewaehlt.map((f) => f.id));
+  // Höchstens so viele merken, dass immer genug Neue übrig bleiben
+  const neu = [...verlauf.filter((id) => !ids.has(id)), ...ids].slice(-(FAKTEN.length - 2 * MAX_SPIELER));
+  await kvSet(VERLAUF_KEY, neu);
+  return mischen(gewaehlt);
+}
+
 function mischen<T>(liste: T[]): T[] {
   const a = [...liste];
   for (let i = a.length - 1; i > 0; i--) {
@@ -59,15 +99,10 @@ export default function FakeFaktPartyScreen() {
   }, [namen.length]);
 
   async function neueRunde(liste = spieler) {
-    const gesehen = new Set((await kvGet<string[]>("fakefakt_party_gesehen")) ?? []);
-    const stapel = [...mischen(FAKTEN.filter((f) => !gesehen.has(f.id))), ...mischen(FAKTEN.filter((f) => gesehen.has(f.id)))];
     const faker = new Set(mischen(liste.map((_, i) => i)).slice(0, Math.min(fakerAnzahl, maxFaker)));
+    const gezogen = await faktenZiehen(liste.length - faker.size);
     let naechster = 0;
-    const karten = liste.map((_, i) => (faker.has(i) ? null : stapel[naechster++]));
-    const benutzt = karten.filter((k): k is Fakt => !!k).map((k) => k.id);
-    const neuGesehen = [...gesehen, ...benutzt];
-    // Sind fast alle gespielt, beginnt der Stapel von vorn
-    await kvSet("fakefakt_party_gesehen", neuGesehen.length >= FAKTEN.length - liste.length ? benutzt : neuGesehen);
+    const karten = liste.map((_, i) => (faker.has(i) ? null : gezogen[naechster++]));
     setRunde({ karten, start: Math.floor(Math.random() * liste.length) });
     setIndex(0);
     setAufgedeckt(false);
