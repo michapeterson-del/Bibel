@@ -228,6 +228,7 @@ export default function GelesenEintragenModal({
                 {postStatus !== "fertig" && (
                   // Wer in der gedruckten Bibel gelesen hat, hat sie meist vor sich liegen
                   <button
+                    data-fortschritt=""
                     className={!vorauswahl && !eigenesFoto ? "btn" : "btn secondary"}
                     style={{ width: "100%", marginTop: 14 }}
                     onClick={() => kameraRef.current?.click()}

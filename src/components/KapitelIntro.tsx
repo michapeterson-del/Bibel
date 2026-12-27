@@ -72,7 +72,7 @@ export default function KapitelIntro({
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
         <span style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>ca. {minuten} Min. Lesezeit</span>
         {mitZusammenfassung && !text && (
-          <button className="chip klein" onClick={erklaeren} disabled={laedt}>
+          <button data-fortschritt="" className="chip klein" onClick={erklaeren} disabled={laedt}>
             {laedt ? "Einen Moment…" : "Worum geht's?"}
           </button>
         )}

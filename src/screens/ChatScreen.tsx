@@ -12,6 +12,7 @@ import AnswerCard from "../components/AnswerCard";
 import Header from "../components/Header";
 import Glyph from "../components/Glyphs";
 import DenktNachAnimation from "../components/DenktNachAnimation";
+import Skelett from "../components/Skelett";
 
 export default function ChatScreen() {
   const { id } = useParams();
@@ -58,7 +59,7 @@ export default function ChatScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chat, settings]);
 
-  if (!chat || !settings) return <p>Lädt…</p>;
+  if (!chat || !settings) return <Skelett />;
 
   async function persist(updated: ChatGespraech) {
     setChat(updated);

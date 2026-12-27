@@ -98,7 +98,7 @@ export default function GebetScreen() {
                 <button className="chip" onClick={() => setErhoertId(g.id)}>
                   ✓ Erhört
                 </button>
-                <button className="chip" onClick={() => loeschen(g.id)} aria-label="Löschen">
+                <button className="chip" data-halten="" onClick={() => loeschen(g.id)} aria-label="Löschen">
                   <Glyph name="trash" size={15} />
                 </button>
               </div>
@@ -121,7 +121,7 @@ export default function GebetScreen() {
               <button className="chip" onClick={async () => setListe(await gebetWiederOeffnen(g.id))}>
                 Wieder öffnen
               </button>
-              <button className="chip" onClick={() => loeschen(g.id)} aria-label="Löschen">
+              <button className="chip" data-halten="" onClick={() => loeschen(g.id)} aria-label="Löschen">
                 <Glyph name="trash" size={15} />
               </button>
             </div>

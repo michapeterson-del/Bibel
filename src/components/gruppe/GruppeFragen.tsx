@@ -88,6 +88,7 @@ export default function GruppeFragen({
             {f.von_id === meinId && (
               <button
                 className="chip klein"
+                data-halten=""
                 aria-label="Frage löschen"
                 onClick={async () => {
                   if (!(await confirm("Diese Frage mit allen Antworten löschen?", { destructive: true, confirmLabel: "Löschen" }))) return;

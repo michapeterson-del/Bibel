@@ -1,0 +1,57 @@
+/* Mikro-Animationen (gehört zu mikro.js). Farben kommen immer von der App (currentColor), deshalb passt es zu Hell und Dunkel. */
+:where([data-mk-hold], [data-mk-busy], [data-mk-glide]) { position: relative; }
+
+/* Hold to confirm: Füllung läuft, solange gedrückt wird */
+[data-mk-hold] { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+[data-mk-hold]::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: currentColor; opacity: .28; clip-path: inset(0 100% 0 0);
+  animation: mk-fuellen var(--mk-halten, 900ms) linear forwards;
+}
+@keyframes mk-fuellen { to { clip-path: inset(0 0 0 0); } }
+
+/* Button to progress: der Knopf wird zum Fortschrittsbalken, solange er arbeitet (geschätzt, bleibt bei 92 % stehen) */
+[data-mk-busy]::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: currentColor; opacity: .25; clip-path: inset(0 100% 0 0);
+  animation: mk-arbeiten 9s cubic-bezier(0, 0, .58, 1) forwards;
+}
+[data-mk-busy="fertig"]::after { animation: mk-fertig 350ms cubic-bezier(0, 0, .58, 1) forwards; }
+@keyframes mk-arbeiten { 0% { clip-path: inset(0 100% 0 0); } 20% { clip-path: inset(0 50% 0 0); } 100% { clip-path: inset(0 8% 0 0); } }
+@keyframes mk-fertig { 0% { clip-path: inset(0 30% 0 0); opacity: .25; } 60% { clip-path: inset(0 0 0 0); opacity: .25; } 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
+
+/* Tab pill glide: die Markierung des neuen Tabs startet am alten Tab */
+[data-mk-tabs] { isolation: isolate; }
+[data-mk-glide] { background: transparent !important; box-shadow: none !important; border-color: transparent !important; }
+[data-mk-glide]::before {
+  content: "" !important; position: absolute !important; z-index: -1; box-sizing: border-box; pointer-events: none;
+  margin: 0; opacity: 1; right: auto; bottom: auto;
+  left: calc(-1 * var(--mk-bl)); top: calc(-1 * var(--mk-bt)); width: var(--mk-w); height: var(--mk-h);
+  background: var(--mk-bg); box-shadow: var(--mk-schatten); border-radius: var(--mk-radius);
+  border-style: solid; border-width: var(--mk-bw); border-color: var(--mk-bc);
+}
+
+/* Skeleton handoff: Platzhalter, danach blendet mikro.js den echten Inhalt ein */
+.mk-skel { display: grid; gap: 12px; }
+.mk-skel > i {
+  display: block; height: 64px; border-radius: 12px; background: currentColor; opacity: .09;
+  animation: mk-puls 1.4s cubic-bezier(.42, 0, .58, 1) infinite alternate;
+}
+.mk-skel > i:nth-child(2) { animation-delay: .15s; }
+.mk-skel > i:nth-child(3) { animation-delay: .3s; }
+.mk-skel > i.kurz { width: 55%; height: 22px; }
+@keyframes mk-puls { to { opacity: .16; } }
+
+/* Liquid heart: füllt sich von unten mit einer Welle */
+.mk-herz { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -.25em; flex: none; overflow: visible; color: #e0344e; }
+.mk-herz .rand { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.mk-herz .welle { fill: currentColor; transform: translate(0, 24px); transition: transform 700ms cubic-bezier(.25, .1, .25, 1); }
+.mk-herz.an .welle { transform: translate(-24px, -4px); }
+.mk-herz.neu .welle { animation: mk-herz 700ms cubic-bezier(.25, .1, .25, 1); }
+@keyframes mk-herz { from { transform: translate(0, 24px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-skel > i, .mk-herz.neu .welle { animation: none; }
+  .mk-herz .welle { transition: none; }
+  [data-mk-busy]::after { animation: none; clip-path: none; opacity: .12; }
+}

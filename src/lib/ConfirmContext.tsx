@@ -30,6 +30,8 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
   const resolveRef = useRef<((ergebnis: boolean) => void) | null>(null);
 
   function confirm(message: string, options?: ConfirmOptions): Promise<boolean> {
+    // Der Knopf wurde bewusst gedrueckt gehalten (data-halten): keine Rueckfrage mehr
+    if (options?.destructive && window.Mikro?.gehalten) return Promise.resolve(true);
     return new Promise((resolve) => {
       resolveRef.current = resolve;
       setAnfrage({ message, ...options });

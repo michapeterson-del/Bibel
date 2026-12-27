@@ -160,7 +160,7 @@ export default function FreundHinzufuegenModal({ konto, onClose, onVerbunden }: 
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             style={{ flex: 1 }}
           />
-          <button className="btn" onClick={freundHinzufuegen} disabled={codeLaedt}>
+          <button data-fortschritt="" className="btn" onClick={freundHinzufuegen} disabled={codeLaedt}>
             {codeLaedt ? "…" : "Hinzufügen"}
           </button>
         </div>

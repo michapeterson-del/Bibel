@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FreundNotiz } from "../types";
 import { NOTIZ_REAKTIONEN, notizKommentieren, notizReaktionSetzen } from "../lib/db/freundeApi";
 import Glyph from "./Glyphs";
+import Herz from "./Herz";
 
 /** Ein geteilter Gedanke mit Reaktionen und Kommentaren. Bei eigenen
  * Gedanken (`eigene`) sieht man nur, wer wie reagiert hat, und kann antworten. */
@@ -71,7 +72,7 @@ export default function NotizKarte({
               onClick={() => reagieren(emoji)}
               aria-pressed={meine === emoji}
             >
-              {emoji}
+              {emoji === "❤️" ? <Herz an={meine === emoji} /> : emoji}
               {anzahl(emoji) > 0 ? ` ${anzahl(emoji)}` : ""}
             </button>
           )

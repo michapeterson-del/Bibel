@@ -7,6 +7,7 @@ import Glyph from "../components/Glyphs";
 import FotoStoryModal, { type FotoStoryEintrag } from "../components/FotoStoryModal";
 import NotizKarte from "../components/NotizKarte";
 import type { BookMeta, FreundGelesenesKapitel, FreundNotiz } from "../types";
+import Skelett from "../components/Skelett";
 
 export default function FreundDetailScreen() {
   const { id } = useParams();
@@ -69,7 +70,7 @@ export default function FreundDetailScreen() {
     return `/api/freunde/foto?nutzerId=${encodeURIComponent(meinId ?? "")}&freundId=${encodeURIComponent(id ?? "")}&fotoId=${encodeURIComponent(fotoId)}`;
   }
 
-  if (!geladen) return <p>Lädt…</p>;
+  if (!geladen) return <Skelett />;
 
   const fotos = gelesen.filter((g): g is FreundGelesenesKapitel & { foto_id: string } => !!g.foto_id);
   const storyEintraege: FotoStoryEintrag[] = fotos.map((g) => ({

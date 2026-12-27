@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { searchAnyTerm, searchFullText, type SearchHit } from "../lib/db/bibleDb";
 import { useVerseDetail } from "../lib/VerseDetailContext";
+import Skelett from "../components/Skelett";
 
 function highlight(text: string, terms: string[]): ReactNode[] {
   if (terms.length === 0) return [text];
@@ -73,7 +74,7 @@ export default function SearchScreen() {
         <h1 style={{ fontSize: "1.3rem" }}>Eine Stelle finden</h1>
       </div>
 
-      <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
+      <div className="such-zeile">
         <input
           type="search"
           placeholder="Wort, Satz oder halb erinnerter Vers…"
@@ -81,7 +82,7 @@ export default function SearchScreen() {
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && runSearch(query)}
         />
-        <button className="btn" onClick={() => runSearch(query)}>Suchen</button>
+        <button className="btn" onClick={() => runSearch(query)} tabIndex={query ? 0 : -1}>Suchen</button>
       </div>
 
       <div className="chip-row" style={{ marginBottom: 14 }}>
@@ -99,7 +100,7 @@ export default function SearchScreen() {
         ))}
       </div>
 
-      {loading && <p>Suche läuft…</p>}
+      {loading && <Skelett zeilen={4} />}
 
       {!loading && searched && direct.length === 0 && aehnlich.length === 0 && (
         <p style={{ color: "var(--text-muted)" }}>Keine Treffer gefunden.</p>

@@ -2,6 +2,8 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { HashRouter } from "react-router-dom";
 import "./styles/global.css";
+import "./styles/mikro.css";
+import "./lib/mikro.js";
 import App from "./App.tsx";
 import { SettingsProvider } from "./lib/SettingsContext.tsx";
 import { VerseDetailProvider } from "./lib/VerseDetailContext.tsx";
@@ -27,6 +29,16 @@ aktualisiereSichtbareHoehe();
 window.visualViewport?.addEventListener("resize", aktualisiereSichtbareHoehe);
 window.visualViewport?.addEventListener("scroll", aktualisiereSichtbareHoehe);
 window.addEventListener("resize", aktualisiereSichtbareHoehe);
+
+// Kleine Animationen (Halten zum Loeschen, gleitende Chips, Fortschritt im Knopf ...)
+window.Mikro?.start({
+  toggle: "input[type=checkbox]",
+  hold: "[data-halten]",
+  tabs: [[".chip-row", ".chip.active"]],
+  busy: "[data-fortschritt]",
+  magnet: ".btn:not(.secondary)",
+  tilt: ".tile",
+});
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

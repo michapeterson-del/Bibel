@@ -16,6 +16,7 @@ import { BUCH_INFOS } from "../lib/buchInfos";
 import { useConfirm } from "../lib/ConfirmContext";
 import Header from "../components/Header";
 import Glyph from "../components/Glyphs";
+import Skelett from "../components/Skelett";
 
 function BuchHintergrund({ osis, name }: { osis: string; name: string }) {
   const info = BUCH_INFOS[osis];
@@ -77,7 +78,7 @@ export default function LeseplanScreen() {
     await laden();
   }
 
-  if (!geladen) return <p>Lädt…</p>;
+  if (!geladen) return <Skelett />;
 
   function planKarte(p: LesePlan) {
     const istOffen = offen === p.id;

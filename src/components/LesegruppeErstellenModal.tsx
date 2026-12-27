@@ -88,7 +88,7 @@ export default function LesegruppeErstellenModal({ freunde, onClose, onErstellt 
           </label>
         ))}
         {fehler && <p style={{ color: "var(--fehler-fg)", marginTop: 8, marginBottom: 0 }}>{fehler}</p>}
-        <button className="btn" style={{ width: "100%", marginTop: 14 }} onClick={erstellen} disabled={laedt}>
+        <button data-fortschritt="" className="btn" style={{ width: "100%", marginTop: 14 }} onClick={erstellen} disabled={laedt}>
           {laedt ? "Erstellt…" : "Gruppe erstellen"}
         </button>
       </div>

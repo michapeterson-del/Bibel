@@ -6,6 +6,7 @@ import { erzeugeRueckblickBild } from "../lib/leseBild";
 import { bufferZuBase64 } from "../lib/bildKompression";
 import { BUCH_INFOS } from "../lib/buchInfos";
 import Header from "../components/Header";
+import Skelett from "../components/Skelett";
 
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 
@@ -36,7 +37,7 @@ export default function RueckblickScreen() {
     berechneRueckblick(jahr).then(setDaten);
   }, [jahr]);
 
-  if (!daten) return <p>Lädt…</p>;
+  if (!daten) return <Skelett />;
 
   const topName = daten.topBuch ? namen[daten.topBuch.osis] ?? daten.topBuch.osis : "";
   const leer = daten.kapitel === 0 && daten.lesetage === 0;

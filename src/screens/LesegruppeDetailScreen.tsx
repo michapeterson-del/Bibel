@@ -29,6 +29,7 @@ import GruppeGebet from "../components/gruppe/GruppeGebet";
 import GruppeFragen from "../components/gruppe/GruppeFragen";
 import GruppeVers from "../components/gruppe/GruppeVers";
 import type { BookMeta, FreundesListeEintrag, GruppenExtras, LesegruppeDetail } from "../types";
+import Skelett from "../components/Skelett";
 
 export default function LesegruppeDetailScreen() {
   const { id } = useParams();
@@ -147,7 +148,7 @@ export default function LesegruppeDetailScreen() {
     navigate(-1);
   }
 
-  if (!geladen) return <p>Lädt…</p>;
+  if (!geladen) return <Skelett />;
 
   if (!gruppe) {
     return (
@@ -205,6 +206,7 @@ export default function LesegruppeDetailScreen() {
               <div key={f.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
                 <p style={{ margin: 0 }}>{f.name}</p>
                 <button
+                  data-fortschritt=""
                   className="chip"
                   onClick={() => mitgliedHinzufuegen(f.id)}
                   disabled={hinzufuegenLaedt === f.id}
@@ -263,13 +265,13 @@ export default function LesegruppeDetailScreen() {
                       </option>
                     ))}
                   </select>
-                  <button className="btn" style={{ width: "100%", marginTop: 10 }} onClick={gruppenPlanStarten} disabled={planLaedt}>
+                  <button data-fortschritt="" className="btn" style={{ width: "100%", marginTop: 10 }} onClick={gruppenPlanStarten} disabled={planLaedt}>
                     {planLaedt ? "Startet…" : "Für die Gruppe starten"}
                   </button>
                 </div>
               );
             }
-            if (!gruppenTage) return <p>Lädt…</p>;
+            if (!gruppenTage) return <Skelett />;
             const tagIndex = Math.min(Math.max(tageSeit(gruppe.planStart), 0), gruppenTage.length - 1);
             const heute = gruppenTage[tagIndex];
             const alle = gruppenTage.flat();
@@ -347,7 +349,7 @@ export default function LesegruppeDetailScreen() {
           )}
         </>
       )}
-      {reiter !== "lesen" && !extras && <p>Lädt…</p>}
+      {reiter !== "lesen" && !extras && <Skelett />}
       {reiter === "gebet" && extras && meinId && (
         <GruppeGebet gruppeId={gruppe.id} gebete={extras.gebete} meinId={meinId} onAktualisiert={extrasLaden} />
       )}

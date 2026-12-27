@@ -137,6 +137,7 @@ export default function FotoTeilenModal({
                 <p style={{ fontWeight: 600, marginBottom: 6, fontSize: "0.88rem" }}>An wen?</p>
                 <div className="chip-row" style={{ marginBottom: 10 }}>
                   <button
+                    data-fortschritt=""
                     className={`chip ${modus === "alle" ? "active" : ""}`}
                     onClick={() => setModus("alle")}
                     disabled={laedt}
@@ -144,6 +145,7 @@ export default function FotoTeilenModal({
                     Alle Freunde
                   </button>
                   <button
+                    data-fortschritt=""
                     className={`chip ${modus === "ausgewaehlt" ? "active" : ""}`}
                     onClick={() => setModus("ausgewaehlt")}
                     disabled={laedt}
@@ -157,7 +159,7 @@ export default function FotoTeilenModal({
                     {Object.keys(gruppen).length > 0 && (
                       <div className="chip-row" style={{ marginBottom: 8 }}>
                         {Object.entries(gruppen).map(([gname, ids]) => (
-                          <button key={gname} className="chip" onClick={() => gruppeAnwenden(ids)} disabled={laedt}>
+                          <button data-fortschritt="" key={gname} className="chip" onClick={() => gruppeAnwenden(ids)} disabled={laedt}>
                             <Glyph name="people" size={15} /> {gname}
                           </button>
                         ))}
@@ -208,10 +210,10 @@ export default function FotoTeilenModal({
                 </label>
                 {fehler && <p style={{ color: "var(--fehler-fg)", marginBottom: 8 }}>{fehler}</p>}
                 <div style={{ display: "flex", gap: 8 }}>
-                  <button className="chip" onClick={() => inputRef.current?.click()} disabled={laedt}>
+                  <button data-fortschritt="" className="chip" onClick={() => inputRef.current?.click()} disabled={laedt}>
                     Neues Foto
                   </button>
-                  <button className="btn" style={{ flex: 1 }} onClick={teilen} disabled={laedt}>
+                  <button data-fortschritt="" className="btn" style={{ flex: 1 }} onClick={teilen} disabled={laedt}>
                     {laedt ? "Teilt…" : "Teilen"}
                   </button>
                 </div>

@@ -11,6 +11,8 @@ import {
 } from "../lib/db/freundeApi";
 import type { FotoAnsicht, FotoEmpfaengerInfo, FotoReaktion } from "../types";
 import Glyph from "./Glyphs";
+import Skelett from "./Skelett";
+import Herz from "./Herz";
 
 export interface FotoStoryEintrag {
   fotoId: string;
@@ -163,7 +165,7 @@ export default function FotoStoryModal({ eintraege, startIndex, meinId, onClose,
               className={`foto-story-reaktion-btn${aktiv ? " foto-story-reaktion-btn--aktiv" : ""}`}
               onClick={() => reagieren(e)}
             >
-              <span>{e}</span>
+              <span>{e === "❤️" ? <Herz an={aktiv} /> : e}</span>
               {anzahl > 0 && <span className="foto-story-reaktion-zahl">{anzahl}</span>}
             </button>
           );
@@ -187,7 +189,7 @@ export default function FotoStoryModal({ eintraege, startIndex, meinId, onClose,
         <div className="foto-story-info-sheet" onClick={() => setInfoOffen(false)}>
           <div className="foto-story-info-card" onClick={(e) => e.stopPropagation()}>
             {infoLaedt ? (
-              <p style={{ margin: 0 }}>Lädt…</p>
+              <Skelett zeilen={2} />
             ) : (
               <>
                 <p style={{ margin: "0 0 4px", fontWeight: 700 }}>Geteilt mit</p>
@@ -202,7 +204,7 @@ export default function FotoStoryModal({ eintraege, startIndex, meinId, onClose,
                 <p style={{ margin: "0 0 16px", color: "var(--text-muted)" }}>
                   {ansichten.length > 0 ? ansichten.map((a) => a.name).join(", ") : "Noch niemand"}
                 </p>
-                <button className="btn secondary" style={{ width: "100%", color: "var(--fehler-fg)" }} onClick={loeschen} disabled={loeschtLaedt}>
+                <button data-fortschritt="" className="btn secondary" data-halten="" style={{ width: "100%", color: "var(--fehler-fg)" }} onClick={loeschen} disabled={loeschtLaedt}>
                   <Glyph name="trash" size={15} /> {loeschtLaedt ? "Löscht…" : "Foto löschen"}
                 </button>
               </>

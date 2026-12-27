@@ -6,6 +6,7 @@ import { getBookByOsis } from "../lib/db/bibleDb";
 import { deleteStilleZeit, getStilleZeit, saveStilleZeit, updateStilleZeit } from "../lib/db/userDb";
 import { useConfirm } from "../lib/ConfirmContext";
 import Header from "../components/Header";
+import Skelett from "../components/Skelett";
 
 const ICH_SUCHE = [
   { titel: "Wahrheiten über Gott", zweck: "um ihn kennenzulernen" },
@@ -114,7 +115,7 @@ export default function StilleZeitScreen() {
     navigate("/stillezeit", { replace: true });
   }
 
-  if (!geladen) return <p>Lädt…</p>;
+  if (!geladen) return <Skelett />;
 
   return (
     <div>
@@ -183,7 +184,7 @@ export default function StilleZeitScreen() {
         </p>
       )}
       {id && (
-        <button className="btn secondary" style={{ width: "100%", marginTop: 10 }} onClick={loeschen}>
+        <button className="btn secondary" data-halten="" style={{ width: "100%", marginTop: 10 }} onClick={loeschen}>
           Eintrag löschen
         </button>
       )}

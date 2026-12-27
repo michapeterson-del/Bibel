@@ -76,6 +76,7 @@ export default function GruppeGebet({
                   </button>
                   <button
                     className="chip"
+                    data-halten=""
                     aria-label="Löschen"
                     onClick={async () => {
                       if (await confirm("Dieses Anliegen löschen?", { destructive: true, confirmLabel: "Löschen" }))

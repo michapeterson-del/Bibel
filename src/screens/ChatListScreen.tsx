@@ -44,6 +44,8 @@ export default function ChatListScreen() {
           </div>
           <button
             className="icon-btn"
+            data-halten=""
+            aria-label="Gespräch löschen"
             onClick={async (e) => {
               e.stopPropagation();
               if (await confirm("Gespräch löschen?", { destructive: true, confirmLabel: "Löschen" })) {

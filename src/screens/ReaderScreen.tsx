@@ -36,6 +36,7 @@ import NeuEntdecktKarte from "../components/NeuEntdecktKarte";
 import KapitelIntro from "../components/KapitelIntro";
 import { nameZerlegen, type Person } from "../lib/personen";
 import Glyph from "../components/Glyphs";
+import Skelett from "../components/Skelett";
 
 type VorlesenStatus = "aus" | "laedt" | "spielt" | "pausiert";
 
@@ -395,7 +396,7 @@ export default function ReaderScreen() {
     );
   }, [book, chapter, marksVersion]);
 
-  if (!book || !settings) return <p>Lädt…</p>;
+  if (!book || !settings) return <Skelett />;
 
   function goChapter(delta: number) {
     const next = chapter + delta;

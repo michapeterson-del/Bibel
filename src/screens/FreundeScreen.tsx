@@ -37,6 +37,7 @@ import type {
   MeinFreundeKonto,
   WochenRanglistenEintrag,
 } from "../types";
+import Skelett from "../components/Skelett";
 
 export default function FreundeScreen() {
   const navigate = useFlipNavigate();
@@ -202,7 +203,7 @@ export default function FreundeScreen() {
       }))
     : [];
 
-  if (konto === undefined) return <p>Lädt…</p>;
+  if (konto === undefined) return <Skelett />;
 
   return (
     <div>
@@ -230,7 +231,7 @@ export default function FreundeScreen() {
             onChange={(e) => setName(e.target.value)}
             style={{ marginBottom: 10 }}
           />
-          <button className="btn" style={{ width: "100%" }} onClick={kontoAnlegen} disabled={laedt}>
+          <button data-fortschritt="" className="btn" style={{ width: "100%" }} onClick={kontoAnlegen} disabled={laedt}>
             {laedt ? "Lädt…" : "Konto anlegen"}
           </button>
           {fehler && <p style={{ color: "var(--fehler-fg)", marginTop: 8 }}>{fehler}</p>}
@@ -300,7 +301,7 @@ export default function FreundeScreen() {
                 Aktiviere Benachrichtigungen, damit du sofort mitbekommst, wenn ein Freund ein Foto
                 teilt.
               </p>
-              <button className="chip" onClick={pushAktivieren} disabled={pushLaedt}>
+              <button data-fortschritt="" className="chip" onClick={pushAktivieren} disabled={pushLaedt}>
                 {pushLaedt ? "…" : "Jetzt aktivieren"}
               </button>
               {pushFehler && <p style={{ color: "var(--fehler-fg)", marginTop: 8 }}>{pushFehler}</p>}

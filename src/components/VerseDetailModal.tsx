@@ -289,7 +289,7 @@ export default function VerseDetailModal() {
             <Glyph name="search" size={15} /> Erforschen
           </button>
           {hat("versbild") && (
-            <button className="chip" onClick={alsBild} disabled={bildLaedt}>
+            <button data-fortschritt="" className="chip" onClick={alsBild} disabled={bildLaedt}>
               <Glyph name="camera" size={15} /> {bildLaedt ? "Einen Moment…" : "Als Bild"}
             </button>
           )}

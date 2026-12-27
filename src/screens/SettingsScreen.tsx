@@ -11,6 +11,7 @@ import { useConfirm } from "../lib/ConfirmContext";
 import Glyph from "../components/Glyphs";
 import { alleFreischalten } from "../lib/entdecken";
 import { useEntdecken } from "../lib/EntdeckenContext";
+import Skelett from "../components/Skelett";
 
 const PROVIDER_LABEL: Record<AiProvider, string> = {
   gemeinsam: "Gemeinsam (kein eigener Schlüssel nötig)",
@@ -119,7 +120,7 @@ export default function SettingsScreen() {
     });
   }, [settings?.aiProvider]);
 
-  if (!settings) return <p>Lädt…</p>;
+  if (!settings) return <Skelett />;
 
   async function saveApiKey() {
     if (!apiKeyInput.trim() || settings!.aiProvider === "aus") return;
@@ -337,7 +338,7 @@ export default function SettingsScreen() {
           />
           <button className="btn secondary" onClick={saveElevenlabsKey}>Speichern</button>
         </div>
-        <button className="btn secondary" onClick={elevenlabsStimmenLaden} disabled={elevenlabsLadeVoices}>
+        <button data-fortschritt="" className="btn secondary" onClick={elevenlabsStimmenLaden} disabled={elevenlabsLadeVoices}>
           {elevenlabsLadeVoices ? "Lädt…" : "Stimmen laden"}
         </button>
         {elevenlabsVoices.length > 0 && (
